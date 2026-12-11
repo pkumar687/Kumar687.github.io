@@ -52,12 +52,13 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ==========================================
-// 1. ADD YOUR SUPABASE KEYS HERE
+// 1. YOUR SUPABASE KEYS GO HERE
 // ==========================================
 const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';       // e.g., https://xyz.supabase.co
 const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   // starts with sb_publishable_...
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Changed to 'supabaseClient' to avoid the syntax error
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // State variables
 let DB_DATA = { chapters: [] };
@@ -68,7 +69,7 @@ let currentTopic = "all";
 async function fetchData() {
   try {
     // Fetch Chapters
-    const { data: chapters, error: chError } = await supabase
+    const { data: chapters, error: chError } = await supabaseClient
       .from('chapters')
       .select('*')
       .order('sort_order');
@@ -76,7 +77,7 @@ async function fetchData() {
     if (chError) throw chError;
 
     // Fetch Topics
-    const { data: topics, error: tpError } = await supabase
+    const { data: topics, error: tpError } = await supabaseClient
       .from('topics')
       .select('*')
       .order('sort_order');
@@ -84,7 +85,7 @@ async function fetchData() {
     if (tpError) throw tpError;
 
     // Fetch Quizzes
-    const { data: quizzes, error: qzError } = await supabase
+    const { data: quizzes, error: qzError } = await supabaseClient
       .from('quizzes')
       .select('*');
       
