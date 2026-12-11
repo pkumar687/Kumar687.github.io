@@ -13,11 +13,41 @@
               "title": "States of Matter — Basics",
               "description": "Identify solids, liquids, gases",
               "questions": [
-                { "q": "Which state has a fixed shape?", "options": ["Solid", "Liquid", "Gas", "Plasma"], "answer": 0 },
-                { "q": "Which state takes the shape of its container?", "options": ["Solid", "Liquid", "Gas", "None"], "answer": 1 },
-                { "q": "Which state has the most tightly packed particles?", "options": ["Solid", "Liquid", "Gas", "Plasma"], "answer": 0 },
-                { "q": "Which state is most easily compressed?", "options": ["Solid", "Liquid", "Gas", "None"], "answer": 2 },
-                { "q": "Which state has a definite volume but no definite shape?", "options": ["Solid", "Liquid", "Gas", "Plasma"], "answer": 1 }
+                {
+                  "q": "Which state has a fixed shape?",
+                  "q_hi": "किस अवस्था का आकार निश्चित होता है?",
+                  "options": ["Solid", "Liquid", "Gas", "Plasma"],
+                  "options_hi": ["ठोस", "द्रव", "गैस", "प्लाज्मा"],
+                  "answer": 0
+                },
+                {
+                  "q": "Which state takes the shape of its container?",
+                  "q_hi": "कौन सी अवस्था अपने पात्र का आकार ले लेती है?",
+                  "options": ["Solid", "Liquid", "Gas", "None"],
+                  "options_hi": ["ठोस", "द्रव", "गैस", "कोई नहीं"],
+                  "answer": 1
+                },
+                {
+                  "q": "Which state has the most tightly packed particles?",
+                  "q_hi": "किस अवस्था में कण सबसे अधिक पास-पास होते हैं?",
+                  "options": ["Solid", "Liquid", "Gas", "Plasma"],
+                  "options_hi": ["ठोस", "द्रव", "गैस", "प्लाज्मा"],
+                  "answer": 0
+                },
+                {
+                  "q": "Which state is most easily compressed?",
+                  "q_hi": "किस अवस्था को सबसे आसानी से संपीड़ित किया जा सकता है?",
+                  "options": ["Solid", "Liquid", "Gas", "None"],
+                  "options_hi": ["ठोस", "द्रव", "गैस", "कोई नहीं"],
+                  "answer": 2
+                },
+                {
+                  "q": "Which state has a definite volume but no definite shape?",
+                  "q_hi": "किस अवस्था का आयतन निश्चित होता है लेकिन आकार नहीं?",
+                  "options": ["Solid", "Liquid", "Gas", "Plasma"],
+                  "options_hi": ["ठोस", "द्रव", "गैस", "प्लाज्मा"],
+                  "answer": 1
+                }
               ]
             }
           ]
@@ -31,10 +61,34 @@
               "title": "Melting, Freezing, Boiling",
               "description": "Test your understanding of state changes",
               "questions": [
-                { "q": "Solid to liquid is called?", "options": ["Melting", "Freezing", "Boiling", "Condensation"], "answer": 0 },
-                { "q": "Liquid to gas is called?", "options": ["Melting", "Evaporation", "Freezing", "Sublimation"], "answer": 1 },
-                { "q": "Gas to liquid is called?", "options": ["Condensation", "Melting", "Boiling", "Freezing"], "answer": 0 },
-                { "q": "Liquid to solid is called?", "options": ["Melting", "Freezing", "Condensation", "Evaporation"], "answer": 1 }
+                {
+                  "q": "Solid to liquid is called?",
+                  "q_hi": "ठोस से द्रव में बदलने को क्या कहते हैं?",
+                  "options": ["Melting", "Freezing", "Boiling", "Condensation"],
+                  "options_hi": ["पिघलना", "जमना", "उबलना", "संघनन"],
+                  "answer": 0
+                },
+                {
+                  "q": "Liquid to gas is called?",
+                  "q_hi": "द्रव से गैस में बदलने को क्या कहते हैं?",
+                  "options": ["Melting", "Evaporation", "Freezing", "Sublimation"],
+                  "options_hi": ["पिघलना", "वाष्पीकरण", "जमना", "उर्ध्वपातन"],
+                  "answer": 1
+                },
+                {
+                  "q": "Gas to liquid is called?",
+                  "q_hi": "गैस से द्रव में बदलने को क्या कहते हैं?",
+                  "options": ["Condensation", "Melting", "Boiling", "Freezing"],
+                  "options_hi": ["संघनन", "पिघलना", "उबलना", "जमना"],
+                  "answer": 0
+                },
+                {
+                  "q": "Liquid to solid is called?",
+                  "q_hi": "द्रव से ठोस में बदलने को क्या कहते हैं?",
+                  "options": ["Melting", "Freezing", "Condensation", "Evaporation"],
+                  "options_hi": ["पिघलना", "जमना", "संघनन", "वाष्पीकरण"],
+                  "answer": 1
+                }
               ]
             }
           ]
@@ -54,9 +108,27 @@
               "title": "Speed vs Velocity",
               "description": "Distinguish scalar and vector quantities",
               "questions": [
-                { "q": "Speed is a ___ quantity.", "options": ["Vector", "Scalar", "Derived", "None"], "answer": 1 },
-                { "q": "Velocity includes both speed and ___.", "options": ["Time", "Direction", "Mass", "Distance"], "answer": 1 },
-                { "q": "The SI unit of speed is?", "options": ["m/s", "kg", "N", "J"], "answer": 0 }
+                {
+                  "q": "Speed is a ___ quantity.",
+                  "q_hi": "चाल एक ___ राशि है।",
+                  "options": ["Vector", "Scalar", "Derived", "None"],
+                  "options_hi": ["सदिश", "अदिश", "व्युत्पन्न", "कोई नहीं"],
+                  "answer": 1
+                },
+                {
+                  "q": "Velocity includes both speed and ___.",
+                  "q_hi": "वेग में चाल और ___ दोनों शामिल होते हैं।",
+                  "options": ["Time", "Direction", "Mass", "Distance"],
+                  "options_hi": ["समय", "दिशा", "द्रव्यमान", "दूरी"],
+                  "answer": 1
+                },
+                {
+                  "q": "The SI unit of speed is?",
+                  "q_hi": "चाल का SI मात्रक क्या है?",
+                  "options": ["m/s", "kg", "N", "J"],
+                  "options_hi": ["मी/से", "किग्रा", "न्यूटन", "जूल"],
+                  "answer": 0
+                }
               ]
             }
           ]
@@ -70,10 +142,34 @@
               "title": "Newton's Laws — Basics",
               "description": "Test your understanding of the three laws",
               "questions": [
-                { "q": "Newton's first law is also called the law of?", "options": ["Inertia", "Action", "Gravity", "Motion"], "answer": 0 },
-                { "q": "F = ma represents Newton's ___ law.", "options": ["First", "Second", "Third", "Fourth"], "answer": 1 },
-                { "q": "Every action has an equal and opposite reaction. This is Newton's ___ law.", "options": ["First", "Second", "Third", "None"], "answer": 2 },
-                { "q": "The SI unit of force is?", "options": ["Joule", "Watt", "Newton", "Pascal"], "answer": 2 }
+                {
+                  "q": "Newton's first law is also called the law of?",
+                  "q_hi": "न्यूटन के पहले नियम को किस नियम के नाम से भी जाना जाता है?",
+                  "options": ["Inertia", "Action", "Gravity", "Motion"],
+                  "options_hi": ["जड़त्व", "क्रिया", "गुरुत्वाकर्षण", "गति"],
+                  "answer": 0
+                },
+                {
+                  "q": "F = ma represents Newton's ___ law.",
+                  "q_hi": "F = ma न्यूटन के ___ नियम को दर्शाता है।",
+                  "options": ["First", "Second", "Third", "Fourth"],
+                  "options_hi": ["पहला", "दूसरा", "तीसरा", "चौथा"],
+                  "answer": 1
+                },
+                {
+                  "q": "Every action has an equal and opposite reaction. This is Newton's ___ law.",
+                  "q_hi": "हर क्रिया की समान और विपरीत प्रतिक्रिया होती है। यह न्यूटन का ___ नियम है।",
+                  "options": ["First", "Second", "Third", "None"],
+                  "options_hi": ["पहला", "दूसरा", "तीसरा", "कोई नहीं"],
+                  "answer": 2
+                },
+                {
+                  "q": "The SI unit of force is?",
+                  "q_hi": "बल का SI मात्रक क्या है?",
+                  "options": ["Joule", "Watt", "Newton", "Pascal"],
+                  "options_hi": ["जूल", "वाट", "न्यूटन", "पास्कल"],
+                  "answer": 2
+                }
               ]
             }
           ]
