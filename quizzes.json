@@ -1,0 +1,84 @@
+{
+  "chapters": [
+    {
+      "id": "science-ch1",
+      "title": "Chapter 1: Matter Around Us",
+      "topics": [
+        {
+          "id": "states-of-matter",
+          "title": "States of Matter",
+          "quizzes": [
+            {
+              "id": "states-basic",
+              "title": "States of Matter — Basics",
+              "description": "Identify solids, liquids, gases",
+              "questions": [
+                { "q": "Which state has a fixed shape?", "options": ["Solid", "Liquid", "Gas", "Plasma"], "answer": 0 },
+                { "q": "Which state takes the shape of its container?", "options": ["Solid", "Liquid", "Gas", "None"], "answer": 1 },
+                { "q": "Which state has the most tightly packed particles?", "options": ["Solid", "Liquid", "Gas", "Plasma"], "answer": 0 },
+                { "q": "Which state is most easily compressed?", "options": ["Solid", "Liquid", "Gas", "None"], "answer": 2 },
+                { "q": "Which state has a definite volume but no definite shape?", "options": ["Solid", "Liquid", "Gas", "Plasma"], "answer": 1 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "changes-of-state",
+          "title": "Changes of State",
+          "quizzes": [
+            {
+              "id": "changes-basic",
+              "title": "Melting, Freezing, Boiling",
+              "description": "Test your understanding of state changes",
+              "questions": [
+                { "q": "Solid to liquid is called?", "options": ["Melting", "Freezing", "Boiling", "Condensation"], "answer": 0 },
+                { "q": "Liquid to gas is called?", "options": ["Melting", "Evaporation", "Freezing", "Sublimation"], "answer": 1 },
+                { "q": "Gas to liquid is called?", "options": ["Condensation", "Melting", "Boiling", "Freezing"], "answer": 0 },
+                { "q": "Liquid to solid is called?", "options": ["Melting", "Freezing", "Condensation", "Evaporation"], "answer": 1 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "science-ch2",
+      "title": "Chapter 2: Motion and Force",
+      "topics": [
+        {
+          "id": "speed",
+          "title": "Speed and Velocity",
+          "quizzes": [
+            {
+              "id": "speed-basic",
+              "title": "Speed vs Velocity",
+              "description": "Distinguish scalar and vector quantities",
+              "questions": [
+                { "q": "Speed is a ___ quantity.", "options": ["Vector", "Scalar", "Derived", "None"], "answer": 1 },
+                { "q": "Velocity includes both speed and ___.", "options": ["Time", "Direction", "Mass", "Distance"], "answer": 1 },
+                { "q": "The SI unit of speed is?", "options": ["m/s", "kg", "N", "J"], "answer": 0 }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "force",
+          "title": "Force and Newton's Laws",
+          "quizzes": [
+            {
+              "id": "force-basic",
+              "title": "Newton's Laws — Basics",
+              "description": "Test your understanding of the three laws",
+              "questions": [
+                { "q": "Newton's first law is also called the law of?", "options": ["Inertia", "Action", "Gravity", "Motion"], "answer": 0 },
+                { "q": "F = ma represents Newton's ___ law.", "options": ["First", "Second", "Third", "Fourth"], "answer": 1 },
+                { "q": "Every action has an equal and opposite reaction. This is Newton's ___ law.", "options": ["First", "Second", "Third", "None"], "answer": 2 },
+                { "q": "The SI unit of force is?", "options": ["Joule", "Watt", "Newton", "Pascal"], "answer": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
