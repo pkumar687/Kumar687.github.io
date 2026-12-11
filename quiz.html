@@ -41,46 +41,107 @@
 <main>
   <div class="filters">
     <label for="chapterSelect">Chapter:</label>
-    <select id="chapterSelect"></select>
+    <select id="chapterSelect"><option>Loading chapters...</option></select>
     <div class="topics" id="topicChips"></div>
   </div>
 
-  <div id="quizList" class="quiz-list">Loading…</div>
+  <div id="quizList" class="quiz-list">Loading...</div>
 </main>
 
+<!-- Import Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let DATA = null;
+// ==========================================
+// 1. ADD YOUR SUPABASE KEYS HERE
+// ==========================================
+const SUPABASE_URL = 'YOUR_PROJECT_URL';       // e.g., https://xyz.supabase.co
+const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';   // starts with sb_publishable_...
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// State variables
+let DB_DATA = { chapters: [] };
 let currentChapter = null;
 let currentTopic = "all";
 
-fetch('quizzes.json')
-  .then(r => { if (!r.ok) throw new Error('quizzes.json not found'); return r.json(); })
-  .then(data => {
-    DATA = data;
-    buildChapterSelect();
-    currentChapter = DATA.chapters[0];
-    renderTopics();
-    renderQuizzes();
-  })
-  .catch(err => {
-    document.getElementById('quizList').innerHTML = `<div class="empty">Error: ${err.message}</div>`;
-  });
+// Fetch all data from Supabase
+async function fetchData() {
+  try {
+    // Fetch Chapters
+    const { data: chapters, error: chError } = await supabase
+      .from('chapters')
+      .select('*')
+      .order('sort_order');
+      
+    if (chError) throw chError;
 
-function buildChapterSelect() {
+    // Fetch Topics
+    const { data: topics, error: tpError } = await supabase
+      .from('topics')
+      .select('*')
+      .order('sort_order');
+      
+    if (tpError) throw tpError;
+
+    // Fetch Quizzes
+    const { data: quizzes, error: qzError } = await supabase
+      .from('quizzes')
+      .select('*');
+      
+    if (qzError) throw qzError;
+
+    // Combine data into a single nested object
+    DB_DATA.chapters = chapters.map(ch => {
+      return {
+        ...ch,
+        topics: topics.filter(t => t.chapter_id === ch.id).map(t => {
+          return {
+            ...t,
+            quizzes: quizzes.filter(q => q.topic_id === t.id)
+          };
+        })
+      };
+    });
+
+    // Start rendering
+    initUI();
+
+  } catch (error) {
+    console.error(error);
+    document.getElementById('quizList').innerHTML = `<div class="empty">Error loading database: ${error.message}</div>`;
+  }
+}
+
+function initUI() {
   const sel = document.getElementById('chapterSelect');
   sel.innerHTML = "";
-  DATA.chapters.forEach(ch => {
+  
+  if (DB_DATA.chapters.length === 0) {
+    sel.innerHTML = "<option>No chapters found</option>";
+    document.getElementById('quizList').innerHTML = `<div class="empty">No chapters have been added to the database yet.</div>`;
+    return;
+  }
+
+  // Fill Chapter Dropdown
+  DB_DATA.chapters.forEach(ch => {
     const opt = document.createElement('option');
     opt.value = ch.id;
     opt.textContent = ch.title;
     sel.appendChild(opt);
   });
+
+  currentChapter = DB_DATA.chapters[0];
+  
+  // Add change listener to dropdown
   sel.addEventListener('change', e => {
-    currentChapter = DATA.chapters.find(c => c.id === e.target.value);
+    currentChapter = DB_DATA.chapters.find(c => c.id === e.target.value);
     currentTopic = "all";
     renderTopics();
     renderQuizzes();
   });
+
+  renderTopics();
+  renderQuizzes();
 }
 
 function renderTopics() {
@@ -88,12 +149,14 @@ function renderTopics() {
   box.innerHTML = "";
   if (!currentChapter) return;
 
+  // "All topics" chip
   const allChip = document.createElement('div');
   allChip.className = "topic-chip" + (currentTopic === "all" ? " active" : "");
   allChip.textContent = "All topics";
   allChip.onclick = () => { currentTopic = "all"; renderTopics(); renderQuizzes(); };
   box.appendChild(allChip);
 
+  // Individual topic chips
   currentChapter.topics.forEach(t => {
     const chip = document.createElement('div');
     chip.className = "topic-chip" + (currentTopic === t.id ? " active" : "");
@@ -132,6 +195,9 @@ function renderQuizzes() {
     box.appendChild(card);
   });
 }
+
+// Start the process
+fetchData();
 </script>
 </body>
 </html>
