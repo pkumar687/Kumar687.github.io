@@ -21,13 +21,8 @@
   .qtext { font-size:18px; font-weight:600; margin-bottom:16px; }
   .score-big { font-size:48px; font-weight:700; color:#0a7d32; }
 
-  /* Language toggle */
   .lang-bar { display:flex; justify-content:flex-end; margin-bottom:12px; }
-  .lang-btn {
-    background:#fff; border:1px solid #4a90e2; color:#4a90e2;
-    padding:6px 16px; border-radius:20px; font-size:14px; cursor:pointer;
-    transition:.15s;
-  }
+  .lang-btn { background:#fff; border:1px solid #4a90e2; color:#4a90e2; padding:6px 16px; border-radius:20px; font-size:14px; cursor:pointer; transition:.15s; }
   .lang-btn:hover { background:#4a90e2; color:#fff; }
 
   #certificate { display:none; margin-top:24px; }
@@ -59,9 +54,9 @@
 </header>
 
 <main>
-  <p id="quizTitle" style="font-weight:600;font-size:20px;"></p>
+  <p id="quizTitle" style="font-weight:600;font-size:20px;">Loading Quiz...</p>
 
-  <div id="startScreen" class="quiz-box">
+  <div id="startScreen" class="quiz-box" style="display:none;">
     <h2>Student Details</h2>
     <p class="no-print" style="color:#666;font-size:14px;">These details are used only to print your certificate and are not saved anywhere.</p>
     <div class="field">
@@ -112,14 +107,24 @@
   </div>
 </main>
 
+<!-- Import Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ==========================================
+// ADD YOUR SUPABASE KEYS HERE
+// ==========================================
+const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';       
+const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let questions = [];
 let studentName = "";
 let studentClass = "";
 let current = 0;
 let score = 0;
 let selected = null;
-let currentLang = "en";   // "en" or "hi"
+let currentLang = "en"; 
 
 const startScreen  = document.getElementById('startScreen');
 const quizScreen   = document.getElementById('quizScreen');
@@ -131,33 +136,35 @@ const quizId = params.get('quiz');
 
 if (!quizId) {
   document.getElementById('quizTitle').textContent = "No quiz selected.";
-  startScreen.style.display = "none";
 } else {
-  fetch('quizzes.json')
-    .then(r => r.json())
-    .then(data => {
-      let qz = null;
-      for (const ch of data.chapters) {
-        for (const t of ch.topics) {
-          const found = t.quizzes.find(x => x.id === quizId);
-          if (found) { qz = found; break; }
-        }
-        if (qz) break;
-      }
+  // 1. Fetch Quiz Title
+  supabaseClient.from('quizzes').select('title').eq('id', quizId).single().then(({data, error}) => {
+    if (data) {
+      document.getElementById('quizTitle').textContent = data.title;
+      document.title = data.title;
+    }
+  });
 
-      if (!qz) {
-        document.getElementById('quizTitle').textContent = "Quiz not found.";
-        startScreen.style.display = "none";
-        return;
-      }
-      questions = qz.questions;
-      document.getElementById('quizTitle').textContent = qz.title;
-      document.title = qz.title;
-    })
-    .catch(err => {
-      document.getElementById('quizTitle').textContent = "Error loading quiz: " + err.message;
-      startScreen.style.display = "none";
-    });
+  // 2. Fetch Questions
+  supabaseClient.from('questions').select('*').eq('quiz_id', quizId).order('sort_order').then(({data, error}) => {
+    if (error) {
+      document.getElementById('quizTitle').textContent = "Error loading quiz: " + error.message;
+      return;
+    }
+    if (data && data.length > 0) {
+      // Map Supabase column names to the format our JS uses
+      questions = data.map(q => ({
+        q: q.q_en,
+        q_hi: q.q_hi,
+        options: q.options_en,
+        options_hi: q.options_hi,
+        answer: q.answer
+      }));
+      startScreen.style.display = 'block'; // Show the name/class form
+    } else {
+      document.getElementById('quizTitle').textContent = "No questions found for this quiz.";
+    }
+  });
 }
 
 document.getElementById('startBtn').addEventListener('click', () => {
@@ -176,14 +183,11 @@ document.getElementById('startBtn').addEventListener('click', () => {
   renderQuestion();
 });
 
-/* ---------- LANGUAGE TOGGLE ---------- */
 document.getElementById('langToggle').addEventListener('click', () => {
   currentLang = (currentLang === "en") ? "hi" : "en";
   updateLangButton();
-  // Re-render current question in the new language, preserving selection
   const prevSelected = selected;
   renderQuestion();
-  // Restore selection if user had picked an option
   if (prevSelected !== null) {
     const opts = document.querySelectorAll('.option');
     if (opts[prevSelected]) {
@@ -200,7 +204,6 @@ function updateLangButton() {
   btn.textContent = (currentLang === "en") ? "🌐 हिंदी में देखें" : "🌐 View in English";
 }
 
-/* ---------- RENDER ---------- */
 function renderQuestion() {
   selected = null;
   const q = questions[current];
