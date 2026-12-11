@@ -3,51 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz</title>
+<title>Quizzes</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  .quiz-box { background:#fff; border:1px solid #ddd; border-radius:10px; padding:24px; margin-top:24px; }
-  .field { margin-bottom:14px; }
-  .field label { display:block; font-weight:600; margin-bottom:6px; }
-  .field input { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:15px; box-sizing:border-box; }
-  .option { display:block; padding:12px; border:1px solid #ddd; border-radius:8px; margin-bottom:10px; cursor:pointer; transition:.15s; }
-  .option:hover { background:#f0f6ff; border-color:#4a90e2; }
-  .option input { margin-right:10px; }
-  .option.selected { background:#e8f1ff; border-color:#4a90e2; }
-  button.primary { background:#24292f; color:#fff; border:none; padding:12px 24px; border-radius:8px; font-size:16px; cursor:pointer; }
-  button.primary:hover { background:#3a4149; }
-  button.primary:disabled { background:#999; cursor:not-allowed; }
-  .progress { font-size:14px; color:#666; margin-bottom:8px; }
-  .qtext { font-size:18px; font-weight:600; margin-bottom:16px; }
-  .score-big { font-size:48px; font-weight:700; color:#0a7d32; }
-
-  /* Certificate */
-  #certificate { display:none; margin-top:24px; }
-  .cert-frame {
-    background:#fffdf5; border:10px double #b8860b; border-radius:6px;
-    padding:40px 30px; text-align:center; max-width:720px; margin:0 auto;
-    font-family:Georgia, serif;
+  .filters { margin:20px 0; padding:16px; background:#fff; border:1px solid #ddd; border-radius:10px; }
+  .filters label { font-weight:600; margin-right:8px; }
+  .filters select { padding:8px 12px; border:1px solid #ccc; border-radius:6px; font-size:15px; }
+  .topics { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .topic-chip {
+    padding:6px 14px; border:1px solid #ccc; border-radius:20px;
+    background:#fff; cursor:pointer; font-size:14px; transition:.15s;
   }
-  .cert-frame h2 { font-size:30px; margin:0 0 6px; color:#8b6508; letter-spacing:2px; }
-  .cert-frame .sub { font-size:14px; color:#666; margin-bottom:24px; }
-  .cert-frame .name { font-size:26px; font-weight:700; margin:12px 0 4px; border-bottom:2px solid #b8860b; display:inline-block; padding:0 20px 4px; }
-  .cert-frame .cls { font-size:16px; color:#444; margin-bottom:24px; }
-  .cert-frame .score { font-size:22px; margin:18px 0; }
-  .cert-frame .score b { color:#0a7d32; }
-  .cert-frame .meta { font-size:13px; color:#777; margin-top:30px; display:flex; justify-content:space-between; }
-  .cert-actions { text-align:center; margin-top:24px; }
+  .topic-chip:hover { border-color:#4a90e2; background:#f0f6ff; }
+  .topic-chip.active { background:#24292f; color:#fff; border-color:#24292f; }
 
-  @media print {
-    header, nav, .quiz-box, .cert-actions, .no-print { display:none !important; }
-    body { background:#fff; }
-    #certificate { display:block !important; }
-    .cert-frame { border-color:#b8860b; }
-  }
+  .quiz-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-top:20px; }
+  .quiz-card { background:#fff; border:1px solid #ddd; border-radius:10px; padding:20px; transition:.15s; }
+  .quiz-card:hover { border-color:#4a90e2; box-shadow:0 4px 12px rgba(0,0,0,.08); }
+  .quiz-card h3 { margin:0 0 6px; font-size:17px; }
+  .quiz-card .meta { font-size:12px; color:#888; margin-bottom:10px; }
+  .quiz-card p { color:#666; font-size:14px; margin:0 0 14px; }
+  .quiz-card a { display:inline-block; background:#24292f; color:#fff; padding:8px 16px; border-radius:6px; text-decoration:none; font-size:14px; }
+  .quiz-card a:hover { background:#3a4149; }
+  .empty { color:#888; padding:20px; text-align:center; grid-column:1/-1; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Quiz</h1>
+  <h1>Quizzes</h1>
   <nav>
     <a href="index.html">Home</a>
     <a href="about.htm">About</a>
@@ -56,178 +39,99 @@
 </header>
 
 <main>
-  <!-- STEP 1: Student info -->
-  <div id="startScreen" class="quiz-box">
-    <h2>Student Details</h2>
-    <p class="no-print" style="color:#666;font-size:14px;">These details are used only to print your certificate and are not saved anywhere.</p>
-    <div class="field">
-      <label for="studentName">Full Name</label>
-      <input id="studentName" type="text" placeholder="Enter your full name" autocomplete="off">
-    </div>
-    <div class="field">
-      <label for="studentClass">Class</label>
-      <input id="studentClass" type="text" placeholder="e.g., Class 10 - B" autocomplete="off">
-    </div>
-    <button class="primary" id="startBtn">Start Quiz</button>
-    <p id="startError" style="color:#c00;font-size:14px;"></p>
+  <div class="filters">
+    <label for="chapterSelect">Chapter:</label>
+    <select id="chapterSelect"></select>
+    <div class="topics" id="topicChips"></div>
   </div>
 
-  <!-- STEP 2: Quiz -->
-  <div id="quizScreen" class="quiz-box" style="display:none;">
-    <div class="progress" id="progress"></div>
-    <div class="qtext" id="questionText"></div>
-    <div id="optionsBox"></div>
-    <button class="primary" id="nextBtn" disabled>Next</button>
-  </div>
-
-  <!-- STEP 3: Result + Certificate -->
-  <div id="resultScreen" class="quiz-box" style="display:none;">
-    <h2>Quiz Complete</h2>
-    <p class="score-big" id="scoreText"></p>
-    <p id="scoreDetail"></p>
-    <button class="primary" id="certBtn">Generate Certificate</button>
-  </div>
-
-  <div id="certificate">
-    <div class="cert-frame" id="certFrame">
-      <h2>CERTIFICATE OF ACHIEVEMENT</h2>
-      <div class="sub">This certificate is proudly presented to</div>
-      <div class="name" id="certName">—</div>
-      <div class="cls" id="certClass">—</div>
-      <div>for successfully completing the quiz with a score of</div>
-      <div class="score"><b id="certScore">0</b> out of <span id="certTotal">0</span></div>
-      <div class="meta">
-        <span id="certDate"></span>
-        <span>Quiz Certificate</span>
-      </div>
-    </div>
-    <div class="cert-actions">
-      <button class="primary" onclick="window.print()">Print / Save as PDF</button>
-    </div>
-  </div>
+  <div id="quizList" class="quiz-list">Loading…</div>
 </main>
 
 <script>
-/* ---------- QUESTION BANK ---------- */
-const questions = [
-  { q: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], answer: 1 },
-  { q: "What is the chemical symbol for water?", options: ["O2", "H2O", "CO2", "NaCl"], answer: 1 },
-  { q: "Who wrote the play 'Romeo and Juliet'?", options: ["Charles Dickens", "William Shakespeare", "Leo Tolstoy", "Mark Twain"], answer: 1 },
-  { q: "What is the largest mammal on Earth?", options: ["African Elephant", "Blue Whale", "Giraffe", "Hippopotamus"], answer: 1 },
-  { q: "How many continents are there?", options: ["5", "6", "7", "8"], answer: 2 },
-  { q: "What gas do plants absorb from the atmosphere?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], answer: 2 },
-  { q: "Which is the smallest prime number?", options: ["0", "1", "2", "3"], answer: 2 },
-  { q: "The Great Wall is located in which country?", options: ["Japan", "India", "China", "Mongolia"], answer: 2 },
-  { q: "What is the boiling point of water at sea level (°C)?", options: ["90", "100", "110", "120"], answer: 1 },
-  { q: "Which organ pumps blood through the body?", options: ["Lungs", "Liver", "Heart", "Kidney"], answer: 2 }
-];
+let DATA = null;
+let currentChapter = null;
+let currentTopic = "all";
 
-/* ---------- STATE ---------- */
-let studentName = "";
-let studentClass = "";
-let current = 0;
-let score = 0;
-let selected = null;
+fetch('quizzes.json')
+  .then(r => { if (!r.ok) throw new Error('quizzes.json not found'); return r.json(); })
+  .then(data => {
+    DATA = data;
+    buildChapterSelect();
+    currentChapter = DATA.chapters[0];
+    renderTopics();
+    renderQuizzes();
+  })
+  .catch(err => {
+    document.getElementById('quizList').innerHTML = `<div class="empty">Error: ${err.message}</div>`;
+  });
 
-/* ---------- ELEMENTS ---------- */
-const startScreen = document.getElementById('startScreen');
-const quizScreen  = document.getElementById('quizScreen');
-const resultScreen= document.getElementById('resultScreen');
-const certificate = document.getElementById('certificate');
+function buildChapterSelect() {
+  const sel = document.getElementById('chapterSelect');
+  sel.innerHTML = "";
+  DATA.chapters.forEach(ch => {
+    const opt = document.createElement('option');
+    opt.value = ch.id;
+    opt.textContent = ch.title;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener('change', e => {
+    currentChapter = DATA.chapters.find(c => c.id === e.target.value);
+    currentTopic = "all";
+    renderTopics();
+    renderQuizzes();
+  });
+}
 
-/* ---------- START ---------- */
-document.getElementById('startBtn').addEventListener('click', () => {
-  const name  = document.getElementById('studentName').value.trim();
-  const cls   = document.getElementById('studentClass').value.trim();
-  const err   = document.getElementById('startError');
+function renderTopics() {
+  const box = document.getElementById('topicChips');
+  box.innerHTML = "";
+  if (!currentChapter) return;
 
-  if (!name || !cls) {
-    err.textContent = "Please enter both your name and class.";
+  const allChip = document.createElement('div');
+  allChip.className = "topic-chip" + (currentTopic === "all" ? " active" : "");
+  allChip.textContent = "All topics";
+  allChip.onclick = () => { currentTopic = "all"; renderTopics(); renderQuizzes(); };
+  box.appendChild(allChip);
+
+  currentChapter.topics.forEach(t => {
+    const chip = document.createElement('div');
+    chip.className = "topic-chip" + (currentTopic === t.id ? " active" : "");
+    chip.textContent = t.title;
+    chip.onclick = () => { currentTopic = t.id; renderTopics(); renderQuizzes(); };
+    box.appendChild(chip);
+  });
+}
+
+function renderQuizzes() {
+  const box = document.getElementById('quizList');
+  box.innerHTML = "";
+  if (!currentChapter) return;
+
+  let quizzes = [];
+  currentChapter.topics.forEach(t => {
+    if (currentTopic === "all" || t.id === currentTopic) {
+      t.quizzes.forEach(qz => quizzes.push({ ...qz, topicTitle: t.title, chapterTitle: currentChapter.title }));
+    }
+  });
+
+  if (quizzes.length === 0) {
+    box.innerHTML = `<div class="empty">No quizzes in this topic yet.</div>`;
     return;
   }
-  err.textContent = "";
-  studentName = name;
-  studentClass = cls;
 
-  startScreen.style.display = 'none';
-  quizScreen.style.display = 'block';
-  renderQuestion();
-});
-
-/* ---------- RENDER QUESTION ---------- */
-function renderQuestion() {
-  selected = null;
-  const q = questions[current];
-
-  document.getElementById('progress').textContent =
-    `Question ${current + 1} of ${questions.length}`;
-  document.getElementById('questionText').textContent = q.q;
-
-  const box = document.getElementById('optionsBox');
-  box.innerHTML = "";
-
-  q.options.forEach((opt, i) => {
-    const label = document.createElement('label');
-    label.className = "option";
-    label.innerHTML = `<input type="radio" name="opt" value="${i}"> ${opt}`;
-    label.addEventListener('click', () => {
-      document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
-      label.classList.add('selected');
-      selected = i;
-      document.getElementById('nextBtn').disabled = false;
-    });
-    box.appendChild(label);
+  quizzes.forEach(qz => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `
+      <h3>${qz.title}</h3>
+      <div class="meta">${qz.chapterTitle} · ${qz.topicTitle}</div>
+      <p>${qz.description || ''}</p>
+      <a href="quiz-play.html?quiz=${encodeURIComponent(qz.id)}">Start Quiz</a>
+    `;
+    box.appendChild(card);
   });
-
-  document.getElementById('nextBtn').disabled = true;
-  document.getElementById('nextBtn').textContent =
-    (current === questions.length - 1) ? "Finish" : "Next";
 }
-
-/* ---------- NEXT ---------- */
-document.getElementById('nextBtn').addEventListener('click', () => {
-  if (selected === null) return;
-
-  if (selected === questions[current].answer) score++;
-
-  current++;
-  if (current < questions.length) {
-    renderQuestion();
-  } else {
-    showResult();
-  }
-});
-
-/* ---------- RESULT ---------- */
-function showResult() {
-  quizScreen.style.display = 'none';
-  resultScreen.style.display = 'block';
-
-  const total = questions.length;
-  const percent = Math.round((score / total) * 100);
-
-  document.getElementById('scoreText').textContent = `${score} / ${total}`;
-  document.getElementById('scoreDetail').textContent =
-    `You scored ${percent}%. ${percent >= 50 ? "Well done!" : "Keep practicing!"}`;
-}
-
-/* ---------- CERTIFICATE ---------- */
-document.getElementById('certBtn').addEventListener('click', () => {
-  const total = questions.length;
-  const today = new Date().toLocaleDateString(undefined, {
-    year: 'numeric', month: 'long', day: 'numeric'
-  });
-
-  document.getElementById('certName').textContent  = studentName;
-  document.getElementById('certClass').textContent = studentClass;
-  document.getElementById('certScore').textContent = score;
-  document.getElementById('certTotal').textContent = total;
-  document.getElementById('certDate').textContent  = today;
-
-  resultScreen.style.display = 'none';
-  certificate.style.display = 'block';
-  certificate.scrollIntoView({ behavior: 'smooth' });
-});
 </script>
 </body>
 </html>
