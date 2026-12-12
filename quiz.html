@@ -6,25 +6,20 @@
 <title>Quizzes</title>
 <link rel="stylesheet" href="style.css">
 <style>
-  .filters { margin:20px 0; padding:16px; background:#fff; border:1px solid #ddd; border-radius:10px; }
-  .filters label { font-weight:600; margin-right:8px; }
-  .filters select { padding:8px 12px; border:1px solid #ccc; border-radius:6px; font-size:15px; }
-  .topics { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-  .topic-chip {
-    padding:6px 14px; border:1px solid #ccc; border-radius:20px;
-    background:#fff; cursor:pointer; font-size:14px; transition:.15s;
-  }
+  .filters { margin:20px 0; padding:20px; background:#fff; border:1px solid #ddd; border-radius:10px; display:grid; grid-template-columns: 1fr 1fr; gap:15px; }
+  .filter-group label { display:block; font-weight:600; font-size:13px; margin-bottom:5px; color:#555; }
+  .filter-group select { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:15px; }
+  .topics { display:flex; flex-wrap:wrap; gap:8px; margin: 20px 0; }
+  .topic-chip { padding:6px 14px; border:1px solid #ccc; border-radius:20px; background:#fff; cursor:pointer; font-size:14px; transition:.15s; }
   .topic-chip:hover { border-color:#4a90e2; background:#f0f6ff; }
   .topic-chip.active { background:#24292f; color:#fff; border-color:#24292f; }
-
-  .quiz-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-top:20px; }
+  .quiz-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
   .quiz-card { background:#fff; border:1px solid #ddd; border-radius:10px; padding:20px; transition:.15s; }
   .quiz-card:hover { border-color:#4a90e2; box-shadow:0 4px 12px rgba(0,0,0,.08); }
   .quiz-card h3 { margin:0 0 6px; font-size:17px; }
   .quiz-card .meta { font-size:12px; color:#888; margin-bottom:10px; }
   .quiz-card p { color:#666; font-size:14px; margin:0 0 14px; }
   .quiz-card a { display:inline-block; background:#24292f; color:#fff; padding:8px 16px; border-radius:6px; text-decoration:none; font-size:14px; }
-  .quiz-card a:hover { background:#3a4149; }
   .empty { color:#888; padding:20px; text-align:center; grid-column:1/-1; }
 </style>
 </head>
@@ -40,165 +35,125 @@
 
 <main>
   <div class="filters">
-    <label for="chapterSelect">Chapter:</label>
-    <select id="chapterSelect"><option>Loading chapters...</option></select>
-    <div class="topics" id="topicChips"></div>
+    <div class="filter-group">
+      <label>Class</label>
+      <select id="classSelect"></select>
+    </div>
+    <div class="filter-group">
+      <label>Subject</label>
+      <select id="subjectSelect"></select>
+    </div>
+    <div class="filter-group">
+      <label>Chapter</label>
+      <select id="chapterSelect"></select>
+    </div>
+    <div class="filter-group">
+      <label>Topic</label>
+      <select id="topicSelect"></select>
+    </div>
   </div>
 
   <div id="quizList" class="quiz-list">Loading...</div>
 </main>
 
-<!-- Import Supabase SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ==========================================
-// 1. YOUR SUPABASE KEYS GO HERE
-// ==========================================
-const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';       // e.g., https://xyz.supabase.co
-const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   // starts with sb_publishable_...
-
-// Changed to 'supabaseClient' to avoid the syntax error
+const SUPABASE_URL = 'YOUR_PROJECT_URL';       
+const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';   
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// State variables
-let DB_DATA = { chapters: [] };
-let currentChapter = null;
-let currentTopic = "all";
+let DB = { classes: [], subjects: [], chapters: [], topics: [], quizzes: [] };
 
-// Fetch all data from Supabase
-async function fetchData() {
-  try {
-    // Fetch Chapters
-    const { data: chapters, error: chError } = await supabaseClient
-      .from('chapters')
-      .select('*')
-      .order('sort_order');
-      
-    if (chError) throw chError;
+async function fetchAll() {
+  const [cls, sub, ch, tp, qz] = await Promise.all([
+    supabaseClient.from('classes').select('*').order('title'),
+    supabaseClient.from('subjects').select('*').order('title'),
+    supabaseClient.from('chapters').select('*').order('title'),
+    supabaseClient.from('topics').select('*').order('title'),
+    supabaseClient.from('quizzes').select('*').order('title')
+  ]);
 
-    // Fetch Topics
-    const { data: topics, error: tpError } = await supabaseClient
-      .from('topics')
-      .select('*')
-      .order('sort_order');
-      
-    if (tpError) throw tpError;
+  if(cls.data) DB.classes = cls.data;
+  if(sub.data) DB.subjects = sub.data;
+  if(ch.data) DB.chapters = ch.data;
+  if(tp.data) DB.topics = tp.data;
+  if(qz.data) DB.quizzes = qz.data;
 
-    // Fetch Quizzes
-    const { data: quizzes, error: qzError } = await supabaseClient
-      .from('quizzes')
-      .select('*');
-      
-    if (qzError) throw qzError;
-
-    // Combine data into a single nested object
-    DB_DATA.chapters = chapters.map(ch => {
-      return {
-        ...ch,
-        topics: topics.filter(t => t.chapter_id === ch.id).map(t => {
-          return {
-            ...t,
-            quizzes: quizzes.filter(q => q.topic_id === t.id)
-          };
-        })
-      };
-    });
-
-    // Start rendering
-    initUI();
-
-  } catch (error) {
-    console.error(error);
-    document.getElementById('quizList').innerHTML = `<div class="empty">Error loading database: ${error.message}</div>`;
-  }
+  initUI();
 }
 
 function initUI() {
-  const sel = document.getElementById('chapterSelect');
-  sel.innerHTML = "";
+  const clsSel = document.getElementById('classSelect');
+  clsSel.innerHTML = DB.classes.length ? '' : '<option>No classes</option>';
+  DB.classes.forEach(c => clsSel.innerHTML += `<option value="${c.id}">${c.title}</option>`);
+
+  clsSel.addEventListener('change', updateSubjects);
+  document.getElementById('subjectSelect').addEventListener('change', updateChapters);
+  document.getElementById('chapterSelect').addEventListener('change', updateTopics);
+  document.getElementById('topicSelect').addEventListener('change', updateQuizzes);
+
+  updateSubjects();
+}
+
+function updateSubjects() {
+  const clsId = document.getElementById('classSelect').value;
+  const subSel = document.getElementById('subjectSelect');
+  subSel.innerHTML = '';
   
-  if (DB_DATA.chapters.length === 0) {
-    sel.innerHTML = "<option>No chapters found</option>";
-    document.getElementById('quizList').innerHTML = `<div class="empty">No chapters have been added to the database yet.</div>`;
+  const filtered = DB.subjects.filter(s => s.class_id === clsId);
+  if(filtered.length === 0) subSel.innerHTML = '<option value="">No subjects</option>';
+  filtered.forEach(s => subSel.innerHTML += `<option value="${s.id}">${s.title}</option>`);
+  
+  updateChapters();
+}
+
+function updateChapters() {
+  const subId = document.getElementById('subjectSelect').value;
+  const chSel = document.getElementById('chapterSelect');
+  chSel.innerHTML = '';
+  
+  const filtered = DB.chapters.filter(c => c.subject_id === subId);
+  if(filtered.length === 0) chSel.innerHTML = '<option value="">No chapters</option>';
+  filtered.forEach(c => chSel.innerHTML += `<option value="${c.id}">${c.title}</option>`);
+  
+  updateTopics();
+}
+
+function updateTopics() {
+  const chId = document.getElementById('chapterSelect').value;
+  const tpSel = document.getElementById('topicSelect');
+  tpSel.innerHTML = '';
+  
+  const filtered = DB.topics.filter(t => t.chapter_id === chId);
+  if(filtered.length === 0) tpSel.innerHTML = '<option value="">No topics</option>';
+  filtered.forEach(t => tpSel.innerHTML += `<option value="${t.id}">${t.title}</option>`);
+  
+  updateQuizzes();
+}
+
+function updateQuizzes() {
+  const tpId = document.getElementById('topicSelect').value;
+  const list = document.getElementById('quizList');
+  list.innerHTML = '';
+  
+  const filtered = DB.quizzes.filter(q => q.topic_id === tpId);
+  if(filtered.length === 0) {
+    list.innerHTML = '<div class="empty">No quizzes in this topic yet.</div>';
     return;
   }
 
-  // Fill Chapter Dropdown
-  DB_DATA.chapters.forEach(ch => {
-    const opt = document.createElement('option');
-    opt.value = ch.id;
-    opt.textContent = ch.title;
-    sel.appendChild(opt);
-  });
-
-  currentChapter = DB_DATA.chapters[0];
-  
-  // Add change listener to dropdown
-  sel.addEventListener('change', e => {
-    currentChapter = DB_DATA.chapters.find(c => c.id === e.target.value);
-    currentTopic = "all";
-    renderTopics();
-    renderQuizzes();
-  });
-
-  renderTopics();
-  renderQuizzes();
-}
-
-function renderTopics() {
-  const box = document.getElementById('topicChips');
-  box.innerHTML = "";
-  if (!currentChapter) return;
-
-  // "All topics" chip
-  const allChip = document.createElement('div');
-  allChip.className = "topic-chip" + (currentTopic === "all" ? " active" : "");
-  allChip.textContent = "All topics";
-  allChip.onclick = () => { currentTopic = "all"; renderTopics(); renderQuizzes(); };
-  box.appendChild(allChip);
-
-  // Individual topic chips
-  currentChapter.topics.forEach(t => {
-    const chip = document.createElement('div');
-    chip.className = "topic-chip" + (currentTopic === t.id ? " active" : "");
-    chip.textContent = t.title;
-    chip.onclick = () => { currentTopic = t.id; renderTopics(); renderQuizzes(); };
-    box.appendChild(chip);
-  });
-}
-
-function renderQuizzes() {
-  const box = document.getElementById('quizList');
-  box.innerHTML = "";
-  if (!currentChapter) return;
-
-  let quizzes = [];
-  currentChapter.topics.forEach(t => {
-    if (currentTopic === "all" || t.id === currentTopic) {
-      t.quizzes.forEach(qz => quizzes.push({ ...qz, topicTitle: t.title, chapterTitle: currentChapter.title }));
-    }
-  });
-
-  if (quizzes.length === 0) {
-    box.innerHTML = `<div class="empty">No quizzes in this topic yet.</div>`;
-    return;
-  }
-
-  quizzes.forEach(qz => {
-    const card = document.createElement('div');
-    card.className = 'quiz-card';
-    card.innerHTML = `
-      <h3>${qz.title}</h3>
-      <div class="meta">${qz.chapterTitle} · ${qz.topicTitle}</div>
-      <p>${qz.description || ''}</p>
-      <a href="quiz-play.html?quiz=${encodeURIComponent(qz.id)}">Start Quiz</a>
+  filtered.forEach(q => {
+    list.innerHTML += `
+      <div class="quiz-card">
+        <h3>${q.title}</h3>
+        <p>${q.description || ''}</p>
+        <a href="quiz-play.html?quiz=${encodeURIComponent(q.id)}">Start Quiz</a>
+      </div>
     `;
-    box.appendChild(card);
   });
 }
 
-// Start the process
-fetchData();
+fetchAll();
 </script>
 </body>
 </html>
