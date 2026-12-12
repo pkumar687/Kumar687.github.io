@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Manage Hierarchy</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .admin-container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  .panel { background:#fff; border:1px solid #ddd; border-radius:10px; padding:20px; margin-bottom:20px; }
+  .panel h2 { margin-top:0; font-size:18px; border-bottom:1px solid #eee; padding-bottom:10px; color: #4a90e2; }
+  .form-group { margin-bottom:14px; }
+  .form-group label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
+  .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box; font-family:inherit; }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; }
+  .btn { padding:10px 16px; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600; }
+  .btn-green { background:#0a7d32; color:#fff; }
+  .msg { padding:10px; border-radius:6px; margin-top:10px; font-size:14px; display:none; }
+  .msg.success { background:#e6f4ea; color:#0a7d32; display:block; }
+  .msg.error { background:#fdecea; color:#c0392b; display:block; }
+  .hidden { display:none !important; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin Dashboard</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="quiz.html">Quiz List</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+</header>
+
+<div class="admin-container">
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="panel">
+    <h2>Admin Login Required</h2>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="loginEmail">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword">
+    </div>
+    <button class="btn btn-green" id="loginBtn">Login</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="dashboard" class="hidden">
+    <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+      <span>Logged in as Admin</span>
+      <button class="btn" style="background:#eee;" id="logoutBtn">Logout</button>
+    </div>
+
+    <!-- 1. CLASSES & SUBJECTS -->
+    <div class="grid-2">
+      <div class="panel">
+        <h2>1. Add Class</h2>
+        <div class="form-group">
+          <label>Class ID (e.g., class-9)</label>
+          <input type="text" id="clsId" placeholder="class-9">
+        </div>
+        <div class="form-group">
+          <label>Class Name</label>
+          <input type="text" id="clsTitle" placeholder="Class 9">
+        </div>
+        <button class="btn btn-green" id="addClsBtn">Add Class</button>
+        <div id="clsMsg" class="msg"></div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Add Subject</h2>
+        <div class="form-group">
+          <label>Select Class</label>
+          <select id="subClsSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Subject ID (e.g., sub-math)</label>
+          <input type="text" id="subId" placeholder="sub-math">
+        </div>
+        <div class="form-group">
+          <label>Subject Name</label>
+          <input type="text" id="subTitle" placeholder="Mathematics">
+        </div>
+        <button class="btn btn-green" id="addSubBtn">Add Subject</button>
+        <div id="subMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- 2. CHAPTERS & TOPICS -->
+    <div class="grid-2">
+      <div class="panel">
+        <h2>3. Add Chapter</h2>
+        <div class="form-group">
+          <label>Select Subject</label>
+          <select id="chSubSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Chapter ID (e.g., ch-1)</label>
+          <input type="text" id="chId" placeholder="ch-1">
+        </div>
+        <div class="form-group">
+          <label>Chapter Name</label>
+          <input type="text" id="chTitle" placeholder="Number Systems">
+        </div>
+        <button class="btn btn-green" id="addChBtn">Add Chapter</button>
+        <div id="chMsg" class="msg"></div>
+      </div>
+
+      <div class="panel">
+        <h2>4. Add Topic</h2>
+        <div class="form-group">
+          <label>Select Chapter</label>
+          <select id="tpChSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>Topic ID (e.g., t-1)</label>
+          <input type="text" id="tpId" placeholder="t-1">
+        </div>
+        <div class="form-group">
+          <label>Topic Name</label>
+          <input type="text" id="tpTitle" placeholder="Rational Numbers">
+        </div>
+        <button class="btn btn-green" id="addTpBtn">Add Topic</button>
+        <div id="tpMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <!-- 3. QUIZZES -->
+    <div class="panel">
+      <h2>5. Add Quiz</h2>
+      <div class="form-group">
+        <label>Select Topic</label>
+        <select id="qzTpSelect"></select>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Quiz ID (e.g., q-1)</label>
+          <input type="text" id="qzId" placeholder="q-1">
+        </div>
+        <div class="form-group">
+          <label>Quiz Title</label>
+          <input type="text" id="qzTitle" placeholder="Rational Numbers Basics">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="qzDesc" placeholder="Test your knowledge">
+        </div>
+      </div>
+      <button class="btn btn-green" id="addQzBtn">Add Quiz</button>
+      <div id="qzMsg" class="msg"></div>
+    </div>
+
+    <!-- 4. QUESTIONS -->
+    <div class="panel">
+      <h2>6. Add Question</h2>
+      <div class="form-group">
+        <label>Select Quiz</label>
+        <select id="qQzSelect"></select>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Question (English)</label>
+          <textarea id="qEn" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Question (Hindi)</label>
+          <textarea id="qHi" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Option 1 (English)</label>
+          <input type="text" class="opt-en" id="opt1En">
+          <input type="text" class="opt-hi" id="opt1Hi" placeholder="Option 1 (Hindi)" style="margin-top:6px;">
+        </div>
+        <div class="form-group">
+          <label>Option 2 (English)</label>
+          <input type="text" class="opt-en" id="opt2En">
+          <input type="text" class="opt-hi" id="opt2Hi" placeholder="Option 2 (Hindi)" style="margin-top:6px;">
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Option 3 (English)</label>
+          <input type="text" class="opt-en" id="opt3En">
+          <input type="text" class="opt-hi" id="opt3Hi" placeholder="Option 3 (Hindi)" style="margin-top:6px;">
+        </div>
+        <div class="form-group">
+          <label>Option 4 (English)</label>
+          <input type="text" class="opt-en" id="opt4En">
+          <input type="text" class="opt-hi" id="opt4Hi" placeholder="Option 4 (Hindi)" style="margin-top:6px;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Correct Option</label>
+        <select id="qAnswer">
+          <option value="0">Option 1</option>
+          <option value="1">Option 2</option>
+          <option value="2">Option 3</option>
+          <option value="3">Option 4</option>
+        </select>
+      </div>
+      <button class="btn btn-green" id="addQBtn">Add Question</button>
+      <div id="qMsg" class="msg"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'YOUR_PROJECT_URL';       
+const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';   
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function checkUser() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (session) showDashboard();
+  else { document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('dashboard').classList.add('hidden'); }
+}
+checkUser();
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  const msg = document.getElementById('loginMsg');
+  msg.className = 'msg'; msg.style.display = 'none';
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) { msg.textContent = error.message; msg.className = 'msg error'; }
+  else showDashboard();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
+  location.reload();
+});
+
+async function showDashboard() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  await loadDropdowns();
+}
+
+async function loadDropdowns() {
+  // Load Classes
+  const { data: classes } = await supabaseClient.from('classes').select('*').order('title');
+  const subCls = document.getElementById('subClsSelect');
+  subCls.innerHTML = '';
+  if(classes) classes.forEach(c => subCls.innerHTML += `<option value="${c.id}">${c.title}</option>`);
+
+  // Load Subjects
+  const { data: subjects } = await supabaseClient.from('subjects').select('*').order('title');
+  const chSub = document.getElementById('chSubSelect');
+  chSub.innerHTML = '';
+  if(subjects) subjects.forEach(s => chSub.innerHTML += `<option value="${s.id}">${s.title}</option>`);
+
+  // Load Chapters
+  const { data: chapters } = await supabaseClient.from('chapters').select('*').order('title');
+  const tpCh = document.getElementById('tpChSelect');
+  tpCh.innerHTML = '';
+  if(chapters) chapters.forEach(c => tpCh.innerHTML += `<option value="${c.id}">${c.title}</option>`);
+
+  // Load Topics
+  const { data: topics } = await supabaseClient.from('topics').select('*').order('title');
+  const qzTp = document.getElementById('qzTpSelect');
+  qzTp.innerHTML = '';
+  if(topics) topics.forEach(t => qzTp.innerHTML += `<option value="${t.id}">${t.title}</option>`);
+
+  // Load Quizzes
+  const { data: quizzes } = await supabaseClient.from('quizzes').select('*').order('title');
+  const qQz = document.getElementById('qQzSelect');
+  qQz.innerHTML = '';
+  if(quizzes) quizzes.forEach(q => qQz.innerHTML += `<option value="${q.id}">${q.title}</option>`);
+}
+
+function showMsg(id, text, isError) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + (isError ? 'error' : 'success');
+  setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+// 1. Add Class
+document.getElementById('addClsBtn').addEventListener('click', async () => {
+  const id = document.getElementById('clsId').value.trim();
+  const title = document.getElementById('clsTitle').value.trim();
+  if (!id || !title) return showMsg('clsMsg', 'Required', true);
+  const { error } = await supabaseClient.from('classes').insert([{ id, title }]);
+  if (error) showMsg('clsMsg', error.message, true);
+  else { showMsg('clsMsg', 'Added!', false); loadDropdowns(); }
+});
+
+// 2. Add Subject
+document.getElementById('addSubBtn').addEventListener('click', async () => {
+  const class_id = document.getElementById('subClsSelect').value;
+  const id = document.getElementById('subId').value.trim();
+  const title = document.getElementById('subTitle').value.trim();
+  if (!id || !title) return showMsg('subMsg', 'Required', true);
+  const { error } = await supabaseClient.from('subjects').insert([{ id, class_id, title }]);
+  if (error) showMsg('subMsg', error.message, true);
+  else { showMsg('subMsg', 'Added!', false); loadDropdowns(); }
+});
+
+// 3. Add Chapter
+document.getElementById('addChBtn').addEventListener('click', async () => {
+  const subject_id = document.getElementById('chSubSelect').value;
+  const id = document.getElementById('chId').value.trim();
+  const title = document.getElementById('chTitle').value.trim();
+  if (!id || !title) return showMsg('chMsg', 'Required', true);
+  const { error } = await supabaseClient.from('chapters').insert([{ id, subject_id, title }]);
+  if (error) showMsg('chMsg', error.message, true);
+  else { showMsg('chMsg', 'Added!', false); loadDropdowns(); }
+});
+
+// 4. Add Topic
+document.getElementById('addTpBtn').addEventListener('click', async () => {
+  const chapter_id = document.getElementById('tpChSelect').value;
+  const id = document.getElementById('tpId').value.trim();
+  const title = document.getElementById('tpTitle').value.trim();
+  if (!id || !title) return showMsg('tpMsg', 'Required', true);
+  const { error } = await supabaseClient.from('topics').insert([{ id, chapter_id, title }]);
+  if (error) showMsg('tpMsg', error.message, true);
+  else { showMsg('tpMsg', 'Added!', false); loadDropdowns(); }
+});
+
+// 5. Add Quiz
+document.getElementById('addQzBtn').addEventListener('click', async () => {
+  const topic_id = document.getElementById('qzTpSelect').value;
+  const id = document.getElementById('qzId').value.trim();
+  const title = document.getElementById('qzTitle').value.trim();
+  const description = document.getElementById('qzDesc').value.trim();
+  if (!id || !title) return showMsg('qzMsg', 'Required', true);
+  const { error } = await supabaseClient.from('quizzes').insert([{ id, topic_id, title, description }]);
+  if (error) showMsg('qzMsg', error.message, true);
+  else { showMsg('qzMsg', 'Added!', false); loadDropdowns(); }
+});
+
+// 6. Add Question
+document.getElementById('addQBtn').addEventListener('click', async () => {
+  const quiz_id = document.getElementById('qQzSelect').value;
+  const q_en = document.getElementById('qEn').value.trim();
+  const q_hi = document.getElementById('qHi').value.trim();
+  const answer = parseInt(document.getElementById('qAnswer').value);
+  
+  const options_en = ['opt1En','opt2En','opt3En','opt4En'].map(id => document.getElementById(id).value.trim());
+  const options_hi = ['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id => document.getElementById(id).value.trim());
+
+  if (!q_en || options_en.some(o => !o)) return showMsg('qMsg', 'Fill English text', true);
+  
+  const id = 'q-' + Math.random().toString(36).substr(2, 6);
+  const newQuestion = { id, quiz_id, q_en, q_hi, options_en, answer };
+  if (options_hi.every(o => o)) newQuestion.options_hi = options_hi;
+
+  const { error } = await supabaseClient.from('questions').insert([newQuestion]);
+  if (error) showMsg('qMsg', error.message, true);
+  else { showMsg('qMsg', 'Question Added!', false); }
+});
+</script>
+</body>
+</html>
