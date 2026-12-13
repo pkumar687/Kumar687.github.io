@@ -176,7 +176,9 @@
           <input type="text" class="opt-hi" id="opt2Hi" placeholder="Option 2 (Hindi)" style="margin-top:6px;">
         </div>
       </div>
-      <div class="row">
+      
+      <!-- Option 3 & 4 ko id de diya gaya hai taaki unhe hide kiya ja sake -->
+      <div class="row" id="row-opt3">
         <div class="form-group">
           <label>Option 3 (English)</label>
           <input type="text" class="opt-en auto-translate" id="opt3En">
@@ -188,6 +190,7 @@
           <input type="text" class="opt-hi" id="opt4Hi" placeholder="Option 4 (Hindi)" style="margin-top:6px;">
         </div>
       </div>
+      
       <div class="form-group">
         <label>Correct Option</label>
         <select id="qAnswer">
@@ -491,19 +494,30 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     document.getElementById('qEn').value = ''; document.getElementById('qHi').value = '';
     document.querySelectorAll('.opt-en').forEach(el => el.value = '');
     document.querySelectorAll('.opt-hi').forEach(el => el.value = '');
+    
+    // फॉर्म सेव होने के बाद वापस MCQ पर सेट करें और बॉक्स वापस दिखाएं
+    document.getElementById('qType').value = 'mcq';
+    document.getElementById('qType').dispatchEvent(new Event('change'));
   }
 });
 
 // ==========================================
-// CHANGE CORRECT OPTION DROPDOWN BASED ON TYPE
+// CHANGE CORRECT OPTION DROPDOWN & HIDE OPTIONS
 // ==========================================
 document.getElementById('qType').addEventListener('change', (e) => {
   const ansSelect = document.getElementById('qAnswer');
+  const rowOpt3 = document.getElementById('row-opt3'); 
+  
   if (e.target.value === 'truefalse') {
     ansSelect.innerHTML = `
       <option value="0">Option 1 (True / सही)</option>
       <option value="1">Option 2 (False / गलत)</option>
     `;
+    if(rowOpt3) rowOpt3.style.display = 'none'; // Option 3,4 छिपा दें
+    
+    // ऑटोमैटिक True/False भर दें
+    if(!document.getElementById('opt1En').value.trim()) document.getElementById('opt1En').value = 'True';
+    if(!document.getElementById('opt2En').value.trim()) document.getElementById('opt2En').value = 'False';
   } else {
     ansSelect.innerHTML = `
       <option value="0">Option 1</option>
@@ -511,6 +525,7 @@ document.getElementById('qType').addEventListener('change', (e) => {
       <option value="2">Option 3</option>
       <option value="3">Option 4</option>
     `;
+    if(rowOpt3) rowOpt3.style.display = 'flex'; // Option 3,4 वापस दिखाएं
   }
 });
 
