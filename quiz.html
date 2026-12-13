@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quizzes</title>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
 <style>
   .filters { margin:20px 0; padding:20px; background:#fff; border:1px solid #ddd; border-radius:10px; display:grid; grid-template-columns: 1fr 1fr; gap:15px; }
   .filter-group label { display:block; font-weight:600; font-size:13px; margin-bottom:5px; color:#555; }
@@ -22,11 +23,12 @@
 </head>
 <body>
 <header>
-  <h1>MCQ Quizzes</h1>
+  <h1>Quizzes</h1>
   <nav>
     <a href="index.html">Home</a>
     <a href="practice.html">Practice Area</a>
     <a href="about.htm">About</a>
+    <a href="admin.html">Admin</a>
   </nav>
 </header>
 
@@ -59,19 +61,20 @@ const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// URL से टाइप निकालें (डिफ़ॉल्ट 'mcq' रखें)
+// Get the type from URL (mcq, truefalse, etc.)
 const urlParams = new URLSearchParams(window.location.search);
 const quizType = urlParams.get('type') || 'mcq';
 
-let DB = { classes: [], subjects: [], chapters: [], topics: [], quizzes: [] };
+let DB = { classes: [], subjects: [], chapters: [], topics: [], quizzes: [], questions: [] };
 
 async function fetchAll() {
-  const [cls, sub, ch, tp, qz] = await Promise.all([
+  const [cls, sub, ch, tp, qz, q] = await Promise.all([
     supabaseClient.from('classes').select('*').order('title'),
     supabaseClient.from('subjects').select('*').order('title'),
     supabaseClient.from('chapters').select('*').order('title'),
     supabaseClient.from('topics').select('*').order('title'),
-    supabaseClient.from('quizzes').select('*').order('title')
+    supabaseClient.from('quizzes').select('*').order('title'),
+    supabaseClient.from('questions').select('quiz_id, question_type') // We need this to check types
   ]);
 
   if(cls.data) DB.classes = cls.data;
@@ -79,6 +82,7 @@ async function fetchAll() {
   if(ch.data) DB.chapters = ch.data;
   if(tp.data) DB.topics = tp.data;
   if(qz.data) DB.quizzes = qz.data;
+  if(q.data) DB.questions = q.data;
 
   initUI();
 }
@@ -137,14 +141,21 @@ function updateQuizzes() {
   const list = document.getElementById('quizList');
   list.innerHTML = '';
   
-  const filtered = DB.quizzes.filter(q => q.topic_id === tpId);
-  if(filtered.length === 0) {
-    list.innerHTML = '<div class="empty">No quizzes in this topic yet.</div>';
+  // Find quizzes for this topic
+  let quizzesInTopic = DB.quizzes.filter(q => q.topic_id === tpId);
+  
+  // IMPORTANT: Filter out quizzes that don't have questions of the requested type
+  const validQuizzes = quizzesInTopic.filter(q => {
+    return DB.questions.some(quest => quest.quiz_id === q.id && quest.question_type === quizType);
+  });
+
+  if(validQuizzes.length === 0) {
+    list.innerHTML = `<div class="empty">No ${quizType.toUpperCase()} quizzes found in this topic yet.</div>`;
     return;
   }
 
-  filtered.forEach(q => {
-    // क्विज़ लिंक में टाइप भी भेजें ताकि quiz-play.html को पता चले
+  validQuizzes.forEach(q => {
+    // Add &type=... to the URL so quiz-play knows what to load
     list.innerHTML += `
       <div class="quiz-card">
         <h3>${q.title}</h3>
