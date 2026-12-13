@@ -1,29 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Learning Site</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home - Learning Portal</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .practice-area { max-width: 1000px; margin: 40px auto; padding: 0 20px; text-align: center; }
+  .practice-area h2 { font-size: 28px; color: #24292f; margin-bottom: 10px; }
+  .practice-area p { color: #666; margin-bottom: 30px; }
+  
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .tile { 
+    background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 30px 20px; 
+    cursor: pointer; transition: 0.2s; text-decoration: none; color: #333; 
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  }
+  .tile:hover { border-color: #4a90e2; box-shadow: 0 8px 15px rgba(74,144,226,0.15); transform: translateY(-3px); }
+  .tile-icon { font-size: 40px; margin-bottom: 15px; }
+  .tile h3 { margin: 0; font-size: 18px; color: #24292f; }
+  .tile p { font-size: 13px; color: #777; margin-top: 8px; margin-bottom: 0; }
+</style>
 </head>
 <body>
-    <header>
-        <h1>My Learning Site</h1>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="about.htm">About</a>
-            <a href="quiz.html">Quiz</a>
-            <a href="admin.html">Admin</a>
-        </nav>
-    </header>
+<header>
+  <h1>My Learning Portal</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.htm">About</a>
+    <a href="quiz.html">Quiz</a>
+  </nav>
+</header>
 
-    <main>
-        <h2>Welcome 🎉</h2>
-        <p>This site is hosted free on GitHub Pages.</p>
-        <button id="btn">Click me</button>
-        <p id="msg"></p>
-    </main>
+<div class="practice-area">
+  <h2>Practice Area</h2>
+  <p>Choose a question type to start practicing and test your knowledge.</p>
 
-    <script src="script.js"></script>
+  <div class="tile-grid">
+    
+    <!-- MCQ Tile -->
+    <a href="quiz.html?type=mcq" class="tile">
+      <div class="tile-icon">📝</div>
+      <h3>MCQ Quiz</h3>
+      <p>Multiple choice questions with 4 options</p>
+    </a>
+
+    <!-- True / False Tile -->
+    <a href="quiz.html?type=truefalse" class="tile">
+      <div class="tile-icon">✅</div>
+      <h3>True / False</h3>
+      <p>Choose whether the statement is true or false</p>
+    </a>
+
+    <!-- Assertion & Reason Tile -->
+    <a href="quiz.html?type=assertion" class="tile">
+      <div class="tile-icon">🤔</div>
+      <h3>Assertion & Reason</h3>
+      <p>Analyze the statement and reason given</p>
+    </a>
+
+    <!-- Match the Following Tile -->
+    <a href="quiz.html?type=match" class="tile">
+      <div class="tile-icon">🔗</div>
+      <h3>Match the Following</h3>
+      <p>Match items from Column A to Column B</p>
+    </a>
+
+    <!-- 1 Mark Question Tile -->
+    <a href="quiz.html?type=1mark" class="tile">
+      <div class="tile-icon">🎯</div>
+      <h3>1 Mark Question</h3>
+      <p>Short answer questions</p>
+    </a>
+
+  </div>
+</div>
+
 </body>
 </html>
