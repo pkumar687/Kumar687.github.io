@@ -35,6 +35,14 @@
   .msg.error { background:#fdecea; color:#c0392b; display:block; }
   .hidden { display:none !important; }
   .empty-text { color: #888; font-size: 13px; font-style: italic; }
+
+  /* Modal Styles */
+  .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center; }
+  .modal-content { background:#fff; padding:20px; border-radius:10px; width:90%; max-width:800px; max-height:90vh; display:flex; flex-direction:column; }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:10px; }
+  .modal-header h2 { margin:0; font-size:18px; border:none; padding:0; }
+  .modal-close { background:#c0392b; color:#fff; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:bold; }
+  .report-textarea { width:100%; flex:1; min-height:400px; font-family:monospace; font-size:13px; padding:10px; border:1px solid #ccc; border-radius:6px; resize:none; }
 </style>
 </head>
 <body>
@@ -65,10 +73,10 @@
 
   <!-- ADMIN DASHBOARD -->
   <div id="dashboard" class="hidden">
-        <div class="panel" style="display:flex; justify-content:space-between; align-items:center;">
+    <div class="panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <span>Logged in as Admin</span>
       <div>
-        <button class="btn" style="background:#4a90e2; color:white; margin-right:10px;" id="downloadReportBtn">⬇ Download Project Report</button>
+        <button class="btn" style="background:#4a90e2; color:white; margin-right:10px;" id="downloadReportBtn">📄 View Project Report</button>
         <button class="btn" style="background:#eee;" id="logoutBtn">Logout</button>
       </div>
     </div>
@@ -88,7 +96,7 @@
         </div>
       </div>
 
-      <!-- SUBJECTS (Only shows when Class is selected) -->
+      <!-- SUBJECTS -->
       <div class="hierarchy-section" id="sec-subjects" style="display:none;">
         <div class="hierarchy-title">2. Subjects in <span id="selectedClassName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-subjects"></div>
@@ -98,7 +106,7 @@
         </div>
       </div>
 
-      <!-- CHAPTERS (Only shows when Subject is selected) -->
+      <!-- CHAPTERS -->
       <div class="hierarchy-section" id="sec-chapters" style="display:none;">
         <div class="hierarchy-title">3. Chapters in <span id="selectedSubjectName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-chapters"></div>
@@ -108,7 +116,7 @@
         </div>
       </div>
 
-      <!-- TOPICS (Only shows when Chapter is selected) -->
+      <!-- TOPICS -->
       <div class="hierarchy-section" id="sec-topics" style="display:none;">
         <div class="hierarchy-title">4. Topics in <span id="selectedChapterName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-topics"></div>
@@ -118,7 +126,7 @@
         </div>
       </div>
 
-      <!-- QUIZZES (Only shows when Topic is selected) -->
+      <!-- QUIZZES -->
       <div class="hierarchy-section" id="sec-quizzes" style="display:none;">
         <div class="hierarchy-title">5. Quizzes in <span id="selectedTopicName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-quizzes"></div>
@@ -181,16 +189,26 @@
   </div>
 </div>
 
+<!-- REPORT MODAL POPUP -->
+<div id="reportModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Project Report</h2>
+      <button class="modal-close" id="closeModalBtn">Close</button>
+    </div>
+    <textarea id="reportText" class="report-textarea" readonly></textarea>
+    <div style="margin-top:10px; text-align:right;">
+      <button id="copyReportBtn" class="btn btn-green">📋 Copy Report to Clipboard</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ==========================================
-// ADD YOUR SUPABASE KEYS HERE
-// ==========================================
 const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';       
 const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// State
 let DB = { classes:[], subjects:[], chapters:[], topics:[], quizzes:[] };
 let selected = { class:null, subject:null, chapter:null, topic:null, quiz:null };
 
@@ -220,10 +238,8 @@ async function showDashboard() {
   await fetchAllData();
 }
 
-// Generate unique ID
 function makeId(prefix) { return prefix + '-' + Math.random().toString(36).substr(2, 9); }
 
-// Fetch Data
 async function fetchAllData() {
   const [c, s, ch, tp, qz] = await Promise.all([
     supabaseClient.from('classes').select('*').order('title'),
@@ -240,9 +256,7 @@ async function fetchAllData() {
   renderUI();
 }
 
-// Render the Hierarchy
 function renderUI() {
-  // 1. Classes
   const cList = document.getElementById('list-classes');
   cList.innerHTML = DB.classes.length ? '' : '<span class="empty-text">No classes added yet.</span>';
   DB.classes.forEach(c => {
@@ -251,7 +265,6 @@ function renderUI() {
     </div>`;
   });
 
-  // 2. Subjects
   if (selected.class) {
     document.getElementById('sec-subjects').style.display = 'block';
     document.getElementById('selectedClassName').textContent = DB.classes.find(x=>x.id===selected.class).title;
@@ -265,7 +278,6 @@ function renderUI() {
     });
   } else { document.getElementById('sec-subjects').style.display = 'none'; }
 
-  // 3. Chapters
   if (selected.subject) {
     document.getElementById('sec-chapters').style.display = 'block';
     document.getElementById('selectedSubjectName').textContent = DB.subjects.find(x=>x.id===selected.subject).title;
@@ -279,7 +291,6 @@ function renderUI() {
     });
   } else { document.getElementById('sec-chapters').style.display = 'none'; }
 
-  // 4. Topics
   if (selected.chapter) {
     document.getElementById('sec-topics').style.display = 'block';
     document.getElementById('selectedChapterName').textContent = DB.chapters.find(x=>x.id===selected.chapter).title;
@@ -293,7 +304,6 @@ function renderUI() {
     });
   } else { document.getElementById('sec-topics').style.display = 'none'; }
 
-  // 5. Quizzes
   if (selected.topic) {
     document.getElementById('sec-quizzes').style.display = 'block';
     document.getElementById('selectedTopicName').textContent = DB.topics.find(x=>x.id===selected.topic).title;
@@ -307,25 +317,21 @@ function renderUI() {
     });
   } else { document.getElementById('sec-quizzes').style.display = 'none'; }
 
-  // 6. Questions Form
   if (selected.quiz) {
     document.getElementById('sec-questions').style.display = 'block';
     document.getElementById('selectedQuizName').textContent = DB.quizzes.find(x=>x.id===selected.quiz).title;
   } else { document.getElementById('sec-questions').style.display = 'none'; }
 }
 
-// Selection Handlers
 window.selectClass = (id) => { selected.class = id; selected.subject=null; selected.chapter=null; selected.topic=null; selected.quiz=null; renderUI(); };
 window.selectSubject = (id) => { selected.subject = id; selected.chapter=null; selected.topic=null; selected.quiz=null; renderUI(); };
 window.selectChapter = (id) => { selected.chapter = id; selected.topic=null; selected.quiz=null; renderUI(); };
 window.selectTopic = (id) => { selected.topic = id; selected.quiz=null; renderUI(); };
 window.selectQuiz = (id) => { selected.quiz = id; renderUI(); };
 
-// Delete Handler
 window.deleteItem = async (e, table, id) => {
-  e.stopPropagation(); // Stop the click from selecting the item
+  e.stopPropagation();
   if (!confirm("Delete this item? All items inside it will also be deleted.")) return;
-  
   const { error } = await supabaseClient.from(table).delete().eq('id', id);
   if (error) alert("Error deleting: " + error.message);
   else {
@@ -338,7 +344,6 @@ window.deleteItem = async (e, table, id) => {
   }
 };
 
-// Add Buttons
 document.getElementById('addClassBtn').addEventListener('click', async () => {
   const val = document.getElementById('newClassName').value.trim();
   if(!val) return;
@@ -379,48 +384,33 @@ document.getElementById('addQuizBtn').addEventListener('click', async () => {
   fetchAllData();
 });
 
-// ==========================================
-// AUTO-TRANSLATE LOGIC (MyMemory API)
-// ==========================================
 document.querySelectorAll('.auto-translate').forEach(input => {
   input.addEventListener('blur', async (e) => {
     const englishText = e.target.value.trim();
     if (!englishText) return;
 
-    // Find the corresponding Hindi input field
     let hindiFieldId = "";
     if (e.target.id === 'qEn') hindiFieldId = 'qHi';
-    else if (e.target.id.startsWith('opt')) {
-      hindiFieldId = e.target.id.replace('En', 'Hi'); // e.g., opt1En -> opt1Hi
-    }
+    else if (e.target.id.startsWith('opt')) hindiFieldId = e.target.id.replace('En', 'Hi');
 
     const hindiInput = document.getElementById(hindiFieldId);
     if (hindiInput && !hindiInput.value.trim()) {
-      // Show temporary loading text
       hindiInput.value = "Translating...";
       try {
         const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(englishText)}&langpair=en|hi`);
         const data = await res.json();
-        if (data.responseData && data.responseData.translatedText) {
-          hindiInput.value = data.responseData.translatedText;
-        } else {
-          hindiInput.value = ""; // Clear if failed
-        }
-      } catch (err) {
-        hindiInput.value = ""; // Clear on error
-      }
+        if (data.responseData && data.responseData.translatedText) hindiInput.value = data.responseData.translatedText;
+        else hindiInput.value = ""; 
+      } catch (err) { hindiInput.value = ""; }
     }
   });
 });
 
-// Add Question Submit
 document.getElementById('addQBtn').addEventListener('click', async () => {
   if (!selected.quiz) return;
-  
   const q_en = document.getElementById('qEn').value.trim();
   const q_hi = document.getElementById('qHi').value.trim();
   const answer = parseInt(document.getElementById('qAnswer').value);
-  
   const options_en = ['opt1En','opt2En','opt3En','opt4En'].map(id => document.getElementById(id).value.trim());
   const options_hi = ['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id => document.getElementById(id).value.trim());
 
@@ -451,21 +441,20 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
   } else {
     msg.textContent = 'Question Added Successfully!';
     msg.className = 'msg success';
-    // Clear form
     document.getElementById('qEn').value = ''; document.getElementById('qHi').value = '';
     document.querySelectorAll('.opt-en').forEach(el => el.value = '');
     document.querySelectorAll('.opt-hi').forEach(el => el.value = '');
   }
 });
-  // ==========================================
-// DOWNLOAD PROJECT REPORT
+
+// ==========================================
+// GENERATE & SHOW PROJECT REPORT
 // ==========================================
 document.getElementById('downloadReportBtn').addEventListener('click', async () => {
   const btn = document.getElementById('downloadReportBtn');
   btn.textContent = "Generating...";
   
   try {
-    // 1. Fetch all latest data from Supabase
     const [c, s, ch, tp, qz, q] = await Promise.all([
       supabaseClient.from('classes').select('*').order('title'),
       supabaseClient.from('subjects').select('*').order('title'),
@@ -482,7 +471,6 @@ document.getElementById('downloadReportBtn').addEventListener('click', async () 
     const quizzes = qz.data || [];
     const questions = q.data || [];
 
-    // 2. Build the text report
     let report = `# QUIZ PORTAL - PROJECT STATUS REPORT\n`;
     report += `Generated on: ${new Date().toLocaleString()}\n`;
     report += `====================================================\n\n`;
@@ -525,19 +513,29 @@ document.getElementById('downloadReportBtn').addEventListener('click', async () 
     report += `- Tables structure: classes, subjects, chapters, topics, quizzes, questions.\n`;
     report += `- The next AI should ask the user to provide their desired new feature (e.g., Timer, Student Score saving) and generate the modified HTML files for them.\n`;
 
-    // 3. Trigger download
-    const blob = new Blob([report], { type: "text/markdown" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `Project_Report_${new Date().toISOString().split('T')[0]}.md`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    
-    btn.textContent = "⬇ Download Project Report";
+    // Show in modal instead of downloading
+    document.getElementById('reportText').value = report;
+    document.getElementById('reportModal').style.display = 'flex';
+    btn.textContent = "📄 View Project Report";
   } catch (err) {
     alert("Error generating report: " + err.message);
-    btn.textContent = "⬇ Download Project Report";
+    btn.textContent = "📄 View Project Report";
   }
+});
+
+// Modal controls
+document.getElementById('closeModalBtn').addEventListener('click', () => {
+  document.getElementById('reportModal').style.display = 'none';
+});
+
+document.getElementById('copyReportBtn').addEventListener('click', () => {
+  const textArea = document.getElementById('reportText');
+  textArea.select();
+  document.execCommand('copy');
+  
+  const copyBtn = document.getElementById('copyReportBtn');
+  copyBtn.textContent = "✅ Copied!";
+  setTimeout(() => { copyBtn.textContent = "📋 Copy Report to Clipboard"; }, 2000);
 });
 </script>
 </body>
