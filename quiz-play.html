@@ -129,7 +129,7 @@ const certificate  = document.getElementById('certificate');
 
 const params = new URLSearchParams(window.location.search);
 const quizId = params.get('quiz');
-const quizType = params.get('type') || 'mcq'; // Default to mcq if not specified
+const quizType = params.get('type') || 'mcq'; // URL से टाइप पकड़ें
 
 if (!quizId) {
   document.getElementById('quizTitle').textContent = "No quiz selected.";
@@ -142,11 +142,11 @@ if (!quizId) {
     }
   });
 
-  // 2. Fetch ONLY the questions that match the quizType
+  // 2. Fetch Questions (सिर्फ उसी टाइप के सवाल लाएगा)
   supabaseClient.from('questions')
     .select('*')
     .eq('quiz_id', quizId)
-    .eq('question_type', quizType) // This is the crucial filter
+    .eq('question_type', quizType) // <--- यह सबसे ज़रूरी लाइन है
     .order('id')
     .then(({data, error}) => {
       if (error) {
@@ -258,7 +258,7 @@ function showResult() {
   document.getElementById('scoreText').textContent = `${score} / ${total}`;
   document.getElementById('scoreDetail').textContent =
     (currentLang === "hi")
-      ? `आपने ${percent}% अंक प्राप्त किए। ${percent >= 50 ? "बहुत बढ़िया!" : "और अभ्यास करें!"}`
+      ? `आपने ${percent}% अंक प्राप्त किए। ${percent >= 50 ? "बहुत बढ़िया!" : "और अभ्यास करें!"}`
       : `You scored ${percent}%. ${percent >= 50 ? "Well done!" : "Keep practicing!"}`;
 }
 
