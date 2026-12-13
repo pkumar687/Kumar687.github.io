@@ -140,6 +140,19 @@
     <!-- ADD QUESTION -->
     <div class="panel" id="sec-questions" style="display:none;">
       <h2>6. Add Questions to <span id="selectedQuizName" style="color:#4a90e2;"></span></h2>
+      
+      <!-- Question Type Dropdown -->
+      <div class="form-group" style="background:#f0f6ff; padding:10px; border-radius:6px; border:1px solid #cce5ff; margin-bottom: 15px;">
+        <label>Question Type</label>
+        <select id="qType">
+          <option value="mcq">MCQ (Multiple Choice)</option>
+          <option value="truefalse">True / False</option>
+          <option value="assertion">Assertion & Reason</option>
+          <option value="match">Match the Following</option>
+          <option value="1mark">1 Mark Question</option>
+        </select>
+      </div>
+
       <div class="row">
         <div class="form-group">
           <label>Question (English) <span style="font-size:11px;color:#888;">(Leave box to auto-translate)</span></label>
@@ -411,6 +424,8 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
   const q_en = document.getElementById('qEn').value.trim();
   const q_hi = document.getElementById('qHi').value.trim();
   const answer = parseInt(document.getElementById('qAnswer').value);
+  const qType = document.getElementById('qType').value; // नया फील्ड
+  
   const options_en = ['opt1En','opt2En','opt3En','opt4En'].map(id => document.getElementById(id).value.trim());
   const options_hi = ['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id => document.getElementById(id).value.trim());
 
@@ -430,7 +445,8 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     q_hi: q_hi || null,
     options_en: options_en,
     options_hi: options_hi.every(o=>o) ? options_hi : null,
-    answer: answer
+    answer: answer,
+    question_type: qType // यहाँ टाइप सेव हो रहा है
   };
 
   const { error } = await supabaseClient.from('questions').insert([newQuestion]);
@@ -479,7 +495,7 @@ document.getElementById('downloadReportBtn').addEventListener('click', async () 
     report += `- Frontend: HTML, CSS, Vanilla JavaScript\n`;
     report += `- Backend/Database: Supabase (PostgreSQL)\n`;
     report += `- Hosting: GitHub Pages\n`;
-    report += `- Features Built: Multi-level hierarchy, Bilingual Support (English/Hindi), Auto-Translate in Admin, Certificate Generation.\n\n`;
+    report += `- Features Built: Multi-level hierarchy, Bilingual Support (English/Hindi), Auto-Translate in Admin, Certificate Generation, Multiple Question Types.\n\n`;
 
     report += `## 2. DATABASE STATISTICS\n`;
     report += `- Total Classes: ${classes.length}\n`;
@@ -511,9 +527,9 @@ document.getElementById('downloadReportBtn').addEventListener('click', async () 
     report += `\n\n## 4. SAMPLE CODE SNIPPETS / INSTRUCTIONS FOR NEXT AI\n`;
     report += `- To connect to Supabase, use: supabaseClient = supabase.createClient(URL, KEY);\n`;
     report += `- Tables structure: classes, subjects, chapters, topics, quizzes, questions.\n`;
+    report += `- questions table now has a 'question_type' column (mcq, truefalse, assertion, match, 1mark).\n`;
     report += `- The next AI should ask the user to provide their desired new feature (e.g., Timer, Student Score saving) and generate the modified HTML files for them.\n`;
 
-    // Show in modal instead of downloading
     document.getElementById('reportText').value = report;
     document.getElementById('reportModal').style.display = 'flex';
     btn.textContent = "📄 View Project Report";
@@ -523,7 +539,6 @@ document.getElementById('downloadReportBtn').addEventListener('click', async () 
   }
 });
 
-// Modal controls
 document.getElementById('closeModalBtn').addEventListener('click', () => {
   document.getElementById('reportModal').style.display = 'none';
 });
