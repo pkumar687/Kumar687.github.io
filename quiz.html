@@ -9,28 +9,24 @@
   .filters { margin:20px 0; padding:20px; background:#fff; border:1px solid #ddd; border-radius:10px; display:grid; grid-template-columns: 1fr 1fr; gap:15px; }
   .filter-group label { display:block; font-weight:600; font-size:13px; margin-bottom:5px; color:#555; }
   .filter-group select { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:15px; }
-  .topics { display:flex; flex-wrap:wrap; gap:8px; margin: 20px 0; }
-  .topic-chip { padding:6px 14px; border:1px solid #ccc; border-radius:20px; background:#fff; cursor:pointer; font-size:14px; transition:.15s; }
-  .topic-chip:hover { border-color:#4a90e2; background:#f0f6ff; }
-  .topic-chip.active { background:#24292f; color:#fff; border-color:#24292f; }
-  .quiz-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+  .quiz-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-top: 20px; }
   .quiz-card { background:#fff; border:1px solid #ddd; border-radius:10px; padding:20px; transition:.15s; }
   .quiz-card:hover { border-color:#4a90e2; box-shadow:0 4px 12px rgba(0,0,0,.08); }
   .quiz-card h3 { margin:0 0 6px; font-size:17px; }
   .quiz-card .meta { font-size:12px; color:#888; margin-bottom:10px; }
   .quiz-card p { color:#666; font-size:14px; margin:0 0 14px; }
   .quiz-card a { display:inline-block; background:#24292f; color:#fff; padding:8px 16px; border-radius:6px; text-decoration:none; font-size:14px; }
+  .quiz-card a:hover { background:#3a4149; }
   .empty { color:#888; padding:20px; text-align:center; grid-column:1/-1; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Quizzes</h1>
+  <h1>MCQ Quizzes</h1>
   <nav>
     <a href="index.html">Home</a>
+    <a href="practice.html">Practice Area</a>
     <a href="about.htm">About</a>
-    <a href="quiz.html">Quiz</a>
-    <a href="admin.html">Admin</a> <!-- Added admin page -->
   </nav>
 </header>
 
@@ -62,6 +58,10 @@
 const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';       
 const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// URL से टाइप निकालें (डिफ़ॉल्ट 'mcq' रखें)
+const urlParams = new URLSearchParams(window.location.search);
+const quizType = urlParams.get('type') || 'mcq';
 
 let DB = { classes: [], subjects: [], chapters: [], topics: [], quizzes: [] };
 
@@ -144,11 +144,12 @@ function updateQuizzes() {
   }
 
   filtered.forEach(q => {
+    // क्विज़ लिंक में टाइप भी भेजें ताकि quiz-play.html को पता चले
     list.innerHTML += `
       <div class="quiz-card">
         <h3>${q.title}</h3>
         <p>${q.description || ''}</p>
-        <a href="quiz-play.html?quiz=${encodeURIComponent(q.id)}">Start Quiz</a>
+        <a href="quiz-play.html?quiz=${encodeURIComponent(q.id)}&type=${quizType}">Start Quiz</a>
       </div>
     `;
   });
