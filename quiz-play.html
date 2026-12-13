@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Take Quiz</title>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
 <style>
   .quiz-box { background:#fff; border:1px solid #ddd; border-radius:10px; padding:24px; margin-top:24px; }
   .field { margin-bottom:14px; }
@@ -128,7 +129,7 @@ const certificate  = document.getElementById('certificate');
 
 const params = new URLSearchParams(window.location.search);
 const quizId = params.get('quiz');
-const quizType = params.get('type') || 'mcq';
+const quizType = params.get('type') || 'mcq'; // Default to mcq if not specified
 
 if (!quizId) {
   document.getElementById('quizTitle').textContent = "No quiz selected.";
@@ -141,25 +142,30 @@ if (!quizId) {
     }
   });
 
-  // 2. Fetch Questions (Filter by type)
-  supabaseClient.from('questions').select('*').eq('quiz_id', quizId).eq('question_type', quizType).order('id').then(({data, error}) => {
-    if (error) {
-      document.getElementById('quizTitle').textContent = "Error loading quiz: " + error.message;
-      return;
-    }
-    if (data && data.length > 0) {
-      questions = data.map(q => ({
-        q: q.q_en,
-        q_hi: q.q_hi,
-        options: q.options_en,
-        options_hi: q.options_hi,
-        answer: q.answer
-      }));
-      startScreen.style.display = 'block'; 
-    } else {
-      document.getElementById('quizTitle').textContent = "No questions of this type found for this quiz.";
-    }
-  });
+  // 2. Fetch ONLY the questions that match the quizType
+  supabaseClient.from('questions')
+    .select('*')
+    .eq('quiz_id', quizId)
+    .eq('question_type', quizType) // This is the crucial filter
+    .order('id')
+    .then(({data, error}) => {
+      if (error) {
+        document.getElementById('quizTitle').textContent = "Error loading quiz: " + error.message;
+        return;
+      }
+      if (data && data.length > 0) {
+        questions = data.map(q => ({
+          q: q.q_en,
+          q_hi: q.q_hi,
+          options: q.options_en,
+          options_hi: q.options_hi,
+          answer: q.answer
+        }));
+        startScreen.style.display = 'block'; 
+      } else {
+        document.getElementById('quizTitle').textContent = "No questions of this type found for this quiz.";
+      }
+    });
 }
 
 document.getElementById('startBtn').addEventListener('click', () => {
