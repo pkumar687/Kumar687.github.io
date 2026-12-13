@@ -389,51 +389,50 @@ document.getElementById('addTopicBtn').addEventListener('click', async () => {
   fetchAllData();
 });
 
-document.getElementById('addQuizBtn').addEventListener('click', async () => {
-  const val = document.getElementById('newQuizName').value.trim();
-  if(!val || !selected.topic) return;
-  await supabaseClient.from('quizzes').insert([{ id: makeId('qz'), topic_id: selected.topic, title: val, description: '' }]);
-  document.getElementById('newQuizName').value = '';
-  fetchAllData();
-});
-
-document.querySelectorAll('.auto-translate').forEach(input => {
-  input.addEventListener('blur', async (e) => {
-    const englishText = e.target.value.trim();
-    if (!englishText) return;
-
-    let hindiFieldId = "";
-    if (e.target.id === 'qEn') hindiFieldId = 'qHi';
-    else if (e.target.id.startsWith('opt')) hindiFieldId = e.target.id.replace('En', 'Hi');
-
-    const hindiInput = document.getElementById(hindiFieldId);
-    if (hindiInput && !hindiInput.value.trim()) {
-      hindiInput.value = "Translating...";
-      try {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(englishText)}&langpair=en|hi`);
-        const data = await res.json();
-        if (data.responseData && data.responseData.translatedText) hindiInput.value = data.responseData.translatedText;
-        else hindiInput.value = ""; 
-      } catch (err) { hindiInput.value = ""; }
-    }
-  });
-});
-
 document.getElementById('addQBtn').addEventListener('click', async () => {
   if (!selected.quiz) return;
+  
   const q_en = document.getElementById('qEn').value.trim();
   const q_hi = document.getElementById('qHi').value.trim();
-  const answer = parseInt(document.getElementById('qAnswer').value);
-  const qType = document.getElementById('qType').value; // नया फील्ड
+  const qType = document.getElementById('qType').value;
   
-  const options_en = ['opt1En','opt2En','opt3En','opt4En'].map(id => document.getElementById(id).value.trim());
-  const options_hi = ['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id => document.getElementById(id).value.trim());
+  // वैलिडेशन: अगर True/False है तो सिर्फ 2 ऑप्शन चाहिए, वरना 4
+  let options_en = [];
+  let options_hi = [];
+  let answer = 0;
+
+  if (qType === 'truefalse') {
+    const opt1 = document.getElementById('opt1En').value.trim() || "True";
+    const opt2 = document.getElementById('opt2En').value.trim() || "False";
+    const opt1Hi = document.getElementById('opt1Hi').value.trim() || "सही";
+    const opt2Hi = document.getElementById('opt2Hi').value.trim() || "गलत";
+    
+    options_en = [opt1, opt2];
+    options_hi = [opt1Hi, opt2Hi];
+    
+    // ड्रॉपडाउन से सही उत्तर (0 या 1)
+    let selectedAns = parseInt(document.getElementById('qAnswer').value);
+    answer = selectedAns > 1 ? 1 : selectedAns; 
+
+  } else {
+    // बाकी सबके लिए 4 ऑप्शन
+    options_en = ['opt1En','opt2En','opt3En','opt4En'].map(id => document.getElementById(id).value.trim());
+    options_hi = ['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id => document.getElementById(id).value.trim());
+    answer = parseInt(document.getElementById('qAnswer').value);
+
+    if (!q_en || options_en.some(o => !o)) {
+      const msg = document.getElementById('qMsg');
+      msg.textContent = 'English question and all 4 English options are required.';
+      msg.className = 'msg error';
+      return;
+    }
+  }
 
   const msg = document.getElementById('qMsg');
   msg.className = 'msg'; msg.style.display = 'none';
 
-  if (!q_en || options_en.some(o => !o)) {
-    msg.textContent = 'English question and all 4 English options are required.';
+  if (!q_en) {
+    msg.textContent = 'Question text is required.';
     msg.className = 'msg error';
     return;
   }
@@ -446,7 +445,7 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     options_en: options_en,
     options_hi: options_hi.every(o=>o) ? options_hi : null,
     answer: answer,
-    question_type: qType // यहाँ टाइप सेव हो रहा है
+    question_type: qType 
   };
 
   const { error } = await supabaseClient.from('questions').insert([newQuestion]);
