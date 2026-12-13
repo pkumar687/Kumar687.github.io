@@ -36,12 +36,12 @@
 </head>
 <body>
 <header>
-  <h1>My Learning Portal</h1>
+  <h1>Practice Area</h1>
   <nav>
     <a href="index.html">Home</a>
     <a href="practice.html">Practice Area</a>
     <a href="about.htm">About</a>
-    <a href="admin.html">Admin</a> <!-- यह लाइन जोड़ें -->
+    <a href="admin.html">Admin</a>
   </nav>
 </header>
 
@@ -53,22 +53,21 @@
 
   <div class="tile-grid">
     
-    <!-- MCQ (Active) -->
+    <!-- 1. MCQ Quiz (Active) -->
     <a href="quiz.html?type=mcq" class="tile active">
       <div class="tile-icon">📝</div>
       <h3>MCQ Quiz</h3>
       <p>Multiple choice questions with 4 options</p>
     </a>
 
-    <!-- True / False (Maintenance) -->
-    <div class="tile maintenance" onclick="alert('Under Maintenance. Please add True/False questions from Admin panel first.')">
-      <div class="badge">Coming Soon</div>
+    <!-- 2. True / False (Ab Active ho gaya hai) -->
+    <a href="quiz.html?type=truefalse" class="tile active">
       <div class="tile-icon">✅</div>
       <h3>True / False</h3>
       <p>Choose whether the statement is true or false</p>
-    </div>
+    </a>
 
-    <!-- Assertion & Reason (Maintenance) -->
+    <!-- 3. Assertion & Reason (Maintenance) -->
     <div class="tile maintenance" onclick="alert('Under Maintenance. Please add Assertion questions from Admin panel first.')">
       <div class="badge">Coming Soon</div>
       <div class="tile-icon">🤔</div>
@@ -76,7 +75,7 @@
       <p>Analyze the statement and reason given</p>
     </div>
 
-    <!-- Match the Following (Maintenance) -->
+    <!-- 4. Match the Following (Maintenance) -->
     <div class="tile maintenance" onclick="alert('Under Maintenance. Please add Match questions from Admin panel first.')">
       <div class="badge">Coming Soon</div>
       <div class="tile-icon">🔗</div>
@@ -84,7 +83,7 @@
       <p>Match items from Column A to Column B</p>
     </div>
 
-    <!-- 1 Mark Question (Maintenance) -->
+    <!-- 5. 1 Mark Question (Maintenance) -->
     <div class="tile maintenance" onclick="alert('Under Maintenance. Please add Short Answer questions from Admin panel first.')">
       <div class="badge">Coming Soon</div>
       <div class="tile-icon">🎯</div>
