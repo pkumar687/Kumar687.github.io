@@ -82,10 +82,25 @@
       </div>
     </div>
 
-    <!-- HIERARCHY MANAGER -->
+    <!-- STEP 1: CHOOSE QUESTION TYPE -->
+    <div class="panel" style="background:#f0f6ff; border-color:#cce5ff;">
+      <h2 style="color:#0a58ca; border-bottom-color:#cce5ff;">Step 1: Select Question Type</h2>
+      <p style="font-size:13px; color:#555; margin-bottom:15px;">First, choose what type of question you want to add. This ensures it goes to the correct section in the Practice Area.</p>
+      <div class="form-group" style="margin-bottom:0;">
+        <select id="mainTypeSelect" style="font-size:16px; font-weight:bold; padding:12px; border-color:#4a90e2;">
+          <option value="mcq">📝 MCQ (Multiple Choice Questions)</option>
+          <option value="truefalse">✅ True / False Questions</option>
+          <option value="assertion" disabled>🤔 Assertion & Reason (Coming Soon)</option>
+          <option value="match" disabled>🔗 Match the Following (Coming Soon)</option>
+          <option value="1mark" disabled>🎯 1 Mark Question (Coming Soon)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- STEP 2: MANAGE HIERARCHY -->
     <div class="panel">
-      <h2>Manage Hierarchy</h2>
-      <p style="font-size:13px; color:#666;">Click an item to select it and see what is inside. You can delete an item by clicking the red '×'.</p>
+      <h2>Step 2: Manage Hierarchy & Add Questions</h2>
+      <p style="font-size:13px; color:#666;">Click an item to select it. You can delete an item by clicking the red '×'.</p>
 
       <!-- CLASSES -->
       <div class="hierarchy-section">
@@ -102,7 +117,7 @@
         <div class="hierarchy-title">2. Subjects in <span id="selectedClassName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-subjects"></div>
         <div class="add-row">
-          <input type="text" id="newSubjectName" placeholder="Enter new Subject name (e.g., Science)">
+          <input type="text" id="newSubjectName" placeholder="Enter new Subject name">
           <button id="addSubjectBtn">Add Subject</button>
         </div>
       </div>
@@ -138,22 +153,11 @@
       </div>
     </div>
 
-    <!-- ADD QUESTION -->
-    <div class="panel" id="sec-questions" style="display:none;">
-      <h2>6. Add Questions to <span id="selectedQuizName" style="color:#4a90e2;"></span></h2>
+    <!-- STEP 3: ADD QUESTION (Appears when Quiz is selected) -->
+    <div class="panel" id="sec-questions" style="display:none; border-color:#0a7d32;">
+      <h2 style="color:#0a7d32; border-bottom-color:#e6f4ea;">Step 3: Add <span id="displayQType" style="text-transform:uppercase;"></span> Question</h2>
+      <p style="font-size:14px; margin-bottom:15px;">Adding to: <b id="selectedQuizName" style="color:#0a7d32;"></b></p>
       
-      <!-- Question Type Dropdown -->
-      <div class="form-group" style="background:#f0f6ff; padding:10px; border-radius:6px; border:1px solid #cce5ff; margin-bottom: 15px;">
-        <label>Question Type</label>
-        <select id="qType">
-          <option value="mcq">MCQ (Multiple Choice)</option>
-          <option value="truefalse">True / False</option>
-          <option value="assertion">Assertion & Reason</option>
-          <option value="match">Match the Following</option>
-          <option value="1mark">1 Mark Question</option>
-        </select>
-      </div>
-
       <div class="row">
         <div class="form-group">
           <label>Question (English) <span style="font-size:11px;color:#888;">(Leave box to auto-translate)</span></label>
@@ -178,7 +182,7 @@
         </div>
       </div>
       
-      <!-- Option 3 और 4 को एक अलग डिब्बे में रखा है, ताकि छिपाने पर डिज़ाइन न बिगड़े -->
+      <!-- Extra options for MCQ -->
       <div id="extra-options" style="display: none;">
         <div class="row">
           <div class="form-group">
@@ -231,6 +235,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let DB = { classes:[], subjects:[], chapters:[], topics:[], quizzes:[] };
 let selected = { class:null, subject:null, chapter:null, topic:null, quiz:null };
+let currentQType = 'mcq'; // Default Type
 
 // Auth Check
 async function checkUser() {
@@ -256,11 +261,42 @@ async function showDashboard() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('dashboard').classList.remove('hidden');
   await fetchAllData();
-  // Set up initial state of form
-  document.getElementById('qType').value = 'mcq';
-  document.getElementById('qType').dispatchEvent(new Event('change'));
 }
 
+// ----------------------------------------------------
+// CHANGE MAIN TYPE (MCQ vs True/False)
+// ----------------------------------------------------
+document.getElementById('mainTypeSelect').addEventListener('change', (e) => {
+  currentQType = e.target.value;
+  document.getElementById('displayQType').textContent = currentQType === 'truefalse' ? 'True/False' : 'MCQ';
+  
+  const ansSelect = document.getElementById('qAnswer');
+  const extraOptions = document.getElementById('extra-options'); 
+  
+  if (currentQType === 'truefalse') {
+    ansSelect.innerHTML = `
+      <option value="0">Option 1 (True / सही)</option>
+      <option value="1">Option 2 (False / गलत)</option>
+    `;
+    extraOptions.style.display = 'none'; 
+    
+    if(!document.getElementById('opt1En').value.trim()) document.getElementById('opt1En').value = 'True';
+    if(!document.getElementById('opt2En').value.trim()) document.getElementById('opt2En').value = 'False';
+  } else {
+    ansSelect.innerHTML = `
+      <option value="0">Option 1</option>
+      <option value="1">Option 2</option>
+      <option value="2">Option 3</option>
+      <option value="3">Option 4</option>
+    `;
+    extraOptions.style.display = 'block'; 
+  }
+});
+document.getElementById('mainTypeSelect').dispatchEvent(new Event('change')); // Trigger on load
+
+// ----------------------------------------------------
+// FETCH & RENDER DATA
+// ----------------------------------------------------
 function makeId(prefix) { return prefix + '-' + Math.random().toString(36).substr(2, 9); }
 
 async function fetchAllData() {
@@ -430,14 +466,16 @@ document.querySelectorAll('.auto-translate').forEach(input => {
 });
 
 // ==========================================
-// SMART ADD QUESTION LOGIC
+// ADD QUESTION LOGIC
 // ==========================================
 document.getElementById('addQBtn').addEventListener('click', async () => {
-  if (!selected.quiz) return;
+  if (!selected.quiz) {
+    alert("Please select a Quiz first from the hierarchy above.");
+    return;
+  }
   
   const q_en = document.getElementById('qEn').value.trim();
   const q_hi = document.getElementById('qHi').value.trim();
-  const qType = document.getElementById('qType').value;
   
   const msg = document.getElementById('qMsg');
   msg.className = 'msg'; msg.style.display = 'none';
@@ -452,7 +490,7 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
   let options_hi = [];
   let answer = 0;
 
-  if (qType === 'truefalse') {
+  if (currentQType === 'truefalse') {
     const opt1 = document.getElementById('opt1En').value.trim() || "True";
     const opt2 = document.getElementById('opt2En').value.trim() || "False";
     const opt1Hi = document.getElementById('opt1Hi').value.trim() || "सही";
@@ -469,7 +507,7 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     answer = parseInt(document.getElementById('qAnswer').value);
 
     if (options_en.some(o => !o)) {
-      msg.textContent = 'All 4 English options are required for this question type.';
+      msg.textContent = 'All 4 English options are required for MCQ.';
       msg.className = 'msg error';
       return;
     }
@@ -483,7 +521,7 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     options_en: options_en,
     options_hi: options_hi.every(o=>o) ? options_hi : null,
     answer: answer,
-    question_type: qType 
+    question_type: currentQType 
   };
 
   const { error } = await supabaseClient.from('questions').insert([newQuestion]);
@@ -492,42 +530,17 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     msg.textContent = "Error: " + error.message;
     msg.className = 'msg error';
   } else {
-    msg.textContent = 'Question Added Successfully!';
+    msg.textContent = `${currentQType.toUpperCase()} Question Added Successfully!`;
     msg.className = 'msg success';
     document.getElementById('qEn').value = ''; document.getElementById('qHi').value = '';
     document.querySelectorAll('.opt-en').forEach(el => el.value = '');
     document.querySelectorAll('.opt-hi').forEach(el => el.value = '');
     
-    // Reset to MCQ
-    document.getElementById('qType').value = 'mcq';
-    document.getElementById('qType').dispatchEvent(new Event('change'));
-  }
-});
-
-// ==========================================
-// CHANGE CORRECT OPTION DROPDOWN & HIDE OPTIONS
-// ==========================================
-document.getElementById('qType').addEventListener('change', (e) => {
-  const ansSelect = document.getElementById('qAnswer');
-  const extraOptions = document.getElementById('extra-options'); 
-  
-  if (e.target.value === 'truefalse') {
-    ansSelect.innerHTML = `
-      <option value="0">Option 1 (True / सही)</option>
-      <option value="1">Option 2 (False / गलत)</option>
-    `;
-    extraOptions.style.display = 'none'; // ऑप्शन 3 और 4 छिपाएं
-    
-    if(!document.getElementById('opt1En').value.trim()) document.getElementById('opt1En').value = 'True';
-    if(!document.getElementById('opt2En').value.trim()) document.getElementById('opt2En').value = 'False';
-  } else {
-    ansSelect.innerHTML = `
-      <option value="0">Option 1</option>
-      <option value="1">Option 2</option>
-      <option value="2">Option 3</option>
-      <option value="3">Option 4</option>
-    `;
-    extraOptions.style.display = 'block'; // ऑप्शन 3 और 4 वापस लाएं
+    // Auto fill True/False again if type is truefalse
+    if (currentQType === 'truefalse') {
+      document.getElementById('opt1En').value = 'True';
+      document.getElementById('opt2En').value = 'False';
+    }
   }
 });
 
