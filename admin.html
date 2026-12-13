@@ -457,6 +457,88 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     document.querySelectorAll('.opt-hi').forEach(el => el.value = '');
   }
 });
+  // ==========================================
+// DOWNLOAD PROJECT REPORT
+// ==========================================
+document.getElementById('downloadReportBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('downloadReportBtn');
+  btn.textContent = "Generating...";
+  
+  try {
+    // 1. Fetch all latest data from Supabase
+    const [c, s, ch, tp, qz, q] = await Promise.all([
+      supabaseClient.from('classes').select('*').order('title'),
+      supabaseClient.from('subjects').select('*').order('title'),
+      supabaseClient.from('chapters').select('*').order('title'),
+      supabaseClient.from('topics').select('*').order('title'),
+      supabaseClient.from('quizzes').select('*').order('title'),
+      supabaseClient.from('questions').select('*')
+    ]);
+
+    const classes = c.data || [];
+    const subjects = s.data || [];
+    const chapters = ch.data || [];
+    const topics = tp.data || [];
+    const quizzes = qz.data || [];
+    const questions = q.data || [];
+
+    // 2. Build the text report
+    let report = `# QUIZ PORTAL - PROJECT STATUS REPORT\n`;
+    report += `Generated on: ${new Date().toLocaleString()}\n`;
+    report += `====================================================\n\n`;
+
+    report += `## 1. PROJECT ARCHITECTURE & TECH STACK\n`;
+    report += `- Frontend: HTML, CSS, Vanilla JavaScript\n`;
+    report += `- Backend/Database: Supabase (PostgreSQL)\n`;
+    report += `- Hosting: GitHub Pages\n`;
+    report += `- Features Built: Multi-level hierarchy, Bilingual Support (English/Hindi), Auto-Translate in Admin, Certificate Generation.\n\n`;
+
+    report += `## 2. DATABASE STATISTICS\n`;
+    report += `- Total Classes: ${classes.length}\n`;
+    report += `- Total Subjects: ${subjects.length}\n`;
+    report += `- Total Chapters: ${chapters.length}\n`;
+    report += `- Total Topics: ${topics.length}\n`;
+    report += `- Total Quizzes: ${quizzes.length}\n`;
+    report += `- Total Questions: ${questions.length}\n\n`;
+
+    report += `## 3. FULL HIERARCHY DUMP\n`;
+    classes.forEach(c => {
+      report += `\n📁 CLASS: ${c.title} (ID: ${c.id})\n`;
+      subjects.filter(s => s.class_id === c.id).forEach(s => {
+        report += `  📚 SUBJECT: ${s.title} (ID: ${s.id})\n`;
+        chapters.filter(ch => ch.subject_id === s.id).forEach(ch => {
+          report += `    📖 CHAPTER: ${ch.title} (ID: ${ch.id})\n`;
+          topics.filter(tp => tp.chapter_id === ch.id).forEach(tp => {
+            report += `      🔹 TOPIC: ${tp.title} (ID: ${tp.id})\n`;
+            quizzes.filter(q => q.topic_id === tp.id).forEach(q => {
+              report += `        📝 QUIZ: ${q.title} (ID: ${q.id})\n`;
+              const qCount = questions.filter(quest => quest.quiz_id === q.id).length;
+              report += `           (${qCount} questions)\n`;
+            });
+          });
+        });
+      });
+    });
+
+    report += `\n\n## 4. SAMPLE CODE SNIPPETS / INSTRUCTIONS FOR NEXT AI\n`;
+    report += `- To connect to Supabase, use: supabaseClient = supabase.createClient(URL, KEY);\n`;
+    report += `- Tables structure: classes, subjects, chapters, topics, quizzes, questions.\n`;
+    report += `- The next AI should ask the user to provide their desired new feature (e.g., Timer, Student Score saving) and generate the modified HTML files for them.\n`;
+
+    // 3. Trigger download
+    const blob = new Blob([report], { type: "text/markdown" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Project_Report_${new Date().toISOString().split('T')[0]}.md`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    
+    btn.textContent = "⬇ Download Project Report";
+  } catch (err) {
+    alert("Error generating report: " + err.message);
+    btn.textContent = "⬇ Download Project Report";
+  }
+});
 </script>
 </body>
 </html>
