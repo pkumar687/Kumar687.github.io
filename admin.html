@@ -178,8 +178,8 @@
         </div>
       </div>
       
-      <!-- Here is the container we will hide. Notice the id="extra-options" and style="display:none;" -->
-      <div id="extra-options" style="display:none;">
+      <!-- Option 3 और 4 को एक अलग डिब्बे में रखा है, ताकि छिपाने पर डिज़ाइन न बिगड़े -->
+      <div id="extra-options" style="display: none;">
         <div class="row">
           <div class="form-group">
             <label>Option 3 (English)</label>
@@ -256,7 +256,8 @@ async function showDashboard() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('dashboard').classList.remove('hidden');
   await fetchAllData();
-  // Force the dropdown to trigger once on load so it sets up correctly
+  // Set up initial state of form
+  document.getElementById('qType').value = 'mcq';
   document.getElementById('qType').dispatchEvent(new Event('change'));
 }
 
@@ -515,7 +516,7 @@ document.getElementById('qType').addEventListener('change', (e) => {
       <option value="0">Option 1 (True / सही)</option>
       <option value="1">Option 2 (False / गलत)</option>
     `;
-    extraOptions.style.display = 'none'; // This reliably hides Option 3 & 4
+    extraOptions.style.display = 'none'; // ऑप्शन 3 और 4 छिपाएं
     
     if(!document.getElementById('opt1En').value.trim()) document.getElementById('opt1En').value = 'True';
     if(!document.getElementById('opt2En').value.trim()) document.getElementById('opt2En').value = 'False';
@@ -526,7 +527,7 @@ document.getElementById('qType').addEventListener('change', (e) => {
       <option value="2">Option 3</option>
       <option value="3">Option 4</option>
     `;
-    extraOptions.style.display = 'block'; // This brings them back
+    extraOptions.style.display = 'block'; // ऑप्शन 3 और 4 वापस लाएं
   }
 });
 
