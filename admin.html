@@ -178,8 +178,8 @@
         </div>
       </div>
       
-      <!-- यहाँ मैंने इसे एक नया div ID दिया है जिसे आसानी से छिपाया जा सके -->
-      <div id="extra-options">
+      <!-- Here is the container we will hide. Notice the id="extra-options" and style="display:none;" -->
+      <div id="extra-options" style="display:none;">
         <div class="row">
           <div class="form-group">
             <label>Option 3 (English)</label>
@@ -256,6 +256,8 @@ async function showDashboard() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('dashboard').classList.remove('hidden');
   await fetchAllData();
+  // Force the dropdown to trigger once on load so it sets up correctly
+  document.getElementById('qType').dispatchEvent(new Event('change'));
 }
 
 function makeId(prefix) { return prefix + '-' + Math.random().toString(36).substr(2, 9); }
@@ -427,7 +429,7 @@ document.querySelectorAll('.auto-translate').forEach(input => {
 });
 
 // ==========================================
-// SMART ADD QUESTION LOGIC (Handles True/False vs MCQ)
+// SMART ADD QUESTION LOGIC
 // ==========================================
 document.getElementById('addQBtn').addEventListener('click', async () => {
   if (!selected.quiz) return;
@@ -449,7 +451,6 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
   let options_hi = [];
   let answer = 0;
 
-  // अगर True/False है तो सिर्फ 2 ऑप्शन लें
   if (qType === 'truefalse') {
     const opt1 = document.getElementById('opt1En').value.trim() || "True";
     const opt2 = document.getElementById('opt2En').value.trim() || "False";
@@ -461,9 +462,7 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     
     let selectedAns = parseInt(document.getElementById('qAnswer').value);
     answer = selectedAns > 1 ? 1 : selectedAns; 
-  } 
-  // बाकी सबके लिए 4 ऑप्शन लें
-  else {
+  } else {
     options_en = ['opt1En','opt2En','opt3En','opt4En'].map(id => document.getElementById(id).value.trim());
     options_hi = ['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id => document.getElementById(id).value.trim());
     answer = parseInt(document.getElementById('qAnswer').value);
@@ -498,7 +497,7 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     document.querySelectorAll('.opt-en').forEach(el => el.value = '');
     document.querySelectorAll('.opt-hi').forEach(el => el.value = '');
     
-    // फॉर्म सेव होने के बाद वापस MCQ पर सेट करें और बॉक्स वापस दिखाएं
+    // Reset to MCQ
     document.getElementById('qType').value = 'mcq';
     document.getElementById('qType').dispatchEvent(new Event('change'));
   }
@@ -509,16 +508,15 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
 // ==========================================
 document.getElementById('qType').addEventListener('change', (e) => {
   const ansSelect = document.getElementById('qAnswer');
-  const extraOptions = document.getElementById('extra-options'); // यह नया ID है
+  const extraOptions = document.getElementById('extra-options'); 
   
   if (e.target.value === 'truefalse') {
     ansSelect.innerHTML = `
       <option value="0">Option 1 (True / सही)</option>
       <option value="1">Option 2 (False / गलत)</option>
     `;
-    if(extraOptions) extraOptions.style.display = 'none'; // Option 3 & 4 वाले पूरे डिब्बे को छिपा दें
+    extraOptions.style.display = 'none'; // This reliably hides Option 3 & 4
     
-    // ऑटोमैटिक True/False भर दें
     if(!document.getElementById('opt1En').value.trim()) document.getElementById('opt1En').value = 'True';
     if(!document.getElementById('opt2En').value.trim()) document.getElementById('opt2En').value = 'False';
   } else {
@@ -528,7 +526,7 @@ document.getElementById('qType').addEventListener('change', (e) => {
       <option value="2">Option 3</option>
       <option value="3">Option 4</option>
     `;
-    if(extraOptions) extraOptions.style.display = 'block'; // Option 3 & 4 वापस दिखाएं
+    extraOptions.style.display = 'block'; // This brings them back
   }
 });
 
