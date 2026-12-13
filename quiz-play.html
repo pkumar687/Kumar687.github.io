@@ -48,8 +48,8 @@
   <h1>Take Quiz</h1>
   <nav>
     <a href="index.html">Home</a>
+    <a href="practice.html">Practice Area</a>
     <a href="about.htm">About</a>
-    <a href="quiz.html">Quiz</a>
   </nav>
 </header>
 
@@ -107,15 +107,10 @@
   </div>
 </main>
 
-<!-- Import Supabase SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ==========================================
-// ADD YOUR SUPABASE KEYS HERE
-// ==========================================
 const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';       
 const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   
-
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let questions = [];
@@ -133,6 +128,7 @@ const certificate  = document.getElementById('certificate');
 
 const params = new URLSearchParams(window.location.search);
 const quizId = params.get('quiz');
+const quizType = params.get('type') || 'mcq';
 
 if (!quizId) {
   document.getElementById('quizTitle').textContent = "No quiz selected.";
@@ -145,14 +141,13 @@ if (!quizId) {
     }
   });
 
-  // 2. Fetch Questions
-  supabaseClient.from('questions').select('*').eq('quiz_id', quizId).order('sort_order').then(({data, error}) => {
+  // 2. Fetch Questions (Filter by type)
+  supabaseClient.from('questions').select('*').eq('quiz_id', quizId).eq('question_type', quizType).order('id').then(({data, error}) => {
     if (error) {
       document.getElementById('quizTitle').textContent = "Error loading quiz: " + error.message;
       return;
     }
     if (data && data.length > 0) {
-      // Map Supabase column names to the format our JS uses
       questions = data.map(q => ({
         q: q.q_en,
         q_hi: q.q_hi,
@@ -160,9 +155,9 @@ if (!quizId) {
         options_hi: q.options_hi,
         answer: q.answer
       }));
-      startScreen.style.display = 'block'; // Show the name/class form
+      startScreen.style.display = 'block'; 
     } else {
-      document.getElementById('quizTitle').textContent = "No questions found for this quiz.";
+      document.getElementById('quizTitle').textContent = "No questions of this type found for this quiz.";
     }
   });
 }
