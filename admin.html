@@ -178,17 +178,19 @@
         </div>
       </div>
       
-      <!-- Option 3 & 4 ko id diya gaya hai taaki True/False par inhe hide kiya ja sake -->
-      <div class="row" id="row-opt3">
-        <div class="form-group">
-          <label>Option 3 (English)</label>
-          <input type="text" class="opt-en auto-translate" id="opt3En">
-          <input type="text" class="opt-hi" id="opt3Hi" placeholder="Option 3 (Hindi)" style="margin-top:6px;">
-        </div>
-        <div class="form-group">
-          <label>Option 4 (English)</label>
-          <input type="text" class="opt-en auto-translate" id="opt4En">
-          <input type="text" class="opt-hi" id="opt4Hi" placeholder="Option 4 (Hindi)" style="margin-top:6px;">
+      <!-- यहाँ मैंने इसे एक नया div ID दिया है जिसे आसानी से छिपाया जा सके -->
+      <div id="extra-options">
+        <div class="row">
+          <div class="form-group">
+            <label>Option 3 (English)</label>
+            <input type="text" class="opt-en auto-translate" id="opt3En">
+            <input type="text" class="opt-hi" id="opt3Hi" placeholder="Option 3 (Hindi)" style="margin-top:6px;">
+          </div>
+          <div class="form-group">
+            <label>Option 4 (English)</label>
+            <input type="text" class="opt-en auto-translate" id="opt4En">
+            <input type="text" class="opt-hi" id="opt4Hi" placeholder="Option 4 (Hindi)" style="margin-top:6px;">
+          </div>
         </div>
       </div>
       
@@ -507,14 +509,14 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
 // ==========================================
 document.getElementById('qType').addEventListener('change', (e) => {
   const ansSelect = document.getElementById('qAnswer');
-  const rowOpt3 = document.getElementById('row-opt3'); 
+  const extraOptions = document.getElementById('extra-options'); // यह नया ID है
   
   if (e.target.value === 'truefalse') {
     ansSelect.innerHTML = `
       <option value="0">Option 1 (True / सही)</option>
       <option value="1">Option 2 (False / गलत)</option>
     `;
-    if(rowOpt3) rowOpt3.style.display = 'none'; // Option 3,4 छिपा दें
+    if(extraOptions) extraOptions.style.display = 'none'; // Option 3 & 4 वाले पूरे डिब्बे को छिपा दें
     
     // ऑटोमैटिक True/False भर दें
     if(!document.getElementById('opt1En').value.trim()) document.getElementById('opt1En').value = 'True';
@@ -526,7 +528,7 @@ document.getElementById('qType').addEventListener('change', (e) => {
       <option value="2">Option 3</option>
       <option value="3">Option 4</option>
     `;
-    if(rowOpt3) rowOpt3.style.display = 'flex'; // Option 3,4 वापस दिखाएं
+    if(extraOptions) extraOptions.style.display = 'block'; // Option 3 & 4 वापस दिखाएं
   }
 });
 
