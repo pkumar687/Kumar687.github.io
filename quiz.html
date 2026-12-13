@@ -61,20 +61,21 @@ const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Get the type from URL (mcq, truefalse, etc.)
+// URL से टाइप पहचानें (mcq या truefalse)
 const urlParams = new URLSearchParams(window.location.search);
 const quizType = urlParams.get('type') || 'mcq';
 
 let DB = { classes: [], subjects: [], chapters: [], topics: [], quizzes: [], questions: [] };
 
 async function fetchAll() {
+  // सारा डेटा मँगवाएं, साथ ही questions भी ताकि पता चले किस quiz में कौन सा type है
   const [cls, sub, ch, tp, qz, q] = await Promise.all([
     supabaseClient.from('classes').select('*').order('title'),
     supabaseClient.from('subjects').select('*').order('title'),
     supabaseClient.from('chapters').select('*').order('title'),
     supabaseClient.from('topics').select('*').order('title'),
     supabaseClient.from('quizzes').select('*').order('title'),
-    supabaseClient.from('questions').select('quiz_id, question_type') // We need this to check types
+    supabaseClient.from('questions').select('quiz_id, question_type')
   ]);
 
   if(cls.data) DB.classes = cls.data;
@@ -141,10 +142,10 @@ function updateQuizzes() {
   const list = document.getElementById('quizList');
   list.innerHTML = '';
   
-  // Find quizzes for this topic
+  // पहले उस टॉपिक की सारी क्विज़ निकालें
   let quizzesInTopic = DB.quizzes.filter(q => q.topic_id === tpId);
   
-  // IMPORTANT: Filter out quizzes that don't have questions of the requested type
+  // अब उनमें से सिर्फ वही दिखाएं जिनमें कम से कम 1 सवाल उस टाइप का है जिस पर क्लिक किया गया है
   const validQuizzes = quizzesInTopic.filter(q => {
     return DB.questions.some(quest => quest.quiz_id === q.id && quest.question_type === quizType);
   });
@@ -155,7 +156,7 @@ function updateQuizzes() {
   }
 
   validQuizzes.forEach(q => {
-    // Add &type=... to the URL so quiz-play knows what to load
+    // Start Quiz के लिंक में &type=... भी जोड़ें
     list.innerHTML += `
       <div class="quiz-card">
         <h3>${q.title}</h3>
