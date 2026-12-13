@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Area</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .practice-container { max-width: 1000px; margin: 40px auto; padding: 30px; }
+  .practice-header { text-align: center; margin-bottom: 30px; }
+  .practice-header h2 { font-size: 28px; color: #24292f; margin: 0 0 10px 0; }
+  .practice-header p { color: #666; margin: 0; font-size: 15px; }
+
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  
+  .tile { 
+    background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 24px 20px; 
+    text-decoration: none; color: #333; display: flex; flex-direction: column; align-items: center; 
+    justify-content: center; text-align: center; transition: all 0.2s; position: relative;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  }
+  
+  .tile.active:hover { border-color: #4a90e2; background: #f0f6ff; transform: translateY(-3px); box-shadow: 0 8px 15px rgba(74,144,226,0.1); cursor: pointer; }
+  
+  .tile-icon { font-size: 40px; margin-bottom: 15px; }
+  .tile h3 { margin: 0 0 8px 0; font-size: 18px; color: #24292f; }
+  .tile p { font-size: 13px; color: #777; margin: 0; line-height: 1.4; }
+  
+  .tile.maintenance { background: #f9f9f9; border-color: #eee; opacity: 0.8; cursor: not-allowed; }
+  .tile.maintenance h3 { color: #777; }
+  .tile.maintenance .tile-icon { filter: grayscale(100%); opacity: 0.5; }
+  
+  .badge { position: absolute; top: 12px; right: 12px; background: #e74c3c; color: #fff; font-size: 10px; font-weight: bold; padding: 4px 8px; border-radius: 20px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Practice Area</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="practice.html">Practice Area</a>
+    <a href="about.htm">About</a>
+  </nav>
+</header>
+
+<main class="practice-container">
+  <div class="practice-header">
+    <h2>Select Quiz Type</h2>
+    <p>Choose a question type to start practicing.</p>
+  </div>
+
+  <div class="tile-grid">
+    
+    <!-- MCQ (Active) -->
+    <a href="quiz.html?type=mcq" class="tile active">
+      <div class="tile-icon">📝</div>
+      <h3>MCQ Quiz</h3>
+      <p>Multiple choice questions with 4 options</p>
+    </a>
+
+    <!-- True / False (Maintenance) -->
+    <div class="tile maintenance" onclick="alert('Under Maintenance. Please add True/False questions from Admin panel first.')">
+      <div class="badge">Coming Soon</div>
+      <div class="tile-icon">✅</div>
+      <h3>True / False</h3>
+      <p>Choose whether the statement is true or false</p>
+    </div>
+
+    <!-- Assertion & Reason (Maintenance) -->
+    <div class="tile maintenance" onclick="alert('Under Maintenance. Please add Assertion questions from Admin panel first.')">
+      <div class="badge">Coming Soon</div>
+      <div class="tile-icon">🤔</div>
+      <h3>Assertion & Reason</h3>
+      <p>Analyze the statement and reason given</p>
+    </div>
+
+    <!-- Match the Following (Maintenance) -->
+    <div class="tile maintenance" onclick="alert('Under Maintenance. Please add Match questions from Admin panel first.')">
+      <div class="badge">Coming Soon</div>
+      <div class="tile-icon">🔗</div>
+      <h3>Match the Following</h3>
+      <p>Match items from Column A to Column B</p>
+    </div>
+
+    <!-- 1 Mark Question (Maintenance) -->
+    <div class="tile maintenance" onclick="alert('Under Maintenance. Please add Short Answer questions from Admin panel first.')">
+      <div class="badge">Coming Soon</div>
+      <div class="tile-icon">🎯</div>
+      <h3>1 Mark Question</h3>
+      <p>Short answer questions</p>
+    </div>
+
+  </div>
+</main>
+
+</body>
+</html>
