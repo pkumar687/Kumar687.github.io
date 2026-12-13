@@ -389,6 +389,39 @@ document.getElementById('addTopicBtn').addEventListener('click', async () => {
   fetchAllData();
 });
 
+document.getElementById('addQuizBtn').addEventListener('click', async () => {
+  const val = document.getElementById('newQuizName').value.trim();
+  if(!val || !selected.topic) return;
+  await supabaseClient.from('quizzes').insert([{ id: makeId('qz'), topic_id: selected.topic, title: val, description: '' }]);
+  document.getElementById('newQuizName').value = '';
+  fetchAllData();
+});
+
+document.querySelectorAll('.auto-translate').forEach(input => {
+  input.addEventListener('blur', async (e) => {
+    const englishText = e.target.value.trim();
+    if (!englishText) return;
+
+    let hindiFieldId = "";
+    if (e.target.id === 'qEn') hindiFieldId = 'qHi';
+    else if (e.target.id.startsWith('opt')) hindiFieldId = e.target.id.replace('En', 'Hi');
+
+    const hindiInput = document.getElementById(hindiFieldId);
+    if (hindiInput && !hindiInput.value.trim()) {
+      hindiInput.value = "Translating...";
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(englishText)}&langpair=en|hi`);
+        const data = await res.json();
+        if (data.responseData && data.responseData.translatedText) hindiInput.value = data.responseData.translatedText;
+        else hindiInput.value = ""; 
+      } catch (err) { hindiInput.value = ""; }
+    }
+  });
+});
+
+// ==========================================
+// SMART ADD QUESTION LOGIC (Handles True/False vs MCQ)
+// ==========================================
 document.getElementById('addQBtn').addEventListener('click', async () => {
   if (!selected.quiz) return;
   
@@ -396,11 +429,20 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
   const q_hi = document.getElementById('qHi').value.trim();
   const qType = document.getElementById('qType').value;
   
-  // वैलिडेशन: अगर True/False है तो सिर्फ 2 ऑप्शन चाहिए, वरना 4
+  const msg = document.getElementById('qMsg');
+  msg.className = 'msg'; msg.style.display = 'none';
+
+  if (!q_en) {
+    msg.textContent = 'Question text is required.';
+    msg.className = 'msg error';
+    return;
+  }
+
   let options_en = [];
   let options_hi = [];
   let answer = 0;
 
+  // अगर True/False है तो सिर्फ 2 ऑप्शन लें
   if (qType === 'truefalse') {
     const opt1 = document.getElementById('opt1En').value.trim() || "True";
     const opt2 = document.getElementById('opt2En').value.trim() || "False";
@@ -410,31 +452,20 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     options_en = [opt1, opt2];
     options_hi = [opt1Hi, opt2Hi];
     
-    // ड्रॉपडाउन से सही उत्तर (0 या 1)
     let selectedAns = parseInt(document.getElementById('qAnswer').value);
     answer = selectedAns > 1 ? 1 : selectedAns; 
-
-  } else {
-    // बाकी सबके लिए 4 ऑप्शन
+  } 
+  // बाकी सबके लिए 4 ऑप्शन लें
+  else {
     options_en = ['opt1En','opt2En','opt3En','opt4En'].map(id => document.getElementById(id).value.trim());
     options_hi = ['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id => document.getElementById(id).value.trim());
     answer = parseInt(document.getElementById('qAnswer').value);
 
-    if (!q_en || options_en.some(o => !o)) {
-      const msg = document.getElementById('qMsg');
-      msg.textContent = 'English question and all 4 English options are required.';
+    if (options_en.some(o => !o)) {
+      msg.textContent = 'All 4 English options are required for this question type.';
       msg.className = 'msg error';
       return;
     }
-  }
-
-  const msg = document.getElementById('qMsg');
-  msg.className = 'msg'; msg.style.display = 'none';
-
-  if (!q_en) {
-    msg.textContent = 'Question text is required.';
-    msg.className = 'msg error';
-    return;
   }
 
   const newQuestion = {
@@ -459,6 +490,26 @@ document.getElementById('addQBtn').addEventListener('click', async () => {
     document.getElementById('qEn').value = ''; document.getElementById('qHi').value = '';
     document.querySelectorAll('.opt-en').forEach(el => el.value = '');
     document.querySelectorAll('.opt-hi').forEach(el => el.value = '');
+  }
+});
+
+// ==========================================
+// CHANGE CORRECT OPTION DROPDOWN BASED ON TYPE
+// ==========================================
+document.getElementById('qType').addEventListener('change', (e) => {
+  const ansSelect = document.getElementById('qAnswer');
+  if (e.target.value === 'truefalse') {
+    ansSelect.innerHTML = `
+      <option value="0">Option 1 (True / सही)</option>
+      <option value="1">Option 2 (False / गलत)</option>
+    `;
+  } else {
+    ansSelect.innerHTML = `
+      <option value="0">Option 1</option>
+      <option value="1">Option 2</option>
+      <option value="2">Option 3</option>
+      <option value="3">Option 4</option>
+    `;
   }
 });
 
