@@ -3,156 +3,215 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Simulations & Files</title>
+<title>Custom Viewer</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 <style>
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; height: 100%;
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #fff; color: #222;
-    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    background: #fff; color: #222; overflow: hidden;
   }
-
-  /* Slim header */
   header {
-    background: #24292f; color: #fff; padding: 0 18px;
-    display: flex; align-items: center; justify-content: space-between;
-    height: 50px;
+    background: #24292f; color: #fff; padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between; height: 50px;
   }
   header h1 { margin: 0; font-size: 17px; }
-  nav a { color: #fff; margin-left: 14px; text-decoration: none; font-size: 14px; font-weight: 500; }
+  nav a { color: #fff; margin-left: 14px; text-decoration: none; font-size: 14px; }
   nav a:hover { text-decoration: underline; }
 
-  /* Full-height layout */
-  .viewer-layout {
-    display: flex;
-    height: calc(100vh - 50px);
-    width: 100%;
-    margin: 0; padding: 0;
-  }
+  .viewer-layout { display: flex; height: calc(100vh - 50px); width: 100%; }
 
-  /* Left sidebar */
+  /* Sidebar */
   .sidebar {
-    flex: 0 0 240px;
-    background: #f8f9fa;
-    border-right: 1px solid #ddd;
-    padding: 10px 8px;
-    overflow-y: auto;
-    height: 100%;
+    flex: 0 0 250px; background: #f8f9fa; color: #222;
+    border-right: 1px solid #ccc; padding: 10px 8px;
+    overflow-y: auto; height: 100%; transition: 0.2s;
   }
+  .sidebar.collapsed { display: none; }
   .sidebar h3 {
-    margin: 0 0 10px; font-size: 13px; color: #24292f;
-    padding: 0 6px 8px; border-bottom: 1px solid #e5e5e5;
-    text-transform: uppercase; letter-spacing: .5px;
+    margin: 0 0 8px; font-size: 13px; padding: 0 4px 6px;
+    border-bottom: 1px solid #ddd; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .sidebar-search {
+    width: 100%; padding: 7px 9px; margin-bottom: 10px;
+    border: 1px solid #ccc; border-radius: 6px; font-size: 13px;
   }
   .file-list-item {
-    display: flex; align-items: center; gap: 7px;
-    padding: 8px; border-radius: 6px; cursor: pointer;
-    font-size: 13px; color: #333; margin-bottom: 4px;
-    border: 1px solid transparent;
+    display: flex; align-items: center; gap: 7px; padding: 8px;
+    border-radius: 6px; cursor: pointer; font-size: 13px;
+    color: #333; margin-bottom: 4px; border: 1px solid transparent;
   }
   .file-list-item:hover { background: #eef4ff; border-color: #cce5ff; }
   .file-list-item.active { background: #ddf4ff; border-color: #4a90e2; font-weight: 600; }
   .file-list-item .ficon { font-size: 16px; }
   .file-list-item .ftitle { flex: 1; line-height: 1.25; word-break: break-word; }
-
   .back-btn {
-    width: 100%; margin-top: 10px; padding: 8px;
-    border: none; border-radius: 6px; background: #eee; color: #333;
-    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    width: 100%; margin-top: 10px; padding: 8px; border: none;
+    border-radius: 6px; background: #eee; color: #333; font-size: 12.5px;
+    font-weight: 600; cursor: pointer;
   }
   .back-btn:hover { background: #ddd; }
 
-  /* Main viewer — full bleed */
-  .viewer-main {
-    flex: 1;
-    position: relative;
-    height: 100%;
-    background: #fff;
-    min-width: 0;
-    overflow: hidden;
-  }
+  /* Main */
+  .viewer-main { flex: 1; display: flex; flex-direction: column; background: #fff; color: #222; min-width: 0; position: relative; }
 
-  /* Floating button at top-right */
-  .floating-open {
-    position: absolute;
-    top: 12px;
-    right: 16px;
-    z-index: 50;
-    padding: 7px 13px;
-    background: #4a90e2;
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 600;
-    border-radius: 6px;
-    text-decoration: none;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-    display: none;
+  /* Toolbar */
+  .toolbar {
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    background: #f1f3f5; border-bottom: 1px solid #ccc; flex-wrap: wrap;
   }
-  .floating-open:hover { background: #3a7bc8; }
+  .toolbar button, .toolbar label, .toolbar select, .toolbar input[type=color] {
+    padding: 5px 9px; border: 1px solid #bbb; background: #fff; color: #222;
+    border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 500;
+  }
+  .toolbar button:hover { background: #e9ecef; }
+  .toolbar button.active { background: #4a90e2; color: #fff; border-color: #4a90e2; }
+  .toolbar .title {
+    margin-left: auto; font-size: 12.5px; color: #444; font-weight: 600;
+    max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .toolbar input[type=range] { padding: 0; width: 80px; }
+  .toolbar input[type=color] { padding: 1px; width: 34px; height: 28px; }
 
-  /* Content fills entire right area */
+  /* Viewer frame */
   .viewer-frame {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: #fff;
+    flex: 1; width: 100%; height: 100%; overflow: auto;
+    background: #f5f5f5; position: relative;
   }
-  .viewer-frame iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    display: block;
+  .viewer-frame iframe { width: 100%; height: 100%; border: none; display: block; }
+  .viewer-frame img.preview { max-width: 100%; max-height: 100%; object-fit: contain; display: block; margin: auto; }
+  .viewer-frame video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+  /* PDF area */
+  #pdfContainer { display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 14px; position: relative; }
+  .pdf-page-wrap { position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.18); border-radius: 4px; }
+  .pdf-page-wrap canvas { display: block; }
+  .pdf-page-wrap canvas.overlay { position: absolute; top: 0; left: 0; }
+
+  /* Text reader */
+  .text-reader {
+    width: 100%; padding: 22px 30px; background: #fff; color: #1f2328;
+    font-family: "Noto Sans Devanagari","Mangal","Nirmala UI",system-ui,sans-serif;
+    font-size: 17px; line-height: 1.75; white-space: pre-wrap; word-wrap: break-word;
   }
-  .viewer-frame img.preview {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    display: block;
-    margin: auto;
-  }
-  .viewer-frame video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    background: #000;
-    display: block;
+  .code-reader {
+    width: 100%; padding: 16px 20px; background: #0d1117; color: #e6edf3;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.5px;
+    line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; overflow: auto; height: 100%;
   }
 
-  .empty-msg {
-    color: #777; padding: 24px; font-size: 15px;
-    display: flex; align-items: center; justify-content: center; height: 100%;
+  .empty-msg { padding: 30px; font-size: 15px; color: #777; text-align: center; }
+  .spinner {
+    width: 34px; height: 34px; border: 4px solid #ddd; border-top-color: #4a90e2;
+    border-radius: 50%; animation: spin 0.8s linear infinite; margin: 30px auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .dark .viewer-main { background: #1e1e1e; color: #eee; }
+  .dark .viewer-frame { background: #111; }
+  .dark .toolbar { background: #222; border-bottom-color: #444; }
+  .dark .toolbar button { background: #333; color: #eee; border-color: #555; }
+  .dark .toolbar button:hover { background: #444; }
+  .dark .text-reader { background: #1b1b1b; color: #eee; }
+  .dark .pdf-page-wrap { box-shadow: 0 2px 10px rgba(255,255,255,0.08); }
+
+  /* Insert Image move/resize support */
+  .img-overlay-item { position: absolute; border: 2px dashed transparent; cursor: move; }
+  .img-overlay-item.selected { border-color: #4a90e2; }
+  .img-overlay-item img { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .img-resize-handle {
+    position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px;
+    background: #4a90e2; border: 2px solid #fff; border-radius: 50%; cursor: nwse-resize;
   }
 
   @media (max-width: 760px) {
     .viewer-layout { flex-direction: column; }
-    .sidebar { flex: 0 0 auto; width: 100%; height: 180px; border-right: none; border-bottom: 1px solid #ddd; }
-    .viewer-main { height: calc(100vh - 230px); }
+    .sidebar { flex: 0 0 auto; height: 170px; width: 100%; border-right: none; border-bottom: 1px solid #ccc; }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1 id="pageTitle">Simulations & Files</h1>
-  <nav>
-    <a href="index.html">Home</a>
-    <a href="about.htm">About</a>
-    <a href="admin.html">Admin</a>
-  </nav>
+  <h1 id="pageTitle">Viewer</h1>
+  <nav><a href="index.html">Home</a><a href="about.htm">About</a><a href="admin.html">Admin</a></nav>
 </header>
 
 <main class="viewer-layout">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <h3 id="subTitleHeading">Files</h3>
+    <input type="text" id="fileSearch" class="sidebar-search" placeholder="Search files...">
     <div id="fileList">Loading...</div>
     <button class="back-btn" id="backToTilesBtn">⬅ Back to Sub-tiles</button>
   </aside>
 
-  <section class="viewer-main">
-    <!-- Floating button replaces the old top bar -->
-    <a id="openNewTabLink" class="floating-open" href="#" target="_blank">↗ Open in New Tab</a>
+  <section class="viewer-main" id="viewerMain">
+    <div class="toolbar" id="toolbar">
+      <button id="toggleSidebarBtn">☰ Files</button>
+
+      <!-- PDF controls -->
+      <button id="prevPageBtn" style="display:none;">◀ Prev</button>
+      <span id="pageInfo" style="font-size:12.5px;display:none;"></span>
+      <input type="number" id="jumpPageInput" min="1" placeholder="Go" style="display:none;width:52px;padding:4px;border:1px solid #bbb;border-radius:5px;font-size:12px;">
+      <button id="nextPageBtn" style="display:none;">Next ▶</button>
+      <button id="zoomOutBtn" style="display:none;">−</button>
+      <button id="zoomInBtn" style="display:none;">+</button>
+      <button id="fitWidthBtn" style="display:none;">Fit W</button>
+      <button id="fitPageBtn" style="display:none;">Fit P</button>
+      <button id="rotateBtn" style="display:none;">⟳ 90°</button>
+
+      <!-- Page tools -->
+      <button id="addLinedPageBtn" style="display:none;">➕ Lined Page</button>
+      <button id="removeLinedPageBtn" style="display:none;">➖ Remove Lined</button>
+      <button id="clearPageAnnBtn" style="display:none;">🧹 Clear Page</button>
+
+      <!-- Drawing tools -->
+      <button id="toolPen" class="draw-tool" style="display:none;">✏️ Pen</button>
+      <button id="toolHighlight" class="draw-tool" style="display:none;">🖍️ Highlighter</button>
+      <button id="toolEraser" class="draw-tool" style="display:none;">🧽 Eraser</button>
+      <input type="color" id="drawColor" value="#d90429" style="display:none;" title="Color">
+      <input type="range" id="drawThickness" min="1" max="20" value="3" style="display:none;" title="Thickness">
+      <button id="undoBtn" style="display:none;">↶ Undo</button>
+      <button id="redoBtn" style="display:none;">↷ Redo</button>
+
+      <!-- Shapes & insert -->
+      <button id="toolArrow" class="shape-tool" style="display:none;">➔ Arrow</button>
+      <button id="toolLine" class="shape-tool" style="display:none;">— Line</button>
+      <button id="toolRect" class="shape-tool" style="display:none;">▭ Rect</button>
+      <button id="toolCircle" class="shape-tool" style="display:none;">◯ Circle</button>
+      <button id="toolText" class="shape-tool" style="display:none;">T Text</button>
+      <button id="insertCartesianBtn" style="display:none;">✛ Cartesian</button>
+      <button id="insertGraphBtn" style="display:none;">📐 Graph 1cm</button>
+      <button id="insertImageBtn" style="display:none;">🖼️ Image</button>
+      <input type="file" id="insertImageInput" accept="image/*" style="display:none;">
+      <button id="savePdfBtn" style="display:none;background:#0a7d32;color:#fff;border-color:#0a7d32;">💾 Save Annotated PDF</button>
+      <button id="downloadOrigPdfBtn" style="display:none;">⬇ Original</button>
+
+      <!-- HTML toggle -->
+      <button id="htmlPreviewBtn" style="display:none;">👁 Preview</button>
+      <button id="htmlCodeBtn" style="display:none;">&lt;/&gt; Code</button>
+      <button id="copyCodeBtn" style="display:none;">📋 Copy Code</button>
+
+      <!-- Text tools -->
+      <button id="fontSmallerBtn" style="display:none;">A−</button>
+      <button id="fontBiggerBtn" style="display:none;">A+</button>
+      <button id="copyTextBtn" style="display:none;">📋 Copy Text</button>
+
+      <!-- Video -->
+      <select id="videoSpeed" style="display:none;">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+        <option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+
+      <!-- Common -->
+      <button id="reloadIframeBtn" style="display:none;">↻ Reload</button>
+      <button id="downloadImageBtn" style="display:none;">⬇ Image</button>
+      <button id="darkModeBtn">🌙 Dark</button>
+      <button id="fullscreenBtn">⛶ Full</button>
+      <a id="openNewTabLink" href="#" target="_blank" style="text-decoration:none;"><button>↗ New Tab</button></a>
+      <span class="title" id="currentFileTitle">Select a file</span>
+    </div>
 
     <div id="viewerFrame" class="viewer-frame">
       <div class="empty-msg">Loading...</div>
@@ -160,8 +219,14 @@
   </section>
 </main>
 
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
 const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -172,113 +237,660 @@ const subId = params.get('sub');
 const initialFileId = params.get('file');
 
 let FILES = [];
+let currentFile = null;
 
-const FILE_ICONS = {
-  phet: '🧪', game: '🎮', video: '🎬', html: '🌐', pdf: '📕',
-  doc: '📄', ppt: '📊', xls: '📈', image: '🖼️', java: '☕', link: '🔗'
-};
-function iconFor(type) { return FILE_ICONS[(type || 'link').toLowerCase()] || '📎'; }
+/* PDF state */
+let pdfBytesOriginal = null;
+let pdfDoc = null;            // pdf.js doc
+let currentPdfPage = 1;
+let currentPdfScale = 1.2;
+let pdfRotation = 0;
+let pageCanvases = [];        // {pageNum, pdfCanvas, overlayCanvas, container}
+let annotationsByPage = {};   // pageNum -> array of strokes/shapes/images/texts
+let undoStack = [];
+let redoStack = [];
+let currentPageNum = 1;
+let activeTool = null;        // 'pen' | 'highlight' | 'eraser' | 'arrow' | 'line' | 'rect' | 'circle' | 'text' | null
 
-async function init() {
-  const listEl = document.getElementById('fileList');
-  const frameEl = document.getElementById('viewerFrame');
-  const openLink = document.getElementById('openNewTabLink');
+/* For pdf-lib combined export */
+let linedPagesAdded = [];     // not strictly needed, tracked by annotationsByPage special entries
 
+/* HTML */
+let htmlSource = '';
+let htmlViewMode = 'preview';
+
+/* Text */
+let textFontSize = 17;
+
+const FILE_ICONS = { phet:'🧪', game:'🎮', video:'🎬', html:'🌐', pdf:'📕', doc:'📄', ppt:'📊', xls:'📈', image:'🖼️', java:'☕', link:'🔗', txt:'📃', code:'💻' };
+function iconFor(t){ return FILE_ICONS[(t||'link').toLowerCase()] || '📎'; }
+
+/* ---------------- INIT ---------------- */
+async function init(){
   document.getElementById('backToTilesBtn').onclick = () => {
     const u = new URL('subtiles.html', location.href);
-    if (tileId) u.searchParams.set('tile', tileId);
-    if (subId) u.searchParams.set('sub', subId);
+    if(tileId) u.searchParams.set('tile', tileId);
+    if(subId) u.searchParams.set('sub', subId);
     location.href = u.toString();
   };
+  document.getElementById('fileSearch').addEventListener('input', filterFiles);
 
-  if (!subId) {
-    listEl.innerHTML = '<div class="empty-msg">No sub-tile selected.</div>';
-    frameEl.innerHTML = '<div class="empty-msg">No sub-tile selected.</div>';
-    return;
-  }
+  await loadFiles();
+  attachToolbarEvents();
+}
+
+async function loadFiles(){
+  const listEl = document.getElementById('fileList');
+  if(!subId){ listEl.innerHTML='<div class="empty-msg">No sub-tile selected.</div>'; document.getElementById('viewerFrame').innerHTML='<div class="empty-msg">No sub-tile selected.</div>'; return; }
 
   const { data: sub } = await supabaseClient.from('home_subtiles').select('*').eq('id', subId).single();
-  if (sub) {
-    document.getElementById('pageTitle').textContent = sub.title;
-    document.getElementById('subTitleHeading').textContent = `${sub.icon || '📁'} ${sub.title}`;
-    document.title = sub.title;
-  }
+  if(sub){ document.getElementById('pageTitle').textContent = sub.title; document.getElementById('subTitleHeading').textContent = `${sub.icon||'📁'} ${sub.title} (Files)`; document.title = sub.title; }
 
-  const { data: files, error } = await supabaseClient
-    .from('subtile_files')
-    .select('*')
-    .eq('subtile_id', subId)
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true });
-
-  if (error) {
-    listEl.innerHTML = `<div class="empty-msg">Error: ${error.message}</div>`;
-    frameEl.innerHTML = `<div class="empty-msg">Error: ${error.message}</div>`;
-    return;
-  }
+  const { data: files, error } = await supabaseClient.from('subtile_files').select('*').eq('subtile_id', subId).eq('is_active', true).order('sort_order',{ascending:true});
+  if(error){ document.getElementById('viewerFrame').innerHTML = `<div class="empty-msg">Error: ${error.message}</div>`; return; }
 
   FILES = files || [];
-  listEl.innerHTML = '';
+  renderFileList();
+  if(FILES.length===0){ document.getElementById('viewerFrame').innerHTML='<div class="empty-msg">No files added yet.</div>'; return; }
 
-  if (FILES.length === 0) {
-    listEl.innerHTML = '<div class="empty-msg">No files added yet.</div>';
-    frameEl.innerHTML = '<div class="empty-msg">No files added to this sub-tile yet.</div>';
-    openLink.style.display = 'none';
-    return;
-  }
-
-  FILES.forEach(f => {
-    const item = document.createElement('div');
-    item.className = 'file-list-item';
-    item.dataset.fileId = f.id;
-    item.innerHTML = `<span class="ficon">${iconFor(f.file_type)}</span><span class="ftitle">${f.title}</span>`;
-    item.addEventListener('click', () => selectFile(f.id, true));
-    listEl.appendChild(item);
-  });
-
-  const startId = (initialFileId && FILES.some(f => f.id === initialFileId)) ? initialFileId : FILES[0].id;
+  const startId = (initialFileId && FILES.some(f=>f.id===initialFileId)) ? initialFileId : FILES[0].id;
   selectFile(startId, false);
 }
 
-function selectFile(fileId, updateUrl) {
-  const f = FILES.find(x => x.id === fileId);
-  if (!f) return;
+function renderFileList(filter=''){
+  const listEl = document.getElementById('fileList');
+  listEl.innerHTML = '';
+  const f = filter.trim().toLowerCase();
+  const visible = FILES.filter(x => !f || (x.title||'').toLowerCase().includes(f));
+  document.getElementById('subTitleHeading').textContent = `${document.getElementById('subTitleHeading').textContent.replace(/\s*\(\d+\)$/,'')} (${FILES.length})`;
+  if(visible.length===0){ listEl.innerHTML='<div class="empty-msg">No matching files.</div>'; return; }
+  visible.forEach(file=>{
+    const item = document.createElement('div');
+    item.className = 'file-list-item' + (currentFile && currentFile.id===file.id ? ' active':'');
+    item.dataset.fileId = file.id;
+    item.innerHTML = `<span class="ficon">${iconFor(file.file_type)}</span><span class="ftitle">${file.title}</span>`;
+    item.onclick = () => selectFile(file.id, true);
+    listEl.appendChild(item);
+  });
+}
+function filterFiles(){ renderFileList(document.getElementById('fileSearch').value); }
 
-  document.querySelectorAll('.file-list-item').forEach(el => {
-    el.classList.toggle('active', el.dataset.fileId === fileId);
+/* ---------------- SELECT FILE ---------------- */
+function selectFile(fileId, updateUrl){
+  const f = FILES.find(x=>x.id===fileId); if(!f) return;
+  currentFile = f;
+  renderFileList(document.getElementById('fileSearch').value);
+  document.getElementById('currentFileTitle').textContent = f.title;
+  document.getElementById('openNewTabLink').href = f.file_url;
+
+  hideAllContextControls();
+  resetPdfState();
+
+  const type = (f.file_type||'link').toLowerCase();
+  const url = f.file_url;
+
+  if(type==='pdf' || /\.pdf$/i.test(url)) return openPdf(f);
+  if(type==='html' || /\.html?$/i.test(url)) return openHtml(f);
+  if(type==='txt' || type==='text' || /\.(txt|md|json|csv)$/i.test(url)) return openText(f);
+  if(type==='image') return openImage(f);
+  if(type==='video' || /\.(mp4|webm|ogg)$/i.test(url)) return openVideo(f);
+  if(['doc','ppt','xls'].includes(type)) return openOffice(f);
+  // default: iframe (phet, games, links)
+  return openIframe(f);
+
+  if(updateUrl){ const u=new URL(location.href); u.searchParams.set('file', fileId); history.replaceState(null,'',u); }
+}
+
+function hideAllContextControls(){
+  const ids = ['prevPageBtn','pageInfo','jumpPageInput','nextPageBtn','zoomOutBtn','zoomInBtn','fitWidthBtn','fitPageBtn','rotateBtn',
+    'addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','toolPen','toolHighlight','toolEraser','drawColor','drawThickness',
+    'undoBtn','redoBtn','toolArrow','toolLine','toolRect','toolCircle','toolText','insertCartesianBtn','insertGraphBtn','insertImageBtn',
+    'savePdfBtn','downloadOrigPdfBtn','htmlPreviewBtn','htmlCodeBtn','copyCodeBtn','fontSmallerBtn','fontBiggerBtn','copyTextBtn',
+    'videoSpeed','reloadIframeBtn','downloadImageBtn'];
+  ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
+}
+
+function resetPdfState(){
+  pdfBytesOriginal = null; pdfDoc = null; currentPdfPage = 1; currentPdfScale = 1.2; pdfRotation = 0;
+  pageCanvases = []; annotationsByPage = {}; undoStack=[]; redoStack=[]; currentPageNum=1; activeTool=null;
+}
+
+/* ---------------- PDF ---------------- */
+async function openPdf(f){
+  const frame = document.getElementById('viewerFrame');
+  frame.innerHTML = `<div class="spinner"></div>`;
+  show(['prevPageBtn','pageInfo','jumpPageInput','nextPageBtn','zoomOutBtn','zoomInBtn','fitWidthBtn','fitPageBtn','rotateBtn',
+    'addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','toolPen','toolHighlight','toolEraser','drawColor','drawThickness',
+    'undoBtn','redoBtn','toolArrow','toolLine','toolRect','toolCircle','toolText','insertCartesianBtn','insertGraphBtn','insertImageBtn',
+    'savePdfBtn','downloadOrigPdfBtn']);
+
+  try {
+    const res = await fetch(f.file_url);
+    const buf = await res.arrayBuffer();
+    pdfBytesOriginal = new Uint8Array(buf);
+    pdfDoc = await pdfjsLib.getDocument({ data: pdfBytesOriginal.slice() }).promise;
+    currentPdfPage = 1;
+    currentPdfScale = 1.2;
+    pdfRotation = 0;
+    await renderPdfAll();
+  } catch(err){
+    frame.innerHTML = `<div class="empty-msg">PDF error: ${err.message}</div>`;
+  }
+}
+
+async function renderPdfAll(){
+  const frame = document.getElementById('viewerFrame');
+  frame.innerHTML = `<div id="pdfContainer"></div>`;
+  const cont = document.getElementById('pdfContainer');
+  pageCanvases = [];
+
+  for(let p=1; p<=pdfDoc.numPages; p++){
+    if(!annotationsByPage[p]) annotationsByPage[p] = { strokes:[], images:[], linedPages:[] };
+
+    const page = await pdfDoc.getPage(p);
+    const viewport = page.getViewport({ scale: currentPdfScale, rotation: pdfRotation });
+
+    const wrap = document.createElement('div');
+    wrap.className = 'pdf-page-wrap';
+    wrap.dataset.page = p;
+    wrap.style.width = viewport.width + 'px';
+    wrap.style.height = viewport.height + 'px';
+
+    const pdfCanvas = document.createElement('canvas');
+    pdfCanvas.className = 'pdf-canvas';
+    pdfCanvas.width = viewport.width; pdfCanvas.height = viewport.height;
+    const ctx = pdfCanvas.getContext('2d');
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    const overlay = document.createElement('canvas');
+    overlay.className = 'overlay';
+    overlay.width = viewport.width; overlay.height = viewport.height;
+    overlay.style.cursor = 'crosshair';
+
+    wrap.appendChild(pdfCanvas);
+    wrap.appendChild(overlay);
+    cont.appendChild(wrap);
+
+    pageCanvases.push({ pageNum:p, wrap, pdfCanvas, overlay });
+    drawOverlay(p);
+  }
+
+  document.getElementById('pageInfo').textContent = `Page 1 / ${pdfDoc.numPages}`;
+  document.getElementById('jumpPageInput').max = pdfDoc.numPages;
+  attachOverlayEvents();
+}
+
+function drawOverlay(p){
+  const entry = pageCanvases.find(x=>x.pageNum===p); if(!entry) return;
+  const ctx = entry.overlay.getContext('2d');
+  ctx.clearRect(0,0,entry.overlay.width, entry.overlay.height);
+  const ann = annotationsByPage[p]; if(!ann) return;
+
+  // Strokes & shapes
+  ann.strokes.forEach(s=>{
+    ctx.save();
+    ctx.strokeStyle = s.color || '#d90429';
+    ctx.fillStyle = s.color || '#d90429';
+    ctx.lineWidth = s.thickness || 3;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = s.kind==='highlight' ? 0.35 : 1;
+
+    if(s.kind==='pen' || s.kind==='highlight' || s.kind==='eraser'){
+      ctx.beginPath();
+      s.points.forEach((pt,i)=> i===0 ? ctx.moveTo(pt.x,pt.y) : ctx.lineTo(pt.x,pt.y));
+      if(s.points.length===1){ ctx.arc(s.points[0].x, s.points[0].y, ctx.lineWidth/2, 0, 2*Math.PI); ctx.fill(); }
+      ctx.stroke();
+    } else if(s.kind==='arrow'){
+      drawArrow(ctx, s.x1,s.y1,s.x2,s.y2, ctx.lineWidth);
+    } else if(s.kind==='line'){
+      ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke();
+    } else if(s.kind==='rect'){
+      ctx.strokeRect(s.x1, s.y1, s.x2-s.x1, s.y2-s.y1);
+    } else if(s.kind==='circle'){
+      const rx = Math.abs(s.x2-s.x1)/2, ry = Math.abs(s.y2-s.y1)/2;
+      const cx = (s.x1+s.x2)/2, cy=(s.y1+s.y2)/2;
+      ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,2*Math.PI); ctx.stroke();
+    } else if(s.kind==='text'){
+      ctx.font = `${s.thickness*4}px system-ui`; ctx.fillText(s.text, s.x1, s.y1);
+    } else if(s.kind==='cartesian'){
+      drawCartesian(ctx, s.x1, s.y1, s.w, s.h, s.step);
+    } else if(s.kind==='graph'){
+      drawGraphPaper(ctx, s.x1, s.y1, s.w, s.h, s.cmPx);
+    }
+    ctx.restore();
   });
 
-  const openLink = document.getElementById('openNewTabLink');
-  openLink.href = f.file_url;
-  openLink.style.display = 'inline-block';
+  // Images
+  ann.images.forEach(imgEntry=>{
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, imgEntry.x, imgEntry.y, imgEntry.w, imgEntry.h); };
+    img.src = imgEntry.dataUrl;
+  });
 
-  renderViewer(f);
+  // Lined pages (visual)
+  ann.linedPages.forEach((lp, idx)=>{
+    if(!lp.visual) return;
+    drawLinedPage(ctx, 0, 0, entry.overlay.width, entry.overlay.height);
+  });
+}
 
-  if (updateUrl) {
-    const url = new URL(location.href);
-    url.searchParams.set('file', fileId);
-    history.replaceState(null, '', url);
+function drawArrow(ctx, x1,y1,x2,y2, lw){
+  const headLen = Math.max(10, lw*4);
+  const angle = Math.atan2(y2-y1, x2-x1);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2 - headLen*Math.cos(angle - Math.PI/7), y2 - headLen*Math.sin(angle - Math.PI/7));
+  ctx.lineTo(x2 - headLen*Math.cos(angle + Math.PI/7), y2 - headLen*Math.sin(angle + Math.PI/7));
+  ctx.closePath(); ctx.fill();
+}
+function drawCartesian(ctx, x, y, w, h, step=40){
+  ctx.save();
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+  const cx = x + w/2, cy = y + h/2;
+  ctx.beginPath(); ctx.moveTo(x, cy); ctx.lineTo(x+w, cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx, y+h); ctx.stroke();
+  // grid lines
+  ctx.strokeStyle = '#ccc';
+  for(let gx=cx%step; gx<x+w; gx+=step){ ctx.beginPath(); ctx.moveTo(gx,y); ctx.lineTo(gx,y+h); ctx.stroke(); }
+  for(let gy=cy%step; gy<y+h; gy+=step){ ctx.beginPath(); ctx.moveTo(x,gy); ctx.lineTo(x+w,gy); ctx.stroke(); }
+  ctx.restore();
+}
+function drawGraphPaper(ctx, x, y, w, h, cmPx){
+  ctx.save();
+  ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1;
+  for(let gx=x; gx<x+w; gx+=cmPx){ ctx.beginPath(); ctx.moveTo(gx,y); ctx.lineTo(gx,y+h); ctx.stroke(); }
+  for(let gy=y; gy<y+h; gy+=cmPx){ ctx.beginPath(); ctx.moveTo(x,gy); ctx.lineTo(x+w,gy); ctx.stroke(); }
+  ctx.restore();
+}
+function drawLinedPage(ctx, x, y, w, h){
+  ctx.save();
+  ctx.strokeStyle = '#8ab4f8'; ctx.lineWidth = 1;
+  const gap = 28;
+  for(let ly=y+gap; ly<y+h; ly+=gap){ ctx.beginPath(); ctx.moveTo(x+20, ly); ctx.lineTo(x+w-20, ly); ctx.stroke(); }
+  ctx.restore();
+}
+
+/* Overlay events for drawing & shapes */
+function attachOverlayEvents(){
+  pageCanvases.forEach(entry=>{
+    const overlay = entry.overlay;
+    let drawing = false, lastPt = null, startPt = null, curShape=null;
+
+    overlay.onmousedown = e => {
+      const rect = overlay.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (overlay.width / rect.width);
+      const y = (e.clientY - rect.top) * (overlay.height / rect.height);
+      if(!activeTool) return;
+      drawing = true; lastPt = {x,y}; startPt = {x,y};
+      if(activeTool==='pen' || activeTool==='highlight'){
+        const stroke = { kind: activeTool, color: document.getElementById('drawColor').value, thickness: parseInt(document.getElementById('drawThickness').value), points:[{x,y}] };
+        annotationsByPage[entry.pageNum].strokes.push(stroke);
+        drawOverlay(entry.pageNum);
+      } else if(activeTool==='arrow'||activeTool==='line'||activeTool==='rect'||activeTool==='circle'){
+        const stroke = { kind: activeTool, color: document.getElementById('drawColor').value, thickness: parseInt(document.getElementById('drawThickness').value), x1:x, y1:y, x2:x, y2:y };
+        annotationsByPage[entry.pageNum].strokes.push(stroke);
+        curShape = stroke;
+      } else if(activeTool==='text'){
+        const txt = prompt('Enter text:'); if(txt){ annotationsByPage[entry.pageNum].strokes.push({ kind:'text', color:document.getElementById('drawColor').value, thickness:parseInt(document.getElementById('drawThickness').value), text:txt, x1:x, y1:y }); drawOverlay(entry.pageNum); }
+        drawing = false;
+      }
+    };
+
+    overlay.onmousemove = e => {
+      if(!drawing) return;
+      const rect = overlay.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (overlay.width / rect.width);
+      const y = (e.clientY - rect.top) * (overlay.height / rect.height);
+      if(activeTool==='pen'||activeTool==='highlight'){
+        const arr = annotationsByPage[entry.pageNum].strokes; const last = arr[arr.length-1];
+        last.points.push({x,y}); drawOverlay(entry.pageNum);
+      } else if(curShape){
+        curShape.x2 = x; curShape.y2 = y; drawOverlay(entry.pageNum);
+      }
+    };
+
+    overlay.onmouseup = overlay.onmouseleave = () => {
+      drawing = false; curShape = null;
+    };
+  });
+}
+
+/* Page Tools */
+function addLinedPage(){
+  // Insert as new page appended to pdf-lib later; for viewing we add a visual page after current
+  const newPageNum = pdfDoc.numPages + 1;
+  // pdf-lib will insert actual page at export. For viewer, we simply create a synthetic page.
+  // To keep simpler: use pdf-lib to insert page now (in-memory) and reload pdf.
+  insertBlankLinedPageViaPdfLib();
+}
+async function insertBlankLinedPageViaPdfLib(){
+  // Rebuild PDF with an extra blank page
+  const { PDFDocument, rgb } = PDFLib;
+  const doc = await PDFDocument.load(pdfBytesOriginal);
+  const added = doc.addPage([595.28, 841.89]);
+  // draw horizontal lines
+  const { width, height } = added.getSize();
+  const gap = 28;
+  for(let y=height-40; y>40; y-=gap){ added.drawLine({ start:{x:30,y}, end:{x:width-30,y}, thickness:0.7, color:rgb(0.54,0.71,0.97) }); }
+  pdfBytesOriginal = await doc.save();
+  pdfDoc = await pdfjsLib.getDocument({ data: pdfBytesOriginal.slice() }).promise;
+  await renderPdfAll();
+}
+function removeLinedPage(){
+  // Remove last page if it was a lined page added by tool (we simply remove the last page for now)
+  if(pdfDoc.numPages <= 1) return alert('No extra page to remove.');
+  removeLastPageViaPdfLib();
+}
+async function removeLastPageViaPdfLib(){
+  const { PDFDocument } = PDFLib;
+  const doc = await PDFDocument.load(pdfBytesOriginal);
+  if(doc.getPageCount() > 1){ doc.removePage(doc.getPageCount()-1); }
+  pdfBytesOriginal = await doc.save();
+  pdfDoc = await pdfjsLib.getDocument({ data: pdfBytesOriginal.slice() }).promise;
+  await renderPdfAll();
+}
+function clearPageAnnotations(){
+  if(!pdfDoc) return;
+  const p = currentPdfPage;
+  annotationsByPage[p] = { strokes:[], images:[], linedPages:[] };
+  drawOverlay(p);
+}
+
+/* Insert Cartesian / Graph / Image */
+function insertCartesian(){
+  const p = currentPdfPage; const entry = pageCanvases.find(x=>x.pageNum===p); if(!entry) return;
+  const w = entry.overlay.width, h = entry.overlay.height;
+  annotationsByPage[p].strokes.push({ kind:'cartesian', x1: w*0.15, y1: h*0.15, w: w*0.7, h: h*0.7, step:40 });
+  drawOverlay(p);
+}
+function insertGraph(){
+  const p = currentPdfPage; const entry = pageCanvases.find(x=>x.pageNum===p); if(!entry) return;
+  const w = entry.overlay.width, h = entry.overlay.height;
+  const cmPx = 37.8 * currentPdfScale;
+  annotationsByPage[p].strokes.push({ kind:'graph', x1: 30, y1: 30, w: w-60, h: h-60, cmPx });
+  drawOverlay(p);
+}
+function insertImage(file){
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const dataUrl = ev.target.result;
+    const p = currentPdfPage; const entry = pageCanvases.find(x=>x.pageNum===p); if(!entry) return;
+    const img = new Image();
+    img.onload = () => {
+      const maxW = entry.overlay.width * 0.5; const ratio = img.height / img.width;
+      const w = Math.min(maxW, img.width); const h = w * ratio;
+      annotationsByPage[p].images.push({ dataUrl, x: 40, y: 40, w, h });
+      drawOverlay(p);
+    };
+    img.src = dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* Save Annotated PDF */
+async function saveAnnotatedPDF(){
+  if(!pdfBytesOriginal) return;
+  const { PDFDocument, rgb, StandardFonts } = PDFLib;
+  const doc = await PDFDocument.load(pdfBytesOriginal);
+  const pages = doc.getPages();
+
+  for(let p=1; p<=pages.length; p++){
+    const page = pages[p-1];
+    const { width, height } = page.getSize();
+    const entry = pageCanvases.find(x=>x.pageNum===p);
+    if(!entry) continue;
+    const scaleX = width / entry.overlay.width;
+    const scaleY = height / entry.overlay.height;
+    const ann = annotationsByPage[p]; if(!ann) continue;
+
+    // Strokes & shapes drawn as vector lines where possible
+    ann.strokes.forEach(s=>{
+      const c = hexToRgb(s.color || '#d90429');
+      if(s.kind==='pen' || s.kind==='highlight'){
+        for(let i=1;i<s.points.length;i++){
+          page.drawLine({ start:{x:s.points[i-1].x*scaleX, y: height - s.points[i-1].y*scaleY},
+            end:{x:s.points[i].x*scaleX, y: height - s.points[i].y*scaleY},
+            thickness: (s.thickness||3)*scaleX, color: c, opacity: s.kind==='highlight'?0.4:1 });
+        }
+      } else if(s.kind==='line'){
+        page.drawLine({ start:{x:s.x1*scaleX, y: height - s.y1*scaleY}, end:{x:s.x2*scaleX, y: height - s.y2*scaleY}, thickness:(s.thickness||2)*scaleX, color:c });
+      } else if(s.kind==='arrow'){
+        page.drawLine({ start:{x:s.x1*scaleX, y: height - s.y1*scaleY}, end:{x:s.x2*scaleX, y: height - s.y2*scaleY}, thickness:(s.thickness||2)*scaleX, color:c });
+        const headLen = Math.max(8, (s.thickness||2)*4);
+        const angle = Math.atan2(s.y2-s.y1, s.x2-s.x1);
+        const bx = s.x2 - headLen*Math.cos(angle - Math.PI/7), by = s.y2 - headLen*Math.sin(angle - Math.PI/7);
+        const cx = s.x2 - headLen*Math.cos(angle + Math.PI/7), cy = s.y2 - headLen*Math.sin(angle + Math.PI/7);
+        page.drawLine({ start:{x:s.x2*scaleX, y:height - s.y2*scaleY}, end:{x:bx*scaleX, y:height - by*scaleY}, thickness:(s.thickness||2)*scaleX, color:c });
+        page.drawLine({ start:{x:s.x2*scaleX, y:height - s.y2*scaleY}, end:{x:cx*scaleX, y:height - cy*scaleY}, thickness:(s.thickness||2)*scaleX, color:c });
+      } else if(s.kind==='rect'){
+        page.drawRectangle({ x: Math.min(s.x1,s.x2)*scaleX, y: height - Math.max(s.y1,s.y2)*scaleY, width: Math.abs(s.x2-s.x1)*scaleX, height: Math.abs(s.y2-s.y1)*scaleY, borderColor:c, borderWidth:(s.thickness||2)*scaleX });
+      } else if(s.kind==='circle'){
+        const cx = ((s.x1+s.x2)/2)*scaleX; const cy = height - ((s.y1+s.y2)/2)*scaleY;
+        const rx = Math.abs(s.x2-s.x1)/2*scaleX; const ry = Math.abs(s.y2-s.y1)/2*scaleY;
+        page.drawEllipse({ x: cx, y: cy, xScale: rx, yScale: ry, borderColor:c, borderWidth:(s.thickness||2)*scaleX });
+      } else if(s.kind==='text'){
+        const font = await doc.embedFont(StandardFonts.Helvetica);
+        page.drawText(s.text, { x:s.x1*scaleX, y:height - s.y1*scaleY, size:(s.thickness||3)*4, color:c, font });
+      } else if(s.kind==='cartesian'){
+        drawCartesianToPdf(page, s, scaleX, scaleY, height, rgb);
+      } else if(s.kind==='graph'){
+        drawGraphToPdf(page, s, scaleX, scaleY, height, rgb);
+      }
+    });
+
+    // Images
+    for(const imgEntry of ann.images){
+      const imgBytes = await fetch(imgEntry.dataUrl).then(r=>r.arrayBuffer());
+      let embedded;
+      if(imgEntry.dataUrl.startsWith('data:image/png')) embedded = await doc.embedPng(imgBytes);
+      else embedded = await doc.embedJpg(imgBytes);
+      page.drawImage(embedded, { x: imgEntry.x*scaleX, y: height - (imgEntry.y+imgEntry.h)*scaleY, width: imgEntry.w*scaleX, height: imgEntry.h*scaleY });
+    }
+  }
+
+  const out = await doc.save();
+  const blob = new Blob([out], { type: 'application/pdf' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = (currentFile?.title || 'annotated') + '-annotated.pdf';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function hexToRgb(hex){
+  const m = hex.replace('#','');
+  const bigint = parseInt(m,16);
+  return { r: ((bigint>>16)&255)/255, g: ((bigint>>8)&255)/255, b: (bigint&255)/255, type:'RGB' };
+}
+function drawCartesianToPdf(page, s, sx, sy, height, rgb){
+  const cx = s.x1 + s.w/2, cy = s.y1 + s.h/2;
+  page.drawLine({ start:{x:s.x1*sx, y:height-cy*sy}, end:{x:(s.x1+s.w)*sx, y:height-cy*sy}, thickness:1, color:rgb(0.2,0.2,0.2) });
+  page.drawLine({ start:{x:cx*sx, y:height-s.y1*sy}, end:{x:cx*sx, y:height-(s.y1+s.h)*sy}, thickness:1, color:rgb(0.2,0.2,0.2) });
+}
+function drawGraphToPdf(page, s, sx, sy, height, rgb){
+  for(let gx=s.x1; gx<=s.x1+s.w; gx+=s.cmPx){
+    page.drawLine({ start:{x:gx*sx, y:height-s.y1*sy}, end:{x:gx*sx, y:height-(s.y1+s.h)*sy}, thickness:0.5, color:rgb(0.7,0.7,0.7) });
+  }
+  for(let gy=s.y1; gy<=s.y1+s.h; gy+=s.cmPx){
+    page.drawLine({ start:{x:s.x1*sx, y:height-gy*sy}, end:{x:(s.x1+s.w)*sx, y:height-gy*sy}, thickness:0.5, color:rgb(0.7,0.7,0.7) });
   }
 }
 
-function renderViewer(f) {
-  const frameEl = document.getElementById('viewerFrame');
-  const type = (f.file_type || 'link').toLowerCase();
-  let url = f.file_url;
+/* ---------------- HTML ---------------- */
+async function openHtml(f){
+  show(['htmlPreviewBtn','htmlCodeBtn','copyCodeBtn','reloadIframeBtn']);
+  htmlViewMode = 'preview';
+  htmlSource = '';
+  document.getElementById('htmlPreviewBtn').classList.add('active');
+  document.getElementById('htmlCodeBtn').classList.remove('active');
 
-  // For PDFs, append #view=FitH so the PDF expands to full width automatically
-  if (type === 'pdf' && !url.includes('#')) {
-    url = url + '#view=FitH';
-  }
-
-  if (type === 'image') {
-    frameEl.innerHTML = `<img class="preview" src="${url}" alt="${f.title}">`;
-  } else if (type === 'video' || /\.(mp4|webm|ogg)$/i.test(url)) {
-    frameEl.innerHTML = `<video controls><source src="${url}"></video>`;
-  } else {
-    frameEl.innerHTML = `<iframe src="${url}" allowfullscreen></iframe>`;
-  }
+  const frame = document.getElementById('viewerFrame');
+  frame.innerHTML = `<div class="spinner"></div>`;
+  try {
+    const res = await fetch(f.file_url); htmlSource = await res.text();
+    showHtmlPreview();
+  } catch(err){ frame.innerHTML = `<div class="empty-msg">Could not load HTML: ${err.message}</div>`; }
 }
+function showHtmlPreview(){
+  const frame = document.getElementById('viewerFrame');
+  frame.innerHTML = `<iframe id="htmlPreviewFrame" src="${currentFile.file_url}" allowfullscreen></iframe>`;
+}
+function showHtmlCode(){
+  const frame = document.getElementById('viewerFrame');
+  frame.innerHTML = `<pre class="code-reader" id="htmlCodeBlock"></pre>`;
+  document.getElementById('htmlCodeBlock').textContent = htmlSource;
+}
+
+/* ---------------- TEXT / HINDI ---------------- */
+async function openText(f){
+  show(['fontSmallerBtn','fontBiggerBtn','copyTextBtn']);
+  const frame = document.getElementById('viewerFrame');
+  frame.innerHTML = `<div class="spinner"></div>`;
+  try {
+    const res = await fetch(f.file_url);
+    const buf = await res.arrayBuffer();
+    const text = new TextDecoder('utf-8').decode(buf);
+    frame.innerHTML = `<div class="text-reader" id="textReader"></div>`;
+    const r = document.getElementById('textReader');
+    r.textContent = text; r.style.fontSize = textFontSize + 'px';
+  } catch(err){ frame.innerHTML = `<div class="empty-msg">Could not load text: ${err.message}</div>`; }
+}
+
+/* ---------------- IMAGE ---------------- */
+function openImage(f){
+  show(['downloadImageBtn']);
+  const frame = document.getElementById('viewerFrame');
+  frame.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:auto;"><img class="preview" src="${f.file_url}" alt="${f.title}"></div>`;
+}
+
+/* ---------------- VIDEO ---------------- */
+function openVideo(f){
+  show(['videoSpeed']);
+  const frame = document.getElementById('viewerFrame');
+  frame.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><video id="mainVideo" controls style="width:100%;height:100%;object-fit:contain;"><source src="${f.file_url}"></video></div>`;
+  const vid = document.getElementById('mainVideo');
+  document.getElementById('videoSpeed').onchange = e => { vid.playbackRate = parseFloat(e.target.value); };
+}
+
+/* ---------------- OFFICE ---------------- */
+function openOffice(f){
+  const gview = `https://docs.google.com/gview?url=${encodeURIComponent(f.file_url)}&embedded=true`;
+  document.getElementById('viewerFrame').innerHTML = `<iframe src="${gview}" allowfullscreen></iframe>`;
+}
+
+/* ---------------- IFRAME / PhET / Games ---------------- */
+function openIframe(f){
+  show(['reloadIframeBtn']);
+  document.getElementById('viewerFrame').innerHTML = `<iframe id="mainIframe" src="${f.file_url}" allowfullscreen></iframe>`;
+}
+
+/* ---------------- Toolbar Events ---------------- */
+function show(ids){ ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display = el.tagName==='SPAN' ? 'inline-block' : 'inline-block'; }); }
+
+function attachToolbarEvents(){
+  document.getElementById('toggleSidebarBtn').onclick = () => document.getElementById('sidebar').classList.toggle('collapsed');
+  document.getElementById('darkModeBtn').onclick = () => {
+    document.body.classList.toggle('dark');
+    document.getElementById('darkModeBtn').textContent = document.body.classList.contains('dark') ? '☀ Light' : '🌙 Dark';
+  };
+  document.getElementById('fullscreenBtn').onclick = () => {
+    const el = document.getElementById('viewerMain');
+    if(!document.fullscreenElement) el.requestFullscreen?.(); else document.exitFullscreen?.();
+  };
+
+  /* PDF navigation */
+  document.getElementById('prevPageBtn').onclick = () => { if(currentPdfPage>1){ currentPdfPage--; scrollToPage(currentPdfPage); updatePageInfo(); } };
+  document.getElementById('nextPageBtn').onclick = () => { if(pdfDoc && currentPdfPage<pdfDoc.numPages){ currentPdfPage++; scrollToPage(currentPdfPage); updatePageInfo(); } };
+  document.getElementById('jumpPageInput').onchange = e => {
+    const v = parseInt(e.target.value,10);
+    if(pdfDoc && v>=1 && v<=pdfDoc.numPages){ currentPdfPage=v; scrollToPage(v); updatePageInfo(); }
+  };
+  document.getElementById('zoomInBtn').onclick = async () => { currentPdfScale += 0.15; await renderPdfAll(); };
+  document.getElementById('zoomOutBtn').onclick = async () => { if(currentPdfScale>0.4) currentPdfScale -= 0.15; await renderPdfAll(); };
+  document.getElementById('fitWidthBtn').onclick = async () => {
+    if(!pdfDoc) return; const frameW = document.getElementById('viewerFrame').clientWidth - 40;
+    const page = await pdfDoc.getPage(currentPdfPage); const unscaled = page.getViewport({scale:1});
+    currentPdfScale = frameW / unscaled.width; await renderPdfAll();
+  };
+  document.getElementById('fitPageBtn').onclick = async () => {
+    if(!pdfDoc) return; const fw = document.getElementById('viewerFrame').clientWidth - 40; const fh = document.getElementById('viewerFrame').clientHeight - 40;
+    const page = await pdfDoc.getPage(currentPdfPage); const un = page.getViewport({scale:1});
+    currentPdfScale = Math.min(fw/un.width, fh/un.height); await renderPdfAll();
+  };
+  document.getElementById('rotateBtn').onclick = async () => { pdfRotation = (pdfRotation+90)%360; await renderPdfAll(); };
+
+  /* Page tools */
+  document.getElementById('addLinedPageBtn').onclick = addLinedPage;
+  document.getElementById('removeLinedPageBtn').onclick = removeLinedPage;
+  document.getElementById('clearPageAnnBtn').onclick = clearPageAnnotations;
+
+  /* Drawing tools */
+  document.getElementById('toolPen').onclick = () => activateTool('pen','toolPen');
+  document.getElementById('toolHighlight').onclick = () => activateTool('highlight','toolHighlight');
+  document.getElementById('toolEraser').onclick = () => activateTool('eraser','toolEraser');
+  document.getElementById('toolArrow').onclick = () => activateTool('arrow','toolArrow');
+  document.getElementById('toolLine').onclick = () => activateTool('line','toolLine');
+  document.getElementById('toolRect').onclick = () => activateTool('rect','toolRect');
+  document.getElementById('toolCircle').onclick = () => activateTool('circle','toolCircle');
+  document.getElementById('toolText').onclick = () => activateTool('text','toolText');
+
+  document.getElementById('undoBtn').onclick = () => {
+    if(undoStack.length===0) return;
+    const last = undoStack.pop(); if(last) { redoStack.push(last); annotationsByPage[last.page] = last.ann; drawOverlay(last.page); }
+  };
+  document.getElementById('redoBtn').onclick = () => {
+    if(redoStack.length===0) return;
+    const next = redoStack.pop(); if(next) { undoStack.push(next); annotationsByPage[next.page] = next.ann; drawOverlay(next.page); }
+  };
+
+  /* Insert tools */
+  document.getElementById('insertCartesianBtn').onclick = insertCartesian;
+  document.getElementById('insertGraphBtn').onclick = insertGraph;
+  document.getElementById('insertImageBtn').onclick = () => document.getElementById('insertImageInput').click();
+  document.getElementById('insertImageInput').onchange = e => { if(e.target.files[0]) insertImage(e.target.files[0]); };
+
+  /* Save & Download */
+  document.getElementById('savePdfBtn').onclick = saveAnnotatedPDF;
+  document.getElementById('downloadOrigPdfBtn').onclick = () => {
+    if(!currentFile) return; const a=document.createElement('a'); a.href=currentFile.file_url; a.download=currentFile.title+'.pdf'; a.click();
+  };
+
+  /* HTML toggle */
+  document.getElementById('htmlPreviewBtn').onclick = () => { htmlViewMode='preview'; document.getElementById('htmlPreviewBtn').classList.add('active'); document.getElementById('htmlCodeBtn').classList.remove('active'); showHtmlPreview(); };
+  document.getElementById('htmlCodeBtn').onclick = () => { htmlViewMode='code'; document.getElementById('htmlCodeBtn').classList.add('active'); document.getElementById('htmlPreviewBtn').classList.remove('active'); showHtmlCode(); };
+  document.getElementById('copyCodeBtn').onclick = () => navigator.clipboard.writeText(htmlSource);
+
+  /* Text */
+  document.getElementById('fontSmallerBtn').onclick = () => { textFontSize=Math.max(12,textFontSize-2); const r=document.getElementById('textReader'); if(r) r.style.fontSize=textFontSize+'px'; };
+  document.getElementById('fontBiggerBtn').onclick = () => { textFontSize=Math.min(30,textFontSize+2); const r=document.getElementById('textReader'); if(r) r.style.fontSize=textFontSize+'px'; };
+  document.getElementById('copyTextBtn').onclick = () => { const r=document.getElementById('textReader'); if(r) navigator.clipboard.writeText(r.textContent); };
+
+  /* Image download */
+  document.getElementById('downloadImageBtn').onclick = () => { if(currentFile){ const a=document.createElement('a'); a.href=currentFile.file_url; a.download=currentFile.title; a.click(); } };
+
+  /* Reload iframe */
+  document.getElementById('reloadIframeBtn').onclick = () => { const f=document.getElementById('mainIframe')||document.getElementById('htmlPreviewFrame'); if(f) f.src=f.src; };
+}
+
+function activateTool(tool, btnId){
+  if(activeTool===tool){ activeTool=null; document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active')); return; }
+  activeTool = tool;
+  document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
+  const btn = document.getElementById(btnId); if(btn) btn.classList.add('active');
+}
+
+function updatePageInfo(){ document.getElementById('pageInfo').textContent = `Page ${currentPdfPage} / ${pdfDoc ? pdfDoc.numPages : 0}`; document.getElementById('jumpPageInput').value = currentPdfPage; }
+function scrollToPage(p){
+  const entry = pageCanvases.find(x=>x.pageNum===p); if(entry) entry.wrap.scrollIntoView({behavior:'smooth', block:'start'});
+  currentPageNum = p;
+}
+
+/* keyboard nav */
+document.addEventListener('keydown', e => {
+  if(!pdfDoc) return;
+  if(e.key==='ArrowRight') document.getElementById('nextPageBtn').click();
+  if(e.key==='ArrowLeft') document.getElementById('prevPageBtn').click();
+});
 
 init();
 </script>
