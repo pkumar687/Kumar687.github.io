@@ -13,27 +13,48 @@
   nav a { color: #fff; margin-right: 16px; text-decoration: none; font-size: 15px; font-weight: 500; }
   nav a:hover { text-decoration: underline; }
 
+  /* Horizontal flow: left -> right, then wraps to next line */
   .main-hub {
-    display: flex; justify-content: center; align-items: center;
-    min-height: 70vh; padding: 30px 20px; flex-wrap: wrap; gap: 24px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
   }
 
   .big-tile {
-    background: #fff; border: 2px solid #ddd; border-radius: 20px;
-    padding: 50px 35px; text-align: center; text-decoration: none; color: #333;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: 0.3s ease;
-    max-width: 380px; width: 100%;
+    flex: 0 0 300px;
+    max-width: 300px;
+    background: #fff;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    padding: 45px 25px;
+    text-align: center;
+    text-decoration: none;
+    color: #333;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    transition: 0.3s ease;
   }
 
   .big-tile:hover {
-    border-color: #4a90e2; box-shadow: 0 15px 35px rgba(74,144,226,0.2);
+    border-color: #4a90e2;
+    box-shadow: 0 15px 35px rgba(74,144,226,0.2);
     transform: translateY(-5px);
   }
 
-  .big-tile h2 { font-size: 30px; color: #24292f; margin: 0 0 14px 0; }
-  .big-tile p { color: #666; font-size: 15px; margin: 0; line-height: 1.5; }
-  .big-tile-icon { font-size: 70px; margin-bottom: 18px; }
-  .empty-msg { color: #777; font-size: 16px; }
+  .big-tile h2 { font-size: 26px; color: #24292f; margin: 0 0 12px 0; }
+  .big-tile p { color: #666; font-size: 14px; margin: 0; line-height: 1.5; }
+  .big-tile-icon { font-size: 64px; margin-bottom: 16px; }
+  .empty-msg { color: #777; font-size: 16px; padding: 20px; }
+
+  @media (max-width: 640px) {
+    .main-hub { justify-content: center; }
+    .big-tile { flex: 0 0 100%; max-width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -68,7 +89,6 @@ async function loadMainTiles() {
     container.innerHTML = `<div class="empty-msg">Error loading tiles: ${error.message}</div>`;
     return;
   }
-
   if (!tiles || tiles.length === 0) {
     container.innerHTML = `<div class="empty-msg">No active tiles yet. Add one in Admin → Manage Tiles.</div>`;
     return;
