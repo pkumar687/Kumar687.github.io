@@ -7,37 +7,42 @@
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 <style>
-  .admin-container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  .admin-container { max-width: 1050px; margin: 24px auto; padding: 0 16px; }
   .panel { background:#fff; border:1px solid #ddd; border-radius:10px; padding:20px; margin-bottom:20px; }
   .panel h2 { margin-top:0; font-size:18px; border-bottom:2px solid #eee; padding-bottom:10px; color:#4a90e2; }
-  
-  /* Hierarchy List Styles */
-  .hierarchy-section { margin-bottom: 20px; border-left: 3px solid #4a90e2; padding-left: 15px; }
-  .hierarchy-title { font-weight: 600; font-size: 15px; margin-bottom: 8px; color: #333; }
-  .added-items { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; min-height: 30px; }
-  .item-badge { background: #eef2f5; border: 1px solid #d0d7de; padding: 6px 12px; border-radius: 20px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
-  .item-badge span.del { color: #c0392b; cursor: pointer; font-weight: bold; font-size: 16px; line-height: 1; }
-  .item-badge span.del:hover { color: #e74c3c; }
+  .hierarchy-section { margin-bottom: 18px; border-left: 3px solid #4a90e2; padding-left: 14px; }
+  .hierarchy-title { font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #333; }
+  .added-items { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; min-height: 28px; }
+  .item-badge { background: #eef2f5; border: 1px solid #d0d7de; padding: 6px 10px; border-radius: 20px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
   .item-badge.active { background: #ddf4ff; border-color: #4a90e2; }
-  .add-row { display: flex; gap: 10px; }
-  .add-row input { flex: 1; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-  .add-row button { padding: 8px 16px; background: #0a7d32; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; }
-  
-  /* Forms & Buttons */
+  .item-badge .act { cursor: pointer; font-size: 13px; opacity: .75; }
+  .item-badge .act:hover { opacity: 1; }
+  .item-badge span.del { color: #c0392b; cursor: pointer; font-weight: bold; }
+  .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .add-row input, .add-row select { flex: 1; min-width: 120px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+  .add-row button { padding: 8px 14px; background: #0a7d32; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
   .form-group { margin-bottom: 14px; }
   .form-group label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
   .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box; font-family:inherit; }
-  .row { display:flex; gap:10px; }
-  .row > div { flex:1; }
-  .btn { padding:10px 16px; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:600; }
+  .row { display:flex; gap:10px; flex-wrap: wrap; }
+  .row > div { flex:1; min-width: 180px; }
+  .btn { padding:9px 14px; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; }
   .btn-green { background:#0a7d32; color:#fff; }
+  .btn-blue { background:#4a90e2; color:#fff; }
+  .btn-gray { background:#eee; color:#333; }
   .msg { padding:10px; border-radius:6px; margin-top:10px; font-size:14px; display:none; }
   .msg.success { background:#e6f4ea; color:#0a7d32; display:block; }
   .msg.error { background:#fdecea; color:#c0392b; display:block; }
   .hidden { display:none !important; }
   .empty-text { color: #888; font-size: 13px; font-style: italic; }
-
-  /* Modal Styles */
+  .edit-panel { background:#f8fbff; border:1px dashed #4a90e2; padding:14px; border-radius:8px; margin-top:14px; display:none; }
+  .tree { font-size: 13px; }
+  .tree details { margin: 4px 0 4px 8px; }
+  .tree summary { cursor: pointer; padding: 4px 6px; border-radius: 4px; }
+  .tree summary:hover { background: #f0f6ff; }
+  .tree .qrow { display:flex; gap:8px; align-items:center; padding:4px 6px 4px 24px; border-bottom:1px dashed #eee; }
+  .tree .qrow .qtxt { flex:1; }
+  .tree .qrow .qtype { font-size:11px; background:#eef2f5; padding:2px 6px; border-radius:10px; }
   .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center; }
   .modal-content { background:#fff; padding:20px; border-radius:10px; width:90%; max-width:800px; max-height:90vh; display:flex; flex-direction:column; }
   .modal-header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:10px; }
@@ -57,582 +62,521 @@
 </header>
 
 <div class="admin-container">
-  <!-- LOGIN SCREEN -->
+  <!-- LOGIN -->
   <div id="loginScreen" class="panel">
     <h2>Admin Login Required</h2>
-    <div class="form-group">
-      <label>Email</label>
-      <input type="email" id="loginEmail">
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="loginPassword">
-    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="loginEmail"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="loginPassword"></div>
     <button class="btn btn-green" id="loginBtn">Login</button>
     <div id="loginMsg" class="msg"></div>
   </div>
 
-  <!-- ADMIN DASHBOARD -->
+  <!-- DASHBOARD -->
   <div id="dashboard" class="hidden">
     <div class="panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <span>Logged in as Admin</span>
       <div>
-        <button class="btn" style="background:#4a90e2; color:white; margin-right:10px;" id="downloadReportBtn">📄 View Project Report</button>
-        <button class="btn" style="background:#eee;" id="logoutBtn">Logout</button>
+        <button class="btn btn-blue" id="downloadReportBtn">📄 View Project Report</button>
+        <button class="btn btn-gray" id="logoutBtn">Logout</button>
       </div>
     </div>
 
-    <!-- STEP 1: CHOOSE QUESTION TYPE -->
-    <div class="panel" style="background:#f0f6ff; border-color:#cce5ff;">
-      <h2 style="color:#0a58ca; border-bottom-color:#cce5ff;">Step 1: Select Question Type</h2>
-      <p style="font-size:13px; color:#555; margin-bottom:15px;">First, choose what type of question you want to add. This ensures it goes to the correct section in the Practice Area.</p>
-      <div class="form-group" style="margin-bottom:0;">
-        <select id="mainTypeSelect" style="font-size:16px; font-weight:bold; padding:12px; border-color:#4a90e2;">
-          <option value="mcq">📝 MCQ (Multiple Choice Questions)</option>
-          <option value="truefalse">✅ True / False Questions</option>
-          <option value="assertion" disabled>🤔 Assertion & Reason (Coming Soon)</option>
-          <option value="match" disabled>🔗 Match the Following (Coming Soon)</option>
-          <option value="1mark" disabled>🎯 1 Mark Question (Coming Soon)</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- STEP 2: MANAGE HIERARCHY -->
+    <!-- HOME TILES MANAGER -->
     <div class="panel">
-      <h2>Step 2: Manage Hierarchy & Add Questions</h2>
-      <p style="font-size:13px; color:#666;">Click an item to select it. You can delete an item by clicking the red '×'.</p>
+      <h2>1. Home Page Tiles & Sub-Tiles</h2>
+      <p style="font-size:13px;color:#666;">Main tiles appear on Home. Click a main tile to manage its sub-tiles. Use ✏️ edit, ⧉ copy, ⇄ move, × delete.</p>
 
-      <!-- CLASSES -->
       <div class="hierarchy-section">
-        <div class="hierarchy-title">1. Classes</div>
+        <div class="hierarchy-title">Main Tiles</div>
+        <div class="added-items" id="list-home-tiles"></div>
+        <div class="add-row">
+          <input type="text" id="newHomeTileTitle" placeholder="Title (e.g., Practice Area)">
+          <input type="text" id="newHomeTileIcon" placeholder="Icon (e.g., 📚)" style="max-width:90px;">
+          <input type="text" id="newHomeTileDesc" placeholder="Description">
+          <button id="addHomeTileBtn">+ Add Main Tile</button>
+        </div>
+      </div>
+
+      <div class="hierarchy-section" id="subTilesSection" style="display:none;">
+        <div class="hierarchy-title">Sub Tiles in <span id="selectedHomeTileName" style="color:#4a90e2;"></span></div>
+        <div class="added-items" id="list-subtiles"></div>
+        <div class="add-row">
+          <input type="text" id="newSubTileTitle" placeholder="Sub Title (e.g., MCQ Quiz)">
+          <input type="text" id="newSubTileIcon" placeholder="Icon" style="max-width:80px;">
+          <input type="text" id="newSubTileDesc" placeholder="Description">
+          <input type="text" id="newSubTileType" placeholder="Question Type (e.g., mcq)" style="max-width:160px;">
+          <button id="addSubTileBtn">+ Add Sub Tile</button>
+        </div>
+      </div>
+
+      <!-- EDIT PANEL for tiles/subtiles -->
+      <div id="editPanel" class="edit-panel">
+        <h3 id="editPanelTitle" style="margin-top:0;">Edit</h3>
+        <div class="row">
+          <div class="form-group"><label>Title</label><input type="text" id="editTitle"></div>
+          <div class="form-group"><label>Icon</label><input type="text" id="editIcon"></div>
+        </div>
+        <div class="form-group"><label>Description</label><input type="text" id="editDesc"></div>
+        <div class="form-group" id="editTypeGroup"><label>Question Type</label><input type="text" id="editType"></div>
+        <div class="form-group" id="editLinkGroup"><label>Link URL</label><input type="text" id="editLink"></div>
+        <button class="btn btn-green" id="saveEditBtn">Update</button>
+        <button class="btn btn-gray" id="cancelEditBtn">Cancel</button>
+      </div>
+    </div>
+
+    <!-- QUESTION TYPE + HIERARCHY -->
+    <div class="panel">
+      <h2>2. Quiz Content Hierarchy</h2>
+
+      <div class="form-group" style="background:#f0f6ff; padding:10px; border-radius:6px; border:1px solid #cce5ff;">
+        <label>Question Type (Step 1)</label>
+        <select id="mainTypeSelect" style="font-weight:bold;"></select>
+      </div>
+
+      <div class="hierarchy-section">
+        <div class="hierarchy-title">Classes</div>
         <div class="added-items" id="list-classes"></div>
         <div class="add-row">
-          <input type="text" id="newClassName" placeholder="Enter new Class name (e.g., Class 10)">
+          <input type="text" id="newClassName" placeholder="New Class (e.g., Class 10)">
           <button id="addClassBtn">Add Class</button>
         </div>
       </div>
 
-      <!-- SUBJECTS -->
       <div class="hierarchy-section" id="sec-subjects" style="display:none;">
-        <div class="hierarchy-title">2. Subjects in <span id="selectedClassName" style="color:#4a90e2;"></span></div>
+        <div class="hierarchy-title">Subjects in <span id="selectedClassName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-subjects"></div>
         <div class="add-row">
-          <input type="text" id="newSubjectName" placeholder="Enter new Subject name">
+          <input type="text" id="newSubjectName" placeholder="New Subject">
           <button id="addSubjectBtn">Add Subject</button>
         </div>
       </div>
 
-      <!-- CHAPTERS -->
       <div class="hierarchy-section" id="sec-chapters" style="display:none;">
-        <div class="hierarchy-title">3. Chapters in <span id="selectedSubjectName" style="color:#4a90e2;"></span></div>
+        <div class="hierarchy-title">Chapters in <span id="selectedSubjectName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-chapters"></div>
         <div class="add-row">
-          <input type="text" id="newChapterName" placeholder="Enter new Chapter name">
+          <input type="text" id="newChapterName" placeholder="New Chapter">
           <button id="addChapterBtn">Add Chapter</button>
         </div>
       </div>
 
-      <!-- TOPICS -->
       <div class="hierarchy-section" id="sec-topics" style="display:none;">
-        <div class="hierarchy-title">4. Topics in <span id="selectedChapterName" style="color:#4a90e2;"></span></div>
+        <div class="hierarchy-title">Topics in <span id="selectedChapterName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-topics"></div>
         <div class="add-row">
-          <input type="text" id="newTopicName" placeholder="Enter new Topic name">
+          <input type="text" id="newTopicName" placeholder="New Topic">
           <button id="addTopicBtn">Add Topic</button>
         </div>
       </div>
 
-      <!-- QUIZZES -->
       <div class="hierarchy-section" id="sec-quizzes" style="display:none;">
-        <div class="hierarchy-title">5. Quizzes in <span id="selectedTopicName" style="color:#4a90e2;"></span></div>
+        <div class="hierarchy-title">Quizzes in <span id="selectedTopicName" style="color:#4a90e2;"></span></div>
         <div class="added-items" id="list-quizzes"></div>
         <div class="add-row">
-          <input type="text" id="newQuizName" placeholder="Enter new Quiz name (e.g., Quiz 1: Basics)">
+          <input type="text" id="newQuizName" placeholder="New Quiz">
           <button id="addQuizBtn">Add Quiz</button>
         </div>
       </div>
     </div>
 
-    <!-- STEP 3: ADD QUESTION (Appears when Quiz is selected) -->
-    <div class="panel" id="sec-questions" style="display:none; border-color:#0a7d32;">
-      <h2 style="color:#0a7d32; border-bottom-color:#e6f4ea;">Step 3: Add <span id="displayQType" style="text-transform:uppercase;"></span> Question</h2>
-      <p style="font-size:14px; margin-bottom:15px;">Adding to: <b id="selectedQuizName" style="color:#0a7d32;"></b></p>
-      
+    <!-- ADD QUESTION -->
+    <div class="panel" id="sec-questions" style="display:none;">
+      <h2>3. Add <span id="displayQType"></span> Question to <span id="selectedQuizName" style="color:#4a90e2;"></span></h2>
       <div class="row">
-        <div class="form-group">
-          <label>Question (English) <span style="font-size:11px;color:#888;">(Leave box to auto-translate)</span></label>
-          <textarea id="qEn" rows="2" class="auto-translate"></textarea>
-        </div>
-        <div class="form-group">
-          <label>Question (Hindi)</label>
-          <textarea id="qHi" rows="2"></textarea>
-        </div>
+        <div class="form-group"><label>Question (English)</label><textarea id="qEn" rows="2" class="auto-translate"></textarea></div>
+        <div class="form-group"><label>Question (Hindi)</label><textarea id="qHi" rows="2"></textarea></div>
       </div>
-      
       <div class="row">
-        <div class="form-group">
-          <label>Option 1 (English)</label>
-          <input type="text" class="opt-en auto-translate" id="opt1En">
-          <input type="text" class="opt-hi" id="opt1Hi" placeholder="Option 1 (Hindi)" style="margin-top:6px;">
-        </div>
-        <div class="form-group">
-          <label>Option 2 (English)</label>
-          <input type="text" class="opt-en auto-translate" id="opt2En">
-          <input type="text" class="opt-hi" id="opt2Hi" placeholder="Option 2 (Hindi)" style="margin-top:6px;">
-        </div>
+        <div class="form-group"><label>Option 1 (EN)</label><input type="text" class="opt-en auto-translate" id="opt1En"><input type="text" class="opt-hi" id="opt1Hi" placeholder="Option 1 (HI)" style="margin-top:6px;"></div>
+        <div class="form-group"><label>Option 2 (EN)</label><input type="text" class="opt-en auto-translate" id="opt2En"><input type="text" class="opt-hi" id="opt2Hi" placeholder="Option 2 (HI)" style="margin-top:6px;"></div>
       </div>
-      
-      <!-- Extra options for MCQ -->
-      <div id="extra-options" style="display: none;">
+      <div id="extra-options">
         <div class="row">
-          <div class="form-group">
-            <label>Option 3 (English)</label>
-            <input type="text" class="opt-en auto-translate" id="opt3En">
-            <input type="text" class="opt-hi" id="opt3Hi" placeholder="Option 3 (Hindi)" style="margin-top:6px;">
-          </div>
-          <div class="form-group">
-            <label>Option 4 (English)</label>
-            <input type="text" class="opt-en auto-translate" id="opt4En">
-            <input type="text" class="opt-hi" id="opt4Hi" placeholder="Option 4 (Hindi)" style="margin-top:6px;">
-          </div>
+          <div class="form-group"><label>Option 3 (EN)</label><input type="text" class="opt-en auto-translate" id="opt3En"><input type="text" class="opt-hi" id="opt3Hi" placeholder="Option 3 (HI)" style="margin-top:6px;"></div>
+          <div class="form-group"><label>Option 4 (EN)</label><input type="text" class="opt-en auto-translate" id="opt4En"><input type="text" class="opt-hi" id="opt4Hi" placeholder="Option 4 (HI)" style="margin-top:6px;"></div>
         </div>
       </div>
-      
       <div class="form-group">
         <label>Correct Option</label>
         <select id="qAnswer">
-          <option value="0">Option 1</option>
-          <option value="1">Option 2</option>
-          <option value="2">Option 3</option>
-          <option value="3">Option 4</option>
+          <option value="0">Option 1</option><option value="1">Option 2</option>
+          <option value="2">Option 3</option><option value="3">Option 4</option>
         </select>
       </div>
       <button class="btn btn-green" id="addQBtn">Add Question</button>
       <div id="qMsg" class="msg"></div>
     </div>
+
+    <!-- CASCADED EXPLORER -->
+    <div class="panel">
+      <h2>4. Content Explorer (Cascaded) — Add / Edit / Delete / Copy / Move</h2>
+      <p style="font-size:13px;color:#666;">Expand any branch to see quizzes and questions. Use actions on each item to manage content.</p>
+      <div id="treeContainer" class="tree">Loading...</div>
+    </div>
   </div>
 </div>
 
-<!-- REPORT MODAL POPUP -->
+<!-- REPORT MODAL -->
 <div id="reportModal" class="modal-overlay">
   <div class="modal-content">
-    <div class="modal-header">
-      <h2>Project Report</h2>
-      <button class="modal-close" id="closeModalBtn">Close</button>
-    </div>
+    <div class="modal-header"><h2>Project Report</h2><button class="modal-close" id="closeModalBtn">Close</button></div>
     <textarea id="reportText" class="report-textarea" readonly></textarea>
-    <div style="margin-top:10px; text-align:right;">
-      <button id="copyReportBtn" class="btn btn-green">📋 Copy Report to Clipboard</button>
-    </div>
+    <div style="margin-top:10px;text-align:right;"><button id="copyReportBtn" class="btn btn-green">📋 Copy Report</button></div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';       
-const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';   
+const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let DB = { classes:[], subjects:[], chapters:[], topics:[], quizzes:[] };
+let DB = { classes:[], subjects:[], chapters:[], topics:[], quizzes:[], questions:[], home_tiles:[], home_subtiles:[] };
 let selected = { class:null, subject:null, chapter:null, topic:null, quiz:null };
-let currentQType = 'mcq'; // Default Type
+let selectedHomeTile = null;
+let editing = { kind:null, id:null };
+let currentQType = 'mcq';
 
-// Auth Check
-async function checkUser() {
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (session) { showDashboard(); } 
-  else { document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('dashboard').classList.add('hidden'); }
-}
-checkUser();
-
+/* ---------- AUTH ---------- */
+(async function checkUser() {
+  const { data:{ session } } = await supabaseClient.auth.getSession();
+  if (session) showDashboard(); else document.getElementById('loginScreen').classList.remove('hidden');
+})();
 document.getElementById('loginBtn').addEventListener('click', async () => {
   const email = document.getElementById('loginEmail').value;
   const password = document.getElementById('loginPassword').value;
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  if (error) { document.getElementById('loginMsg').textContent = error.message; document.getElementById('loginMsg').className = 'msg error'; } 
-  else { showDashboard(); }
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) { const m=document.getElementById('loginMsg'); m.textContent=error.message; m.className='msg error'; }
+  else showDashboard();
 });
-
-document.getElementById('logoutBtn').addEventListener('click', async () => {
-  await supabaseClient.auth.signOut(); location.reload();
-});
+document.getElementById('logoutBtn').addEventListener('click', async () => { await supabaseClient.auth.signOut(); location.reload(); });
 
 async function showDashboard() {
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('dashboard').classList.remove('hidden');
-  await fetchAllData();
+  await fetchAll();
+  applyQTypeUI();
 }
 
-// ----------------------------------------------------
-// CHANGE MAIN TYPE (MCQ vs True/False)
-// ----------------------------------------------------
-document.getElementById('mainTypeSelect').addEventListener('change', (e) => {
-  currentQType = e.target.value;
-  document.getElementById('displayQType').textContent = currentQType === 'truefalse' ? 'True/False' : 'MCQ';
-  
-  const ansSelect = document.getElementById('qAnswer');
-  const extraOptions = document.getElementById('extra-options'); 
-  
-  if (currentQType === 'truefalse') {
-    ansSelect.innerHTML = `
-      <option value="0">Option 1 (True / सही)</option>
-      <option value="1">Option 2 (False / गलत)</option>
-    `;
-    extraOptions.style.display = 'none'; 
-    
-    if(!document.getElementById('opt1En').value.trim()) document.getElementById('opt1En').value = 'True';
-    if(!document.getElementById('opt2En').value.trim()) document.getElementById('opt2En').value = 'False';
-  } else {
-    ansSelect.innerHTML = `
-      <option value="0">Option 1</option>
-      <option value="1">Option 2</option>
-      <option value="2">Option 3</option>
-      <option value="3">Option 4</option>
-    `;
-    extraOptions.style.display = 'block'; 
-  }
-});
-document.getElementById('mainTypeSelect').dispatchEvent(new Event('change')); // Trigger on load
+/* ---------- HELPERS ---------- */
+function makeId(p){ return p + '-' + Math.random().toString(36).slice(2,9); }
+function showMsg(id, text, ok){ const el=document.getElementById(id); el.textContent=text; el.className='msg '+(ok?'success':'error'); setTimeout(()=>{el.style.display='none';},3500); }
 
-// ----------------------------------------------------
-// FETCH & RENDER DATA
-// ----------------------------------------------------
-function makeId(prefix) { return prefix + '-' + Math.random().toString(36).substr(2, 9); }
-
-async function fetchAllData() {
-  const [c, s, ch, tp, qz] = await Promise.all([
+/* ---------- FETCH ALL ---------- */
+async function fetchAll() {
+  const [c,s,ch,tp,qz,q,ht,hs] = await Promise.all([
     supabaseClient.from('classes').select('*').order('title'),
     supabaseClient.from('subjects').select('*').order('title'),
     supabaseClient.from('chapters').select('*').order('title'),
     supabaseClient.from('topics').select('*').order('title'),
-    supabaseClient.from('quizzes').select('*').order('title')
+    supabaseClient.from('quizzes').select('*').order('title'),
+    supabaseClient.from('questions').select('*'),
+    supabaseClient.from('home_tiles').select('*').order('sort_order'),
+    supabaseClient.from('home_subtiles').select('*').order('sort_order')
   ]);
-  if(c.data) DB.classes = c.data;
-  if(s.data) DB.subjects = s.data;
-  if(ch.data) DB.chapters = ch.data;
-  if(tp.data) DB.topics = tp.data;
-  if(qz.data) DB.quizzes = qz.data;
-  renderUI();
+  DB.classes=c.data||[]; DB.subjects=s.data||[]; DB.chapters=ch.data||[];
+  DB.topics=tp.data||[]; DB.quizzes=qz.data||[]; DB.questions=q.data||[];
+  DB.home_tiles=ht.data||[]; DB.home_subtiles=hs.data||[];
+  renderHomeTiles(); renderHierarchy(); populateTypeSelect(); renderTree();
 }
 
-function renderUI() {
-  const cList = document.getElementById('list-classes');
-  cList.innerHTML = DB.classes.length ? '' : '<span class="empty-text">No classes added yet.</span>';
-  DB.classes.forEach(c => {
-    cList.innerHTML += `<div class="item-badge ${selected.class===c.id?'active':''}" onclick="selectClass('${c.id}')">
-      ${c.title} <span class="del" onclick="deleteItem(event, 'classes', '${c.id}')">×</span>
+/* ---------- HOME TILES ---------- */
+function renderHomeTiles(){
+  const list=document.getElementById('list-home-tiles'); list.innerHTML='';
+  if(!DB.home_tiles.length) list.innerHTML='<span class="empty-text">No main tiles yet.</span>';
+  DB.home_tiles.forEach(t=>{
+    list.innerHTML += `<div class="item-badge ${selectedHomeTile===t.id?'active':''}" onclick="selectHomeTile('${t.id}')">
+      ${t.icon||''} ${t.title}
+      <span class="act" onclick="editTile(event,'home_tiles','${t.id}')">✏️</span>
+      <span class="act" onclick="copyTile(event,'home_tiles','${t.id}')">⧉</span>
+      <span class="del" onclick="deleteTile(event,'home_tiles','${t.id}')">×</span>
     </div>`;
   });
-
-  if (selected.class) {
-    document.getElementById('sec-subjects').style.display = 'block';
-    document.getElementById('selectedClassName').textContent = DB.classes.find(x=>x.id===selected.class).title;
-    const sList = document.getElementById('list-subjects');
-    const filteredS = DB.subjects.filter(s => s.class_id === selected.class);
-    sList.innerHTML = filteredS.length ? '' : '<span class="empty-text">No subjects added yet.</span>';
-    filteredS.forEach(s => {
-      sList.innerHTML += `<div class="item-badge ${selected.subject===s.id?'active':''}" onclick="selectSubject('${s.id}')">
-        ${s.title} <span class="del" onclick="deleteItem(event, 'subjects', '${s.id}')">×</span>
-      </div>`;
-    });
-  } else { document.getElementById('sec-subjects').style.display = 'none'; }
-
-  if (selected.subject) {
-    document.getElementById('sec-chapters').style.display = 'block';
-    document.getElementById('selectedSubjectName').textContent = DB.subjects.find(x=>x.id===selected.subject).title;
-    const chList = document.getElementById('list-chapters');
-    const filteredCh = DB.chapters.filter(c => c.subject_id === selected.subject);
-    chList.innerHTML = filteredCh.length ? '' : '<span class="empty-text">No chapters added yet.</span>';
-    filteredCh.forEach(c => {
-      chList.innerHTML += `<div class="item-badge ${selected.chapter===c.id?'active':''}" onclick="selectChapter('${c.id}')">
-        ${c.title} <span class="del" onclick="deleteItem(event, 'chapters', '${c.id}')">×</span>
-      </div>`;
-    });
-  } else { document.getElementById('sec-chapters').style.display = 'none'; }
-
-  if (selected.chapter) {
-    document.getElementById('sec-topics').style.display = 'block';
-    document.getElementById('selectedChapterName').textContent = DB.chapters.find(x=>x.id===selected.chapter).title;
-    const tList = document.getElementById('list-topics');
-    const filteredT = DB.topics.filter(t => t.chapter_id === selected.chapter);
-    tList.innerHTML = filteredT.length ? '' : '<span class="empty-text">No topics added yet.</span>';
-    filteredT.forEach(t => {
-      tList.innerHTML += `<div class="item-badge ${selected.topic===t.id?'active':''}" onclick="selectTopic('${t.id}')">
-        ${t.title} <span class="del" onclick="deleteItem(event, 'topics', '${t.id}')">×</span>
-      </div>`;
-    });
-  } else { document.getElementById('sec-topics').style.display = 'none'; }
-
-  if (selected.topic) {
-    document.getElementById('sec-quizzes').style.display = 'block';
-    document.getElementById('selectedTopicName').textContent = DB.topics.find(x=>x.id===selected.topic).title;
-    const qList = document.getElementById('list-quizzes');
-    const filteredQ = DB.quizzes.filter(q => q.topic_id === selected.topic);
-    qList.innerHTML = filteredQ.length ? '' : '<span class="empty-text">No quizzes added yet.</span>';
-    filteredQ.forEach(q => {
-      qList.innerHTML += `<div class="item-badge ${selected.quiz===q.id?'active':''}" onclick="selectQuiz('${q.id}')">
-        ${q.title} <span class="del" onclick="deleteItem(event, 'quizzes', '${q.id}')">×</span>
-      </div>`;
-    });
-  } else { document.getElementById('sec-quizzes').style.display = 'none'; }
-
-  if (selected.quiz) {
-    document.getElementById('sec-questions').style.display = 'block';
-    document.getElementById('selectedQuizName').textContent = DB.quizzes.find(x=>x.id===selected.quiz).title;
-  } else { document.getElementById('sec-questions').style.display = 'none'; }
+  if (selectedHomeTile) renderSubTiles(); else document.getElementById('subTilesSection').style.display='none';
 }
+function renderSubTiles(){
+  const sec=document.getElementById('subTilesSection'); const tile=DB.home_tiles.find(t=>t.id===selectedHomeTile);
+  if(!tile){ sec.style.display='none'; return; }
+  sec.style.display='block'; document.getElementById('selectedHomeTileName').textContent=tile.title;
+  const list=document.getElementById('list-subtiles'); list.innerHTML='';
+  const subs=DB.home_subtiles.filter(s=>s.tile_id===selectedHomeTile);
+  if(!subs.length) list.innerHTML='<span class="empty-text">No sub tiles yet.</span>';
+  subs.forEach(s=>{
+    list.innerHTML += `<div class="item-badge">
+      ${s.icon||''} ${s.title} <small style="color:#888">(${s.question_type||''})</small>
+      <span class="act" onclick="editTile(event,'home_subtiles','${s.id}')">✏️</span>
+      <span class="act" onclick="copySubTile(event,'${s.id}')">⧉</span>
+      <span class="act" onclick="moveSubTile(event,'${s.id}')">⇄</span>
+      <span class="del" onclick="deleteTile(event,'home_subtiles','${s.id}')">×</span>
+    </div>`;
+  });
+}
+window.selectHomeTile = id => { selectedHomeTile=id; renderHomeTiles(); };
 
-window.selectClass = (id) => { selected.class = id; selected.subject=null; selected.chapter=null; selected.topic=null; selected.quiz=null; renderUI(); };
-window.selectSubject = (id) => { selected.subject = id; selected.chapter=null; selected.topic=null; selected.quiz=null; renderUI(); };
-window.selectChapter = (id) => { selected.chapter = id; selected.topic=null; selected.quiz=null; renderUI(); };
-window.selectTopic = (id) => { selected.topic = id; selected.quiz=null; renderUI(); };
-window.selectQuiz = (id) => { selected.quiz = id; renderUI(); };
+document.getElementById('addHomeTileBtn').addEventListener('click', async ()=>{
+  const title=document.getElementById('newHomeTileTitle').value.trim();
+  const icon=document.getElementById('newHomeTileIcon').value.trim()||'📚';
+  const desc=document.getElementById('newHomeTileDesc').value.trim();
+  if(!title) return alert('Title required');
+  await supabaseClient.from('home_tiles').insert([{id:makeId('tile'),title,icon,description:desc,sort_order:DB.home_tiles.length+1,is_active:true}]);
+  document.getElementById('newHomeTileTitle').value=''; document.getElementById('newHomeTileIcon').value=''; document.getElementById('newHomeTileDesc').value='';
+  fetchAll();
+});
+document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
+  if(!selectedHomeTile) return alert('Select a main tile first');
+  const title=document.getElementById('newSubTileTitle').value.trim();
+  const icon=document.getElementById('newSubTileIcon').value.trim()||'📝';
+  const desc=document.getElementById('newSubTileDesc').value.trim();
+  const qtype=document.getElementById('newSubTileType').value.trim();
+  if(!title) return alert('Sub tile title required');
+  await supabaseClient.from('home_subtiles').insert([{id:makeId('sub'),tile_id:selectedHomeTile,title,icon,description:desc,link_url:qtype?'quiz.html':'#',question_type:qtype||null,sort_order:DB.home_subtiles.length+1,is_active:true}]);
+  document.getElementById('newSubTileTitle').value=''; document.getElementById('newSubTileIcon').value=''; document.getElementById('newSubTileDesc').value=''; document.getElementById('newSubTileType').value='';
+  fetchAll();
+});
 
-window.deleteItem = async (e, table, id) => {
+/* Edit/Copy/Move/Delete tiles */
+window.editTile = (e, table, id) => {
   e.stopPropagation();
-  if (!confirm("Delete this item? All items inside it will also be deleted.")) return;
-  const { error } = await supabaseClient.from(table).delete().eq('id', id);
-  if (error) alert("Error deleting: " + error.message);
-  else {
-    if(table==='classes' && selected.class===id) selected={class:null,subject:null,chapter:null,topic:null,quiz:null};
-    if(table==='subjects' && selected.subject===id) selected={class:selected.class,subject:null,chapter:null,topic:null,quiz:null};
-    if(table==='chapters' && selected.chapter===id) selected={class:selected.class,subject:selected.subject,chapter:null,topic:null,quiz:null};
-    if(table==='topics' && selected.topic===id) selected={class:selected.class,subject:selected.subject,chapter:selected.chapter,topic:null,quiz:null};
-    if(table==='quizzes' && selected.quiz===id) selected={class:selected.class,subject:selected.subject,chapter:selected.chapter,topic:selected.topic,quiz:null};
-    fetchAllData();
-  }
+  const item = DB[table].find(x=>x.id===id); if(!item) return;
+  editing = { kind: table, id };
+  document.getElementById('editPanel').style.display='block';
+  document.getElementById('editPanelTitle').textContent = table==='home_tiles' ? 'Edit Main Tile' : 'Edit Sub Tile';
+  document.getElementById('editTitle').value=item.title||'';
+  document.getElementById('editIcon').value=item.icon||'';
+  document.getElementById('editDesc').value=item.description||'';
+  document.getElementById('editTypeGroup').style.display = table==='home_subtiles'?'block':'none';
+  document.getElementById('editLinkGroup').style.display = table==='home_subtiles'?'block':'none';
+  if(table==='home_subtiles'){ document.getElementById('editType').value=item.question_type||''; document.getElementById('editLink').value=item.link_url||''; }
+};
+document.getElementById('saveEditBtn').addEventListener('click', async ()=>{
+  if(!editing.kind) return;
+  const title=document.getElementById('editTitle').value.trim();
+  const icon=document.getElementById('editIcon').value.trim();
+  const desc=document.getElementById('editDesc').value.trim();
+  const payload={title,icon,description:desc};
+  if(editing.kind==='home_subtiles'){ payload.question_type=document.getElementById('editType').value.trim()||null; payload.link_url=document.getElementById('editLink').value.trim()||'#'; }
+  await supabaseClient.from(editing.kind).update(payload).eq('id',editing.id);
+  editing={kind:null,id:null}; document.getElementById('editPanel').style.display='none'; fetchAll();
+});
+document.getElementById('cancelEditBtn').addEventListener('click', ()=>{ editing={kind:null,id:null}; document.getElementById('editPanel').style.display='none'; });
+
+window.copyTile = async (e, table, id)=>{
+  e.stopPropagation(); const item=DB[table].find(x=>x.id===id); if(!item) return;
+  const copy={...item, id: makeId(table==='home_tiles'?'tile':'sub'), title: item.title+' (Copy)', sort_order:(item.sort_order||0)+1};
+  await supabaseClient.from(table).insert([copy]); fetchAll();
+};
+window.copySubTile = window.copyTile;
+window.moveSubTile = async (e, id)=>{
+  e.stopPropagation(); const item=DB.home_subtiles.find(x=>x.id===id); if(!item) return;
+  const targetId = prompt('Enter target Main Tile ID (available: '+DB.home_tiles.map(t=>t.id).join(', ')+')', item.tile_id);
+  if(!targetId || targetId===item.tile_id) return;
+  if(!DB.home_tiles.some(t=>t.id===targetId)) return alert('Target tile ID not found');
+  await supabaseClient.from('home_subtiles').update({tile_id:targetId}).eq('id',id); fetchAll();
+};
+window.deleteTile = async (e, table, id)=>{
+  e.stopPropagation(); if(!confirm('Delete this item and its children?')) return;
+  await supabaseClient.from(table).delete().eq('id',id);
+  if(table==='home_tiles' && selectedHomeTile===id) selectedHomeTile=null;
+  fetchAll();
 };
 
-document.getElementById('addClassBtn').addEventListener('click', async () => {
-  const val = document.getElementById('newClassName').value.trim();
-  if(!val) return;
-  await supabaseClient.from('classes').insert([{ id: makeId('cls'), title: val }]);
-  document.getElementById('newClassName').value = '';
-  fetchAllData();
+/* ---------- HIERARCHY (Quiz content) ---------- */
+function renderHierarchy(){
+  renderList('list-classes', DB.classes, 'class', "selectClass");
+  if(selected.class){ document.getElementById('sec-subjects').style.display='block'; document.getElementById('selectedClassName').textContent=DB.classes.find(x=>x.id===selected.class).title; renderList('list-subjects', DB.subjects.filter(s=>s.class_id===selected.class), 'subject', "selectSubject"); }
+  else document.getElementById('sec-subjects').style.display='none';
+  if(selected.subject){ document.getElementById('sec-chapters').style.display='block'; document.getElementById('selectedSubjectName').textContent=DB.subjects.find(x=>x.id===selected.subject).title; renderList('list-chapters', DB.chapters.filter(c=>c.subject_id===selected.subject), 'chapter', "selectChapter"); }
+  else document.getElementById('sec-chapters').style.display='none';
+  if(selected.chapter){ document.getElementById('sec-topics').style.display='block'; document.getElementById('selectedChapterName').textContent=DB.chapters.find(x=>x.id===selected.chapter).title; renderList('list-topics', DB.topics.filter(t=>t.chapter_id===selected.chapter), 'topic', "selectTopic"); }
+  else document.getElementById('sec-topics').style.display='none';
+  if(selected.topic){ document.getElementById('sec-quizzes').style.display='block'; document.getElementById('selectedTopicName').textContent=DB.topics.find(x=>x.id===selected.topic).title; renderList('list-quizzes', DB.quizzes.filter(q=>q.topic_id===selected.topic), 'quiz', "selectQuiz"); }
+  else document.getElementById('sec-quizzes').style.display='none';
+  if(selected.quiz){ document.getElementById('sec-questions').style.display='block'; document.getElementById('selectedQuizName').textContent=DB.quizzes.find(x=>x.id===selected.quiz).title; }
+  else document.getElementById('sec-questions').style.display='none';
+}
+function renderList(elId, items, kind, fn){
+  const el=document.getElementById(elId); el.innerHTML='';
+  if(!items.length) el.innerHTML='<span class="empty-text">None yet.</span>';
+  items.forEach(it=>{
+    const active = (kind==='class'&&selected.class===it.id)||(kind==='subject'&&selected.subject===it.id)||(kind==='chapter'&&selected.chapter===it.id)||(kind==='topic'&&selected.topic===it.id)||(kind==='quiz'&&selected.quiz===it.id);
+    el.innerHTML += `<div class="item-badge ${active?'active':''}" onclick="${fn}('${it.id}')">${it.title}
+      <span class="del" onclick="deleteItem(event,'${kind}','${it.id}')">×</span></div>`;
+  });
+}
+window.selectClass=id=>{selected={class:id,subject:null,chapter:null,topic:null,quiz:null}; renderHierarchy();};
+window.selectSubject=id=>{selected={...selected,subject:id,chapter:null,topic:null,quiz:null}; renderHierarchy();};
+window.selectChapter=id=>{selected={...selected,chapter:id,topic:null,quiz:null}; renderHierarchy();};
+window.selectTopic=id=>{selected={...selected,topic:id,quiz:null}; renderHierarchy();};
+window.selectQuiz=id=>{selected={...selected,quiz:id}; renderHierarchy();};
+
+window.deleteItem = async (e, kind, id)=>{
+  e.stopPropagation();
+  const tableMap={class:'classes',subject:'subjects',chapter:'chapters',topic:'topics',quiz:'quizzes'};
+  const table=tableMap[kind]; if(!table) return; if(!confirm('Delete this and all children?')) return;
+  await supabaseClient.from(table).delete().eq('id',id);
+  if(kind==='class'&&selected.class===id) selected={class:null,subject:null,chapter:null,topic:null,quiz:null};
+  if(kind==='subject'&&selected.subject===id) selected={...selected,subject:null,chapter:null,topic:null,quiz:null};
+  if(kind==='chapter'&&selected.chapter===id) selected={...selected,chapter:null,topic:null,quiz:null};
+  if(kind==='topic'&&selected.topic===id) selected={...selected,topic:null,quiz:null};
+  if(kind==='quiz'&&selected.quiz===id) selected={...selected,quiz:null};
+  fetchAll();
+};
+
+/* Add class/subject/chapter/topic/quiz */
+document.getElementById('addClassBtn').addEventListener('click', async ()=>{
+  const title=document.getElementById('newClassName').value.trim(); if(!title) return;
+  await supabaseClient.from('classes').insert([{id:makeId('cls'),title}]); document.getElementById('newClassName').value=''; fetchAll();
+});
+document.getElementById('addSubjectBtn').addEventListener('click', async ()=>{
+  const title=document.getElementById('newSubjectName').value.trim(); if(!title||!selected.class) return;
+  await supabaseClient.from('subjects').insert([{id:makeId('sub'),class_id:selected.class,title}]); document.getElementById('newSubjectName').value=''; fetchAll();
+});
+document.getElementById('addChapterBtn').addEventListener('click', async ()=>{
+  const title=document.getElementById('newChapterName').value.trim(); if(!title||!selected.subject) return;
+  await supabaseClient.from('chapters').insert([{id:makeId('ch'),subject_id:selected.subject,title}]); document.getElementById('newChapterName').value=''; fetchAll();
+});
+document.getElementById('addTopicBtn').addEventListener('click', async ()=>{
+  const title=document.getElementById('newTopicName').value.trim(); if(!title||!selected.chapter) return;
+  await supabaseClient.from('topics').insert([{id:makeId('tp'),chapter_id:selected.chapter,title}]); document.getElementById('newTopicName').value=''; fetchAll();
+});
+document.getElementById('addQuizBtn').addEventListener('click', async ()=>{
+  const title=document.getElementById('newQuizName').value.trim(); if(!title||!selected.topic) return;
+  await supabaseClient.from('quizzes').insert([{id:makeId('qz'),topic_id:selected.topic,title,description:''}]); document.getElementById('newQuizName').value=''; fetchAll();
 });
 
-document.getElementById('addSubjectBtn').addEventListener('click', async () => {
-  const val = document.getElementById('newSubjectName').value.trim();
-  if(!val || !selected.class) return;
-  await supabaseClient.from('subjects').insert([{ id: makeId('sub'), class_id: selected.class, title: val }]);
-  document.getElementById('newSubjectName').value = '';
-  fetchAllData();
-});
+/* ---------- QUESTION TYPE SELECT ---------- */
+function populateTypeSelect(){
+  const sel=document.getElementById('mainTypeSelect'); sel.innerHTML='';
+  const types = DB.home_subtiles.filter(s=>s.question_type).map(s=>({id:s.question_type,label:`${s.icon||''} ${s.title} (${s.question_type})`}));
+  // Ensure mcq and truefalse exist even if no subtiles
+  const seen=new Set();
+  const defaults=[{id:'mcq',label:'📝 MCQ'},{id:'truefalse',label:'✅ True/False'}];
+  [...defaults,...types].forEach(t=>{ if(!seen.has(t.id)){ seen.add(t.id); sel.innerHTML+=`<option value="${t.id}">${t.label}</option>`; }});
+  sel.value = currentQType;
+}
+document.getElementById('mainTypeSelect').addEventListener('change', e=>{ currentQType=e.target.value; applyQTypeUI(); });
 
-document.getElementById('addChapterBtn').addEventListener('click', async () => {
-  const val = document.getElementById('newChapterName').value.trim();
-  if(!val || !selected.subject) return;
-  await supabaseClient.from('chapters').insert([{ id: makeId('ch'), subject_id: selected.subject, title: val }]);
-  document.getElementById('newChapterName').value = '';
-  fetchAllData();
-});
+function applyQTypeUI(){
+  document.getElementById('displayQType').textContent = currentQType.toUpperCase();
+  const extra=document.getElementById('extra-options');
+  const ans=document.getElementById('qAnswer');
+  if(currentQType==='truefalse'){
+    extra.style.display='none';
+    ans.innerHTML='<option value="0">Option 1 (True/सही)</option><option value="1">Option 2 (False/गलत)</option>';
+  } else {
+    extra.style.display='block';
+    ans.innerHTML='<option value="0">Option 1</option><option value="1">Option 2</option><option value="2">Option 3</option><option value="3">Option 4</option>';
+  }
+}
 
-document.getElementById('addTopicBtn').addEventListener('click', async () => {
-  const val = document.getElementById('newTopicName').value.trim();
-  if(!val || !selected.chapter) return;
-  await supabaseClient.from('topics').insert([{ id: makeId('tp'), chapter_id: selected.chapter, title: val }]);
-  document.getElementById('newTopicName').value = '';
-  fetchAllData();
-});
-
-document.getElementById('addQuizBtn').addEventListener('click', async () => {
-  const val = document.getElementById('newQuizName').value.trim();
-  if(!val || !selected.topic) return;
-  await supabaseClient.from('quizzes').insert([{ id: makeId('qz'), topic_id: selected.topic, title: val, description: '' }]);
-  document.getElementById('newQuizName').value = '';
-  fetchAllData();
-});
-
-document.querySelectorAll('.auto-translate').forEach(input => {
-  input.addEventListener('blur', async (e) => {
-    const englishText = e.target.value.trim();
-    if (!englishText) return;
-
-    let hindiFieldId = "";
-    if (e.target.id === 'qEn') hindiFieldId = 'qHi';
-    else if (e.target.id.startsWith('opt')) hindiFieldId = e.target.id.replace('En', 'Hi');
-
-    const hindiInput = document.getElementById(hindiFieldId);
-    if (hindiInput && !hindiInput.value.trim()) {
-      hindiInput.value = "Translating...";
-      try {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(englishText)}&langpair=en|hi`);
-        const data = await res.json();
-        if (data.responseData && data.responseData.translatedText) hindiInput.value = data.responseData.translatedText;
-        else hindiInput.value = ""; 
-      } catch (err) { hindiInput.value = ""; }
-    }
+/* ---------- AUTO TRANSLATE ---------- */
+document.querySelectorAll('.auto-translate').forEach(input=>{
+  input.addEventListener('blur', async e=>{
+    const text=e.target.value.trim(); if(!text) return;
+    let targetId = e.target.id==='qEn' ? 'qHi' : e.target.id.replace('En','Hi');
+    const target=document.getElementById(targetId); if(!target || target.value.trim()) return;
+    target.value='Translating...';
+    try{
+      const res=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|hi`);
+      const d=await res.json();
+      target.value = d.responseData?.translatedText || '';
+    }catch{ target.value=''; }
   });
 });
 
-// ==========================================
-// ADD QUESTION LOGIC
-// ==========================================
-document.getElementById('addQBtn').addEventListener('click', async () => {
-  if (!selected.quiz) {
-    alert("Please select a Quiz first from the hierarchy above.");
-    return;
-  }
-  
-  const q_en = document.getElementById('qEn').value.trim();
-  const q_hi = document.getElementById('qHi').value.trim();
-  
-  const msg = document.getElementById('qMsg');
-  msg.className = 'msg'; msg.style.display = 'none';
-
-  if (!q_en) {
-    msg.textContent = 'Question text is required.';
-    msg.className = 'msg error';
-    return;
-  }
-
-  let options_en = [];
-  let options_hi = [];
-  let answer = 0;
-
-  if (currentQType === 'truefalse') {
-    const opt1 = document.getElementById('opt1En').value.trim() || "True";
-    const opt2 = document.getElementById('opt2En').value.trim() || "False";
-    const opt1Hi = document.getElementById('opt1Hi').value.trim() || "सही";
-    const opt2Hi = document.getElementById('opt2Hi').value.trim() || "गलत";
-    
-    options_en = [opt1, opt2];
-    options_hi = [opt1Hi, opt2Hi];
-    
-    let selectedAns = parseInt(document.getElementById('qAnswer').value);
-    answer = selectedAns > 1 ? 1 : selectedAns; 
+/* ---------- ADD QUESTION ---------- */
+document.getElementById('addQBtn').addEventListener('click', async ()=>{
+  if(!selected.quiz) return alert('Select a quiz first');
+  const q_en=document.getElementById('qEn').value.trim(); const q_hi=document.getElementById('qHi').value.trim();
+  if(!q_en) return showMsg('qMsg','Question text required',false);
+  let options_en, options_hi, answer;
+  if(currentQType==='truefalse'){
+    const o1=document.getElementById('opt1En').value.trim()||'True', o2=document.getElementById('opt2En').value.trim()||'False';
+    const h1=document.getElementById('opt1Hi').value.trim()||'सही', h2=document.getElementById('opt2Hi').value.trim()||'गलत';
+    options_en=[o1,o2]; options_hi=[h1,h2];
+    let a=parseInt(document.getElementById('qAnswer').value); answer=a>1?1:a;
   } else {
-    options_en = ['opt1En','opt2En','opt3En','opt4En'].map(id => document.getElementById(id).value.trim());
-    options_hi = ['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id => document.getElementById(id).value.trim());
-    answer = parseInt(document.getElementById('qAnswer').value);
-
-    if (options_en.some(o => !o)) {
-      msg.textContent = 'All 4 English options are required for MCQ.';
-      msg.className = 'msg error';
-      return;
-    }
+    options_en=['opt1En','opt2En','opt3En','opt4En'].map(id=>document.getElementById(id).value.trim());
+    options_hi=['opt1Hi','opt2Hi','opt3Hi','opt4Hi'].map(id=>document.getElementById(id).value.trim());
+    answer=parseInt(document.getElementById('qAnswer').value);
+    if(options_en.some(o=>!o)) return showMsg('qMsg','All 4 English options required',false);
   }
-
-  const newQuestion = {
-    id: makeId('q'),
-    quiz_id: selected.quiz,
-    q_en: q_en,
-    q_hi: q_hi || null,
-    options_en: options_en,
-    options_hi: options_hi.every(o=>o) ? options_hi : null,
-    answer: answer,
-    question_type: currentQType 
-  };
-
-  const { error } = await supabaseClient.from('questions').insert([newQuestion]);
-  
-  if (error) {
-    msg.textContent = "Error: " + error.message;
-    msg.className = 'msg error';
-  } else {
-    msg.textContent = `${currentQType.toUpperCase()} Question Added Successfully!`;
-    msg.className = 'msg success';
-    document.getElementById('qEn').value = ''; document.getElementById('qHi').value = '';
-    document.querySelectorAll('.opt-en').forEach(el => el.value = '');
-    document.querySelectorAll('.opt-hi').forEach(el => el.value = '');
-    
-    // Auto fill True/False again if type is truefalse
-    if (currentQType === 'truefalse') {
-      document.getElementById('opt1En').value = 'True';
-      document.getElementById('opt2En').value = 'False';
-    }
-  }
+  const newQ={id:makeId('q'),quiz_id:selected.quiz,q_en,q_hi:q_hi||null,options_en,options_hi:options_hi.every(o=>o)?options_hi:null,answer,question_type:currentQType};
+  const { error } = await supabaseClient.from('questions').insert([newQ]);
+  if(error) showMsg('qMsg','Error: '+error.message,false);
+  else { showMsg('qMsg','Question added!',true); ['qEn','qHi','opt1En','opt1Hi','opt2En','opt2Hi','opt3En','opt3Hi','opt4En','opt4Hi'].forEach(id=>document.getElementById(id).value=''); fetchAll(); }
 });
 
-// ==========================================
-// GENERATE & SHOW PROJECT REPORT
-// ==========================================
-document.getElementById('downloadReportBtn').addEventListener('click', async () => {
-  const btn = document.getElementById('downloadReportBtn');
-  btn.textContent = "Generating...";
-  
-  try {
-    const [c, s, ch, tp, qz, q] = await Promise.all([
-      supabaseClient.from('classes').select('*').order('title'),
-      supabaseClient.from('subjects').select('*').order('title'),
-      supabaseClient.from('chapters').select('*').order('title'),
-      supabaseClient.from('topics').select('*').order('title'),
-      supabaseClient.from('quizzes').select('*').order('title'),
-      supabaseClient.from('questions').select('*')
-    ]);
-
-    const classes = c.data || [];
-    const subjects = s.data || [];
-    const chapters = ch.data || [];
-    const topics = tp.data || [];
-    const quizzes = qz.data || [];
-    const questions = q.data || [];
-
-    let report = `# QUIZ PORTAL - PROJECT STATUS REPORT\n`;
-    report += `Generated on: ${new Date().toLocaleString()}\n`;
-    report += `====================================================\n\n`;
-
-    report += `## 1. PROJECT ARCHITECTURE & TECH STACK\n`;
-    report += `- Frontend: HTML, CSS, Vanilla JavaScript\n`;
-    report += `- Backend/Database: Supabase (PostgreSQL)\n`;
-    report += `- Hosting: GitHub Pages\n`;
-    report += `- Features Built: Multi-level hierarchy, Bilingual Support (English/Hindi), Auto-Translate in Admin, Certificate Generation, Multiple Question Types.\n\n`;
-
-    report += `## 2. DATABASE STATISTICS\n`;
-    report += `- Total Classes: ${classes.length}\n`;
-    report += `- Total Subjects: ${subjects.length}\n`;
-    report += `- Total Chapters: ${chapters.length}\n`;
-    report += `- Total Topics: ${topics.length}\n`;
-    report += `- Total Quizzes: ${quizzes.length}\n`;
-    report += `- Total Questions: ${questions.length}\n\n`;
-
-    report += `## 3. FULL HIERARCHY DUMP\n`;
-    classes.forEach(c => {
-      report += `\n📁 CLASS: ${c.title} (ID: ${c.id})\n`;
-      subjects.filter(s => s.class_id === c.id).forEach(s => {
-        report += `  📚 SUBJECT: ${s.title} (ID: ${s.id})\n`;
-        chapters.filter(ch => ch.subject_id === s.id).forEach(ch => {
-          report += `    📖 CHAPTER: ${ch.title} (ID: ${ch.id})\n`;
-          topics.filter(tp => tp.chapter_id === ch.id).forEach(tp => {
-            report += `      🔹 TOPIC: ${tp.title} (ID: ${tp.id})\n`;
-            quizzes.filter(q => q.topic_id === tp.id).forEach(q => {
-              report += `        📝 QUIZ: ${q.title} (ID: ${q.id})\n`;
-              const qCount = questions.filter(quest => quest.quiz_id === q.id).length;
-              report += `           (${qCount} questions)\n`;
+/* ---------- CASCADED TREE ---------- */
+function renderTree(){
+  const container=document.getElementById('treeContainer'); container.innerHTML='';
+  if(!DB.classes.length){ container.innerHTML='<div class="empty-text">No content yet.</div>'; return; }
+  DB.classes.forEach(cls=>{
+    const subs=DB.subjects.filter(s=>s.class_id===cls.id);
+    let html=`<details><summary>📁 Class: ${cls.title} <small>(${cls.id})</small></summary>`;
+    subs.forEach(sub=>{
+      const chs=DB.chapters.filter(c=>c.subject_id===sub.id);
+      html+=`<details><summary>📚 Subject: ${sub.title}</summary>`;
+      chs.forEach(ch=>{
+        const tps=DB.topics.filter(t=>t.chapter_id===ch.id);
+        html+=`<details><summary>📖 Chapter: ${ch.title}</summary>`;
+        tps.forEach(tp=>{
+          const qzs=DB.quizzes.filter(q=>q.topic_id===tp.id);
+          html+=`<details><summary>🔹 Topic: ${tp.title}</summary>`;
+          qzs.forEach(qz=>{
+            const qs=DB.questions.filter(q=>q.quiz_id===qz.id);
+            html+=`<details><summary>📝 Quiz: ${qz.title} (${qs.length} Q)</summary>`;
+            qs.forEach(q=>{
+              html+=`<div class="qrow"><span class="qtxt">• ${q.q_en}</span><span class="qtype">${q.question_type||'mcq'}</span>
+                <button class="btn btn-blue" onclick="moveQuestion('${q.id}')">⇄ Move</button>
+                <button class="btn btn-green" onclick="copyQuestion('${q.id}')">⧉ Copy</button>
+                <button class="btn" style="background:#c0392b;color:#fff" onclick="deleteQuestion('${q.id}')">×</button>
+              </div>`;
             });
+            html+=`</details>`;
           });
+          html+=`</details>`;
         });
+        html+=`</details>`;
       });
+      html+=`</details>`;
     });
+    html+=`</details>`;
+    container.innerHTML += html;
+  });
+}
 
-    report += `\n\n## 4. SAMPLE CODE SNIPPETS / INSTRUCTIONS FOR NEXT AI\n`;
-    report += `- To connect to Supabase, use: supabaseClient = supabase.createClient(URL, KEY);\n`;
-    report += `- Tables structure: classes, subjects, chapters, topics, quizzes, questions.\n`;
-    report += `- questions table now has a 'question_type' column (mcq, truefalse, assertion, match, 1mark).\n`;
-    report += `- The next AI should ask the user to provide their desired new feature (e.g., Timer, Student Score saving) and generate the modified HTML files for them.\n`;
+window.moveQuestion = async (qid)=>{
+  const q=DB.questions.find(x=>x.id===qid); if(!q) return;
+  const targetQuiz=prompt('Enter target Quiz ID (available: '+DB.quizzes.map(x=>x.id+':'+x.title).join(', ')+')', q.quiz_id);
+  if(!targetQuiz || targetQuiz===q.quiz_id) return;
+  if(!DB.quizzes.some(x=>x.id===targetQuiz)) return alert('Quiz ID not found');
+  await supabaseClient.from('questions').update({quiz_id:targetQuiz}).eq('id',qid);
+  fetchAll();
+};
+window.copyQuestion = async (qid)=>{
+  const q=DB.questions.find(x=>x.id===qid); if(!q) return;
+  const copy={...q, id:makeId('q')};
+  await supabaseClient.from('questions').insert([copy]); fetchAll();
+};
+window.deleteQuestion = async (qid)=>{
+  if(!confirm('Delete this question?')) return;
+  await supabaseClient.from('questions').delete().eq('id',qid); fetchAll();
+};
 
-    document.getElementById('reportText').value = report;
-    document.getElementById('reportModal').style.display = 'flex';
-    btn.textContent = "📄 View Project Report";
-  } catch (err) {
-    alert("Error generating report: " + err.message);
-    btn.textContent = "📄 View Project Report";
-  }
+/* ---------- PROJECT REPORT ---------- */
+document.getElementById('downloadReportBtn').addEventListener('click', async ()=>{
+  const report = `# QUIZ PORTAL - PROJECT STATUS REPORT\nGenerated: ${new Date().toLocaleString()}\n\n`+
+    `## STATS\nClasses:${DB.classes.length} Subjects:${DB.subjects.length} Chapters:${DB.chapters.length} Topics:${DB.topics.length} Quizzes:${DB.quizzes.length} Questions:${DB.questions.length}\n`+
+    `Home Tiles:${DB.home_tiles.length} SubTiles:${DB.home_subtiles.length}\n\n## HOME TILES\n`+
+    DB.home_tiles.map(t=>`- ${t.icon||''} ${t.title} (${t.id})`).join('\n')+
+    `\n\n## SUBTILES\n`+DB.home_subtiles.map(s=>`- [${s.tile_id}] ${s.icon||''} ${s.title} (${s.question_type||''})`).join('\n')+
+    `\n\n## QUESTIONS BY QUIZ\n`+DB.quizzes.map(qz=>`- ${qz.title} (${qz.id}): ${DB.questions.filter(q=>q.quiz_id===qz.id).length}`).join('\n');
+  document.getElementById('reportText').value=report;
+  document.getElementById('reportModal').style.display='flex';
 });
-
-document.getElementById('closeModalBtn').addEventListener('click', () => {
-  document.getElementById('reportModal').style.display = 'none';
-});
-
-document.getElementById('copyReportBtn').addEventListener('click', () => {
-  const textArea = document.getElementById('reportText');
-  textArea.select();
-  document.execCommand('copy');
-  
-  const copyBtn = document.getElementById('copyReportBtn');
-  copyBtn.textContent = "✅ Copied!";
-  setTimeout(() => { copyBtn.textContent = "📋 Copy Report to Clipboard"; }, 2000);
-});
+document.getElementById('closeModalBtn').addEventListener('click', ()=>document.getElementById('reportModal').style.display='none');
+document.getElementById('copyReportBtn').addEventListener('click', ()=>{ const ta=document.getElementById('reportText'); ta.select(); document.execCommand('copy'); const b=document.getElementById('copyReportBtn'); b.textContent='✅ Copied!'; setTimeout(()=>b.textContent='📋 Copy Report',2000); });
 </script>
 </body>
 </html>
