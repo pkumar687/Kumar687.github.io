@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Area</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f6f6f6; color: #222; }
+  header { background: #24292f; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0 0 8px; font-size: 22px; }
+  nav a { color: #fff; margin-right: 16px; text-decoration: none; font-size: 15px; font-weight: 500; }
+  nav a:hover { text-decoration: underline; }
+
+  .subtiles-container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+  .subtiles-header { text-align: center; margin-bottom: 30px; }
+  .subtiles-header h2 { font-size: 28px; color: #24292f; margin: 0 0 10px 0; }
+  .subtiles-header p { color: #666; margin: 0; font-size: 15px; }
+
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .tile {
+    background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 24px 20px;
+    text-decoration: none; color: #333; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; transition: all 0.2s; position: relative;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+  }
+  .tile.active:hover { border-color: #4a90e2; background: #f0f6ff; transform: translateY(-3px); box-shadow: 0 8px 15px rgba(74,144,226,0.1); }
+  .tile-icon { font-size: 40px; margin-bottom: 15px; }
+  .tile h3 { margin: 0 0 8px 0; font-size: 18px; color: #24292f; }
+  .tile p { font-size: 13px; color: #777; margin: 0; line-height: 1.4; }
+  .tile.maintenance { background: #f9f9f9; border-color: #eee; opacity: 0.8; cursor: not-allowed; }
+  .tile.maintenance h3 { color: #777; }
+  .tile.maintenance .tile-icon { filter: grayscale(100%); opacity: 0.5; }
+  .badge { position: absolute; top: 12px; right: 12px; background: #e74c3c; color: #fff; font-size: 10px; font-weight: bold; padding: 4px 8px; border-radius: 20px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="pageTitle">Subtiles</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.htm">About</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+</header>
+
+<main class="subtiles-container">
+  <div class="subtiles-header">
+    <h2 id="tileTitle">Loading...</h2>
+    <p id="tileDesc"></p>
+  </div>
+  <div id="tileGrid" class="tile-grid">Loading...</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const params = new URLSearchParams(window.location.search);
+const tileId = params.get('tile');
+
+async function loadSubtiles() {
+  const grid = document.getElementById('tileGrid');
+  if (!tileId) { grid.innerHTML = '<div>No tile selected.</div>'; return; }
+
+  const { data: mainTile } = await supabaseClient.from('home_tiles').select('*').eq('id', tileId).single();
+  if (mainTile) {
+    document.getElementById('tileTitle').textContent = mainTile.title;
+    document.getElementById('tileDesc').textContent = mainTile.description || '';
+    document.getElementById('pageTitle').textContent = mainTile.title;
+    document.title = mainTile.title;
+  }
+
+  const { data: subtiles, error } = await supabaseClient
+    .from('home_subtiles')
+    .select('*')
+    .eq('tile_id', tileId)
+    .order('sort_order', { ascending: true });
+
+  if (error) { grid.innerHTML = `<div>Error: ${error.message}</div>`; return; }
+
+  grid.innerHTML = '';
+  if (!subtiles || subtiles.length === 0) {
+    grid.innerHTML = '<div class="empty-msg">No sub-tiles added yet.</div>';
+    return;
+  }
+
+  subtiles.forEach(sub => {
+    let link = sub.link_url || '#';
+    if (sub.question_type) link = `quiz.html?type=${encodeURIComponent(sub.question_type)}`;
+
+    if (sub.is_active) {
+      grid.innerHTML += `
+        <a href="${link}" class="tile active">
+          <div class="tile-icon">${sub.icon || '📝'}</div>
+          <h3>${sub.title}</h3>
+          <p>${sub.description || ''}</p>
+        </a>
+      `;
+    } else {
+      grid.innerHTML += `
+        <div class="tile maintenance" onclick="alert('Under Maintenance. Coming Soon!')">
+          <div class="badge">Coming Soon</div>
+          <div class="tile-icon">${sub.icon || '📝'}</div>
+          <h3>${sub.title}</h3>
+          <p>${sub.description || ''}</p>
+        </div>
+      `;
+    }
+  });
+}
+
+loadSubtiles();
+</script>
+</body>
+</html>
