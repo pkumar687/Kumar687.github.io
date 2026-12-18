@@ -10,39 +10,61 @@
   .admin-container { max-width: 1050px; margin: 24px auto; padding: 0 16px; }
   .panel { background:#fff; border:1px solid #ddd; border-radius:10px; padding:20px; margin-bottom:20px; }
   .panel h2 { margin-top:0; font-size:18px; border-bottom:2px solid #eee; padding-bottom:10px; color:#4a90e2; }
-  .hierarchy-section { margin-bottom: 18px; border-left: 3px solid #4a90e2; padding-left: 14px; }
-  .hierarchy-title { font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #333; }
-  .added-items { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; min-height: 28px; }
-  .item-badge { background: #eef2f5; border: 1px solid #d0d7de; padding: 6px 10px; border-radius: 20px; font-size: 13px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-  .item-badge.active { background: #ddf4ff; border-color: #4a90e2; }
-  .item-badge .act { cursor: pointer; font-size: 13px; opacity: .75; }
-  .item-badge .act:hover { opacity: 1; }
-  .item-badge span.del { color: #c0392b; cursor: pointer; font-weight: bold; }
-  .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .add-row input, .add-row select { flex: 1; min-width: 120px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
-  .add-row button { padding: 8px 14px; background: #0a7d32; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
-  .form-group { margin-bottom: 14px; }
+  
+  /* Admin Home Tiles Grid */
+  .admin-tiles-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; margin-top:18px; }
+  .admin-tile {
+    background:#fff; border:2px solid #e2e8f0; border-radius:14px; padding:28px 20px;
+    text-align:center; cursor:pointer; transition:0.2s; box-shadow:0 4px 10px rgba(0,0,0,0.03);
+  }
+  .admin-tile:hover { border-color:#4a90e2; transform:translateY(-3px); box-shadow:0 10px 20px rgba(74,144,226,0.12); }
+  .admin-tile .icon { font-size:46px; margin-bottom:12px; }
+  .admin-tile h3 { margin:0 0 8px; font-size:18px; color:#24292f; }
+  .admin-tile p { margin:0; font-size:13px; color:#666; line-height:1.4; }
+  .subview { display:none; }
+  .subview.active { display:block; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+
+  /* Hierarchy & badges */
+  .hierarchy-section { margin-bottom:18px; border-left:3px solid #4a90e2; padding-left:14px; }
+  .hierarchy-title { font-weight:600; font-size:14px; margin-bottom:8px; color:#333; }
+  .added-items { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; min-height:28px; }
+  .item-badge { background:#eef2f5; border:1px solid #d0d7de; padding:6px 10px; border-radius:20px; font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .item-badge.active { background:#ddf4ff; border-color:#4a90e2; }
+  .item-badge .act { cursor:pointer; font-size:13px; opacity:.8; }
+  .item-badge span.del { color:#c0392b; cursor:pointer; font-weight:bold; }
+  .add-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .add-row input, .add-row select { flex:1; min-width:120px; padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:13px; }
+  .add-row button { padding:8px 14px; background:#0a7d32; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:bold; }
+
+  /* Forms & buttons */
+  .form-group { margin-bottom:14px; }
   .form-group label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
   .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box; font-family:inherit; }
-  .row { display:flex; gap:10px; flex-wrap: wrap; }
-  .row > div { flex:1; min-width: 180px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:180px; }
   .btn { padding:9px 14px; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; }
   .btn-green { background:#0a7d32; color:#fff; }
   .btn-blue { background:#4a90e2; color:#fff; }
   .btn-gray { background:#eee; color:#333; }
+  .btn-red { background:#c0392b; color:#fff; }
   .msg { padding:10px; border-radius:6px; margin-top:10px; font-size:14px; display:none; }
   .msg.success { background:#e6f4ea; color:#0a7d32; display:block; }
   .msg.error { background:#fdecea; color:#c0392b; display:block; }
   .hidden { display:none !important; }
-  .empty-text { color: #888; font-size: 13px; font-style: italic; }
+  .empty-text { color:#888; font-size:13px; font-style:italic; }
   .edit-panel { background:#f8fbff; border:1px dashed #4a90e2; padding:14px; border-radius:8px; margin-top:14px; display:none; }
-  .tree { font-size: 13px; }
-  .tree details { margin: 4px 0 4px 8px; }
-  .tree summary { cursor: pointer; padding: 4px 6px; border-radius: 4px; }
-  .tree summary:hover { background: #f0f6ff; }
-  .tree .qrow { display:flex; gap:8px; align-items:center; padding:4px 6px 4px 24px; border-bottom:1px dashed #eee; }
+
+  /* Tree Explorer */
+  .tree { font-size:13px; }
+  .tree details { margin:4px 0 4px 10px; }
+  .tree summary { cursor:pointer; padding:5px 8px; border-radius:5px; font-weight:600; }
+  .tree summary:hover { background:#f0f6ff; }
+  .tree .qrow { display:flex; gap:8px; align-items:center; padding:5px 8px 5px 28px; border-bottom:1px dashed #eee; }
   .tree .qrow .qtxt { flex:1; }
   .tree .qrow .qtype { font-size:11px; background:#eef2f5; padding:2px 6px; border-radius:10px; }
+
+  /* Modal */
   .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center; }
   .modal-content { background:#fff; padding:20px; border-radius:10px; width:90%; max-width:800px; max-height:90vh; display:flex; flex-direction:column; }
   .modal-header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:10px; }
@@ -73,145 +95,171 @@
 
   <!-- DASHBOARD -->
   <div id="dashboard" class="hidden">
-    <div class="panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <span>Logged in as Admin</span>
+    <div class="panel topbar">
+      <span><b>Admin Area</b></span>
       <div>
-        <button class="btn btn-blue" id="downloadReportBtn">📄 View Project Report</button>
+        <button class="btn btn-blue" id="downloadReportBtn">📄 Project Report</button>
         <button class="btn btn-gray" id="logoutBtn">Logout</button>
       </div>
     </div>
 
-    <!-- HOME TILES MANAGER -->
-    <div class="panel">
-      <h2>1. Home Page Tiles & Sub-Tiles</h2>
-      <p style="font-size:13px;color:#666;">Main tiles appear on Home. Click a main tile to manage its sub-tiles. Use ✏️ edit, ⧉ copy, ⇄ move, × delete.</p>
+    <!-- ADMIN HOME TILES VIEW -->
+    <div id="adminHomeView" class="subview active">
+      <h2 style="font-size:20px; margin-bottom:6px;">Select Admin Panel</h2>
+      <p style="color:#666; font-size:14px; margin-top:0;">Click any tile below to open that section.</p>
+      <div class="admin-tiles-grid">
+        <div class="admin-tile" onclick="openAdminView('tilesView')">
+          <div class="icon">🏠</div>
+          <h3>Manage Tiles</h3>
+          <p>Add, edit, copy, move, or delete Home Page main tiles and sub-tiles.</p>
+        </div>
+        <div class="admin-tile" onclick="openAdminView('contentView')">
+          <div class="icon">📚</div>
+          <h3>Quiz Content & Question Bank</h3>
+          <p>Manage Class, Subject, Chapter, Topic, Quiz, and add MCQ / True-False questions.</p>
+        </div>
+        <div class="admin-tile" onclick="openAdminView('explorerView')">
+          <div class="icon">🌳</div>
+          <h3>Content Explorer</h3>
+          <p>Cascaded view from Tile → Subtile → Type → Class → Subject → Chapter → Quiz → Questions.</p>
+        </div>
+      </div>
+    </div>
 
-      <div class="hierarchy-section">
-        <div class="hierarchy-title">Main Tiles</div>
-        <div class="added-items" id="list-home-tiles"></div>
-        <div class="add-row">
-          <input type="text" id="newHomeTileTitle" placeholder="Title (e.g., Practice Area)">
-          <input type="text" id="newHomeTileIcon" placeholder="Icon (e.g., 📚)" style="max-width:90px;">
-          <input type="text" id="newHomeTileDesc" placeholder="Description">
-          <button id="addHomeTileBtn">+ Add Main Tile</button>
+    <!-- SUBVIEW 1: MANAGE TILES -->
+    <div id="tilesView" class="subview">
+      <button class="btn btn-gray" onclick="openAdminView('adminHomeView')" style="margin-bottom:12px;">⬅ Back to Admin Tiles</button>
+      <div class="panel">
+        <h2>Manage Home Page Tiles & Sub-Tiles</h2>
+        <div class="hierarchy-section">
+          <div class="hierarchy-title">Main Tiles (Home Page)</div>
+          <div class="added-items" id="list-home-tiles"></div>
+          <div class="add-row">
+            <input type="text" id="newHomeTileTitle" placeholder="Title (e.g., Practice Area)">
+            <input type="text" id="newHomeTileIcon" placeholder="Icon (e.g., 📚)" style="max-width:90px;">
+            <input type="text" id="newHomeTileDesc" placeholder="Description">
+            <button id="addHomeTileBtn">+ Add Main Tile</button>
+          </div>
+        </div>
+
+        <div class="hierarchy-section" id="subTilesSection" style="display:none;">
+          <div class="hierarchy-title">Sub Tiles in <span id="selectedHomeTileName" style="color:#4a90e2;"></span></div>
+          <div class="added-items" id="list-subtiles"></div>
+          <div class="add-row">
+            <input type="text" id="newSubTileTitle" placeholder="Sub Title (e.g., MCQ Quiz)">
+            <input type="text" id="newSubTileIcon" placeholder="Icon" style="max-width:80px;">
+            <input type="text" id="newSubTileDesc" placeholder="Description">
+            <input type="text" id="newSubTileType" placeholder="Question Type (e.g., mcq)" style="max-width:150px;">
+            <button id="addSubTileBtn">+ Add Sub Tile</button>
+          </div>
+        </div>
+
+        <div id="editPanel" class="edit-panel">
+          <h3 id="editPanelTitle" style="margin-top:0;">Edit Item</h3>
+          <div class="row">
+            <div class="form-group"><label>Title</label><input type="text" id="editTitle"></div>
+            <div class="form-group"><label>Icon</label><input type="text" id="editIcon"></div>
+          </div>
+          <div class="form-group"><label>Description</label><input type="text" id="editDesc"></div>
+          <div class="form-group" id="editTypeGroup"><label>Question Type</label><input type="text" id="editType"></div>
+          <div class="form-group" id="editLinkGroup"><label>Link URL</label><input type="text" id="editLink"></div>
+          <button class="btn btn-green" id="saveEditBtn">Update</button>
+          <button class="btn btn-gray" id="cancelEditBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBVIEW 2: QUIZ CONTENT & QUESTION BANK -->
+    <div id="contentView" class="subview">
+      <button class="btn btn-gray" onclick="openAdminView('adminHomeView')" style="margin-bottom:12px;">⬅ Back to Admin Tiles</button>
+      <div class="panel">
+        <h2>Quiz Content Hierarchy & Question Bank</h2>
+        <div class="form-group" style="background:#f0f6ff; padding:10px; border-radius:6px; border:1px solid #cce5ff;">
+          <label>Question Type (Step 1)</label>
+          <select id="mainTypeSelect" style="font-weight:bold;"></select>
+        </div>
+
+        <div class="hierarchy-section">
+          <div class="hierarchy-title">Classes</div>
+          <div class="added-items" id="list-classes"></div>
+          <div class="add-row">
+            <input type="text" id="newClassName" placeholder="New Class (e.g., Class 10)">
+            <button id="addClassBtn">Add Class</button>
+          </div>
+        </div>
+
+        <div class="hierarchy-section" id="sec-subjects" style="display:none;">
+          <div class="hierarchy-title">Subjects in <span id="selectedClassName" style="color:#4a90e2;"></span></div>
+          <div class="added-items" id="list-subjects"></div>
+          <div class="add-row">
+            <input type="text" id="newSubjectName" placeholder="New Subject">
+            <button id="addSubjectBtn">Add Subject</button>
+          </div>
+        </div>
+
+        <div class="hierarchy-section" id="sec-chapters" style="display:none;">
+          <div class="hierarchy-title">Chapters in <span id="selectedSubjectName" style="color:#4a90e2;"></span></div>
+          <div class="added-items" id="list-chapters"></div>
+          <div class="add-row">
+            <input type="text" id="newChapterName" placeholder="New Chapter">
+            <button id="addChapterBtn">Add Chapter</button>
+          </div>
+        </div>
+
+        <div class="hierarchy-section" id="sec-topics" style="display:none;">
+          <div class="hierarchy-title">Topics in <span id="selectedChapterName" style="color:#4a90e2;"></span></div>
+          <div class="added-items" id="list-topics"></div>
+          <div class="add-row">
+            <input type="text" id="newTopicName" placeholder="New Topic">
+            <button id="addTopicBtn">Add Topic</button>
+          </div>
+        </div>
+
+        <div class="hierarchy-section" id="sec-quizzes" style="display:none;">
+          <div class="hierarchy-title">Quizzes in <span id="selectedTopicName" style="color:#4a90e2;"></span></div>
+          <div class="added-items" id="list-quizzes"></div>
+          <div class="add-row">
+            <input type="text" id="newQuizName" placeholder="New Quiz">
+            <button id="addQuizBtn">Add Quiz</button>
+          </div>
         </div>
       </div>
 
-      <div class="hierarchy-section" id="subTilesSection" style="display:none;">
-        <div class="hierarchy-title">Sub Tiles in <span id="selectedHomeTileName" style="color:#4a90e2;"></span></div>
-        <div class="added-items" id="list-subtiles"></div>
-        <div class="add-row">
-          <input type="text" id="newSubTileTitle" placeholder="Sub Title (e.g., MCQ Quiz)">
-          <input type="text" id="newSubTileIcon" placeholder="Icon" style="max-width:80px;">
-          <input type="text" id="newSubTileDesc" placeholder="Description">
-          <input type="text" id="newSubTileType" placeholder="Question Type (e.g., mcq)" style="max-width:160px;">
-          <button id="addSubTileBtn">+ Add Sub Tile</button>
-        </div>
-      </div>
-
-      <!-- EDIT PANEL for tiles/subtiles -->
-      <div id="editPanel" class="edit-panel">
-        <h3 id="editPanelTitle" style="margin-top:0;">Edit</h3>
+      <div class="panel" id="sec-questions" style="display:none;">
+        <h2>Add <span id="displayQType"></span> Question to <span id="selectedQuizName" style="color:#4a90e2;"></span></h2>
         <div class="row">
-          <div class="form-group"><label>Title</label><input type="text" id="editTitle"></div>
-          <div class="form-group"><label>Icon</label><input type="text" id="editIcon"></div>
+          <div class="form-group"><label>Question (English)</label><textarea id="qEn" rows="2" class="auto-translate"></textarea></div>
+          <div class="form-group"><label>Question (Hindi)</label><textarea id="qHi" rows="2"></textarea></div>
         </div>
-        <div class="form-group"><label>Description</label><input type="text" id="editDesc"></div>
-        <div class="form-group" id="editTypeGroup"><label>Question Type</label><input type="text" id="editType"></div>
-        <div class="form-group" id="editLinkGroup"><label>Link URL</label><input type="text" id="editLink"></div>
-        <button class="btn btn-green" id="saveEditBtn">Update</button>
-        <button class="btn btn-gray" id="cancelEditBtn">Cancel</button>
-      </div>
-    </div>
-
-    <!-- QUESTION TYPE + HIERARCHY -->
-    <div class="panel">
-      <h2>2. Quiz Content Hierarchy</h2>
-
-      <div class="form-group" style="background:#f0f6ff; padding:10px; border-radius:6px; border:1px solid #cce5ff;">
-        <label>Question Type (Step 1)</label>
-        <select id="mainTypeSelect" style="font-weight:bold;"></select>
-      </div>
-
-      <div class="hierarchy-section">
-        <div class="hierarchy-title">Classes</div>
-        <div class="added-items" id="list-classes"></div>
-        <div class="add-row">
-          <input type="text" id="newClassName" placeholder="New Class (e.g., Class 10)">
-          <button id="addClassBtn">Add Class</button>
-        </div>
-      </div>
-
-      <div class="hierarchy-section" id="sec-subjects" style="display:none;">
-        <div class="hierarchy-title">Subjects in <span id="selectedClassName" style="color:#4a90e2;"></span></div>
-        <div class="added-items" id="list-subjects"></div>
-        <div class="add-row">
-          <input type="text" id="newSubjectName" placeholder="New Subject">
-          <button id="addSubjectBtn">Add Subject</button>
-        </div>
-      </div>
-
-      <div class="hierarchy-section" id="sec-chapters" style="display:none;">
-        <div class="hierarchy-title">Chapters in <span id="selectedSubjectName" style="color:#4a90e2;"></span></div>
-        <div class="added-items" id="list-chapters"></div>
-        <div class="add-row">
-          <input type="text" id="newChapterName" placeholder="New Chapter">
-          <button id="addChapterBtn">Add Chapter</button>
-        </div>
-      </div>
-
-      <div class="hierarchy-section" id="sec-topics" style="display:none;">
-        <div class="hierarchy-title">Topics in <span id="selectedChapterName" style="color:#4a90e2;"></span></div>
-        <div class="added-items" id="list-topics"></div>
-        <div class="add-row">
-          <input type="text" id="newTopicName" placeholder="New Topic">
-          <button id="addTopicBtn">Add Topic</button>
-        </div>
-      </div>
-
-      <div class="hierarchy-section" id="sec-quizzes" style="display:none;">
-        <div class="hierarchy-title">Quizzes in <span id="selectedTopicName" style="color:#4a90e2;"></span></div>
-        <div class="added-items" id="list-quizzes"></div>
-        <div class="add-row">
-          <input type="text" id="newQuizName" placeholder="New Quiz">
-          <button id="addQuizBtn">Add Quiz</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ADD QUESTION -->
-    <div class="panel" id="sec-questions" style="display:none;">
-      <h2>3. Add <span id="displayQType"></span> Question to <span id="selectedQuizName" style="color:#4a90e2;"></span></h2>
-      <div class="row">
-        <div class="form-group"><label>Question (English)</label><textarea id="qEn" rows="2" class="auto-translate"></textarea></div>
-        <div class="form-group"><label>Question (Hindi)</label><textarea id="qHi" rows="2"></textarea></div>
-      </div>
-      <div class="row">
-        <div class="form-group"><label>Option 1 (EN)</label><input type="text" class="opt-en auto-translate" id="opt1En"><input type="text" class="opt-hi" id="opt1Hi" placeholder="Option 1 (HI)" style="margin-top:6px;"></div>
-        <div class="form-group"><label>Option 2 (EN)</label><input type="text" class="opt-en auto-translate" id="opt2En"><input type="text" class="opt-hi" id="opt2Hi" placeholder="Option 2 (HI)" style="margin-top:6px;"></div>
-      </div>
-      <div id="extra-options">
         <div class="row">
-          <div class="form-group"><label>Option 3 (EN)</label><input type="text" class="opt-en auto-translate" id="opt3En"><input type="text" class="opt-hi" id="opt3Hi" placeholder="Option 3 (HI)" style="margin-top:6px;"></div>
-          <div class="form-group"><label>Option 4 (EN)</label><input type="text" class="opt-en auto-translate" id="opt4En"><input type="text" class="opt-hi" id="opt4Hi" placeholder="Option 4 (HI)" style="margin-top:6px;"></div>
+          <div class="form-group"><label>Option 1 (EN)</label><input type="text" class="opt-en auto-translate" id="opt1En"><input type="text" class="opt-hi" id="opt1Hi" placeholder="Option 1 (HI)" style="margin-top:6px;"></div>
+          <div class="form-group"><label>Option 2 (EN)</label><input type="text" class="opt-en auto-translate" id="opt2En"><input type="text" class="opt-hi" id="opt2Hi" placeholder="Option 2 (HI)" style="margin-top:6px;"></div>
         </div>
+        <div id="extra-options">
+          <div class="row">
+            <div class="form-group"><label>Option 3 (EN)</label><input type="text" class="opt-en auto-translate" id="opt3En"><input type="text" class="opt-hi" id="opt3Hi" placeholder="Option 3 (HI)" style="margin-top:6px;"></div>
+            <div class="form-group"><label>Option 4 (EN)</label><input type="text" class="opt-en auto-translate" id="opt4En"><input type="text" class="opt-hi" id="opt4Hi" placeholder="Option 4 (HI)" style="margin-top:6px;"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Correct Option</label>
+          <select id="qAnswer">
+            <option value="0">Option 1</option><option value="1">Option 2</option>
+            <option value="2">Option 3</option><option value="3">Option 4</option>
+          </select>
+        </div>
+        <button class="btn btn-green" id="addQBtn">Add Question</button>
+        <div id="qMsg" class="msg"></div>
       </div>
-      <div class="form-group">
-        <label>Correct Option</label>
-        <select id="qAnswer">
-          <option value="0">Option 1</option><option value="1">Option 2</option>
-          <option value="2">Option 3</option><option value="3">Option 4</option>
-        </select>
-      </div>
-      <button class="btn btn-green" id="addQBtn">Add Question</button>
-      <div id="qMsg" class="msg"></div>
     </div>
 
-    <!-- CASCADED EXPLORER -->
-    <div class="panel">
-      <h2>4. Content Explorer (Cascaded) — Add / Edit / Delete / Copy / Move</h2>
-      <p style="font-size:13px;color:#666;">Expand any branch to see quizzes and questions. Use actions on each item to manage content.</p>
-      <div id="treeContainer" class="tree">Loading...</div>
+    <!-- SUBVIEW 3: CONTENT EXPLORER -->
+    <div id="explorerView" class="subview">
+      <button class="btn btn-gray" onclick="openAdminView('adminHomeView')" style="margin-bottom:12px;">⬅ Back to Admin Tiles</button>
+      <div class="panel">
+        <h2>Content Explorer — Tile → Subtile/Type → Class → ... → Questions</h2>
+        <div id="treeContainer" class="tree">Loading...</div>
+      </div>
     </div>
   </div>
 </div>
@@ -221,7 +269,7 @@
   <div class="modal-content">
     <div class="modal-header"><h2>Project Report</h2><button class="modal-close" id="closeModalBtn">Close</button></div>
     <textarea id="reportText" class="report-textarea" readonly></textarea>
-    <div style="margin-top:10px;text-align:right;"><button id="copyReportBtn" class="btn btn-green">📋 Copy Report</button></div>
+    <div style="margin-top:10px; text-align:right;"><button id="copyReportBtn" class="btn btn-green">📋 Copy Report</button></div>
   </div>
 </div>
 
@@ -237,7 +285,14 @@ let selectedHomeTile = null;
 let editing = { kind:null, id:null };
 let currentQType = 'mcq';
 
-/* ---------- AUTH ---------- */
+function openAdminView(id) {
+  document.querySelectorAll('.subview').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'explorerView') renderTree();
+}
+window.openAdminView = openAdminView;
+
+/* AUTH */
 (async function checkUser() {
   const { data:{ session } } = await supabaseClient.auth.getSession();
   if (session) showDashboard(); else document.getElementById('loginScreen').classList.remove('hidden');
@@ -258,11 +313,9 @@ async function showDashboard() {
   applyQTypeUI();
 }
 
-/* ---------- HELPERS ---------- */
 function makeId(p){ return p + '-' + Math.random().toString(36).slice(2,9); }
 function showMsg(id, text, ok){ const el=document.getElementById(id); el.textContent=text; el.className='msg '+(ok?'success':'error'); setTimeout(()=>{el.style.display='none';},3500); }
 
-/* ---------- FETCH ALL ---------- */
 async function fetchAll() {
   const [c,s,ch,tp,qz,q,ht,hs] = await Promise.all([
     supabaseClient.from('classes').select('*').order('title'),
@@ -280,16 +333,16 @@ async function fetchAll() {
   renderHomeTiles(); renderHierarchy(); populateTypeSelect(); renderTree();
 }
 
-/* ---------- HOME TILES ---------- */
+/* ================= HOME TILES ================= */
 function renderHomeTiles(){
   const list=document.getElementById('list-home-tiles'); list.innerHTML='';
   if(!DB.home_tiles.length) list.innerHTML='<span class="empty-text">No main tiles yet.</span>';
   DB.home_tiles.forEach(t=>{
     list.innerHTML += `<div class="item-badge ${selectedHomeTile===t.id?'active':''}" onclick="selectHomeTile('${t.id}')">
       ${t.icon||''} ${t.title}
-      <span class="act" onclick="editTile(event,'home_tiles','${t.id}')">✏️</span>
-      <span class="act" onclick="copyTile(event,'home_tiles','${t.id}')">⧉</span>
-      <span class="del" onclick="deleteTile(event,'home_tiles','${t.id}')">×</span>
+      <span class="act" onclick="editTile(event,'home_tiles','${t.id}')" title="Edit">✏️</span>
+      <span class="act" onclick="copyTile(event,'home_tiles','${t.id}')" title="Copy">⧉</span>
+      <span class="del" onclick="deleteTile(event,'home_tiles','${t.id}')" title="Delete">×</span>
     </div>`;
   });
   if (selectedHomeTile) renderSubTiles(); else document.getElementById('subTilesSection').style.display='none';
@@ -304,10 +357,10 @@ function renderSubTiles(){
   subs.forEach(s=>{
     list.innerHTML += `<div class="item-badge">
       ${s.icon||''} ${s.title} <small style="color:#888">(${s.question_type||''})</small>
-      <span class="act" onclick="editTile(event,'home_subtiles','${s.id}')">✏️</span>
-      <span class="act" onclick="copySubTile(event,'${s.id}')">⧉</span>
-      <span class="act" onclick="moveSubTile(event,'${s.id}')">⇄</span>
-      <span class="del" onclick="deleteTile(event,'home_subtiles','${s.id}')">×</span>
+      <span class="act" onclick="editTile(event,'home_subtiles','${s.id}')" title="Edit">✏️</span>
+      <span class="act" onclick="copySubTile(event,'${s.id}')" title="Copy">⧉</span>
+      <span class="act" onclick="moveSubTile(event,'${s.id}')" title="Move">⇄</span>
+      <span class="del" onclick="deleteTile(event,'home_subtiles','${s.id}')" title="Delete">×</span>
     </div>`;
   });
 }
@@ -334,7 +387,6 @@ document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
   fetchAll();
 });
 
-/* Edit/Copy/Move/Delete tiles */
 window.editTile = (e, table, id) => {
   e.stopPropagation();
   const item = DB[table].find(x=>x.id===id); if(!item) return;
@@ -380,7 +432,7 @@ window.deleteTile = async (e, table, id)=>{
   fetchAll();
 };
 
-/* ---------- HIERARCHY (Quiz content) ---------- */
+/* ================= HIERARCHY ================= */
 function renderHierarchy(){
   renderList('list-classes', DB.classes, 'class', "selectClass");
   if(selected.class){ document.getElementById('sec-subjects').style.display='block'; document.getElementById('selectedClassName').textContent=DB.classes.find(x=>x.id===selected.class).title; renderList('list-subjects', DB.subjects.filter(s=>s.class_id===selected.class), 'subject', "selectSubject"); }
@@ -422,7 +474,6 @@ window.deleteItem = async (e, kind, id)=>{
   fetchAll();
 };
 
-/* Add class/subject/chapter/topic/quiz */
 document.getElementById('addClassBtn').addEventListener('click', async ()=>{
   const title=document.getElementById('newClassName').value.trim(); if(!title) return;
   await supabaseClient.from('classes').insert([{id:makeId('cls'),title}]); document.getElementById('newClassName').value=''; fetchAll();
@@ -444,18 +495,16 @@ document.getElementById('addQuizBtn').addEventListener('click', async ()=>{
   await supabaseClient.from('quizzes').insert([{id:makeId('qz'),topic_id:selected.topic,title,description:''}]); document.getElementById('newQuizName').value=''; fetchAll();
 });
 
-/* ---------- QUESTION TYPE SELECT ---------- */
+/* ================= QUESTION TYPE ================= */
 function populateTypeSelect(){
   const sel=document.getElementById('mainTypeSelect'); sel.innerHTML='';
   const types = DB.home_subtiles.filter(s=>s.question_type).map(s=>({id:s.question_type,label:`${s.icon||''} ${s.title} (${s.question_type})`}));
-  // Ensure mcq and truefalse exist even if no subtiles
   const seen=new Set();
   const defaults=[{id:'mcq',label:'📝 MCQ'},{id:'truefalse',label:'✅ True/False'}];
   [...defaults,...types].forEach(t=>{ if(!seen.has(t.id)){ seen.add(t.id); sel.innerHTML+=`<option value="${t.id}">${t.label}</option>`; }});
   sel.value = currentQType;
 }
 document.getElementById('mainTypeSelect').addEventListener('change', e=>{ currentQType=e.target.value; applyQTypeUI(); });
-
 function applyQTypeUI(){
   document.getElementById('displayQType').textContent = currentQType.toUpperCase();
   const extra=document.getElementById('extra-options');
@@ -469,7 +518,7 @@ function applyQTypeUI(){
   }
 }
 
-/* ---------- AUTO TRANSLATE ---------- */
+/* AUTO TRANSLATE */
 document.querySelectorAll('.auto-translate').forEach(input=>{
   input.addEventListener('blur', async e=>{
     const text=e.target.value.trim(); if(!text) return;
@@ -484,7 +533,7 @@ document.querySelectorAll('.auto-translate').forEach(input=>{
   });
 });
 
-/* ---------- ADD QUESTION ---------- */
+/* ADD QUESTION */
 document.getElementById('addQBtn').addEventListener('click', async ()=>{
   if(!selected.quiz) return alert('Select a quiz first');
   const q_en=document.getElementById('qEn').value.trim(); const q_hi=document.getElementById('qHi').value.trim();
@@ -507,41 +556,55 @@ document.getElementById('addQBtn').addEventListener('click', async ()=>{
   else { showMsg('qMsg','Question added!',true); ['qEn','qHi','opt1En','opt1Hi','opt2En','opt2Hi','opt3En','opt3Hi','opt4En','opt4Hi'].forEach(id=>document.getElementById(id).value=''); fetchAll(); }
 });
 
-/* ---------- CASCADED TREE ---------- */
+/* ================= EXPLORER TREE (Tile → Subtile/Type → Class...) ================= */
 function renderTree(){
   const container=document.getElementById('treeContainer'); container.innerHTML='';
-  if(!DB.classes.length){ container.innerHTML='<div class="empty-text">No content yet.</div>'; return; }
-  DB.classes.forEach(cls=>{
-    const subs=DB.subjects.filter(s=>s.class_id===cls.id);
-    let html=`<details><summary>📁 Class: ${cls.title} <small>(${cls.id})</small></summary>`;
+  if(!DB.home_tiles.length){ container.innerHTML='<div class="empty-text">No Home Tiles configured yet.</div>'; return; }
+
+  DB.home_tiles.forEach(tile=>{
+    const subs = DB.home_subtiles.filter(s=>s.tile_id===tile.id);
+    let html = `<details open><summary>🏠 Tile: ${tile.icon||''} ${tile.title} <small>(${tile.id})</small></summary>`;
+
     subs.forEach(sub=>{
-      const chs=DB.chapters.filter(c=>c.subject_id===sub.id);
-      html+=`<details><summary>📚 Subject: ${sub.title}</summary>`;
-      chs.forEach(ch=>{
-        const tps=DB.topics.filter(t=>t.chapter_id===ch.id);
-        html+=`<details><summary>📖 Chapter: ${ch.title}</summary>`;
-        tps.forEach(tp=>{
-          const qzs=DB.quizzes.filter(q=>q.topic_id===tp.id);
-          html+=`<details><summary>🔹 Topic: ${tp.title}</summary>`;
-          qzs.forEach(qz=>{
-            const qs=DB.questions.filter(q=>q.quiz_id===qz.id);
-            html+=`<details><summary>📝 Quiz: ${qz.title} (${qs.length} Q)</summary>`;
-            qs.forEach(q=>{
-              html+=`<div class="qrow"><span class="qtxt">• ${q.q_en}</span><span class="qtype">${q.question_type||'mcq'}</span>
-                <button class="btn btn-blue" onclick="moveQuestion('${q.id}')">⇄ Move</button>
-                <button class="btn btn-green" onclick="copyQuestion('${q.id}')">⧉ Copy</button>
-                <button class="btn" style="background:#c0392b;color:#fff" onclick="deleteQuestion('${q.id}')">×</button>
-              </div>`;
+      const qtype = sub.question_type;
+      html += `<details><summary>🔸 Subtile: ${sub.icon||''} ${sub.title} ${qtype?`— Type: <b>${qtype}</b>`:''}</summary>`;
+      html += `<div style="margin-left:14px; color:#555;">Showing quizzes & questions for type: <b>${qtype || 'ALL / General'}</b></div>`;
+
+      DB.classes.forEach(cls=>{
+        html += `<details><summary>📁 Class: ${cls.title}</summary>`;
+        DB.subjects.filter(s=>s.class_id===cls.id).forEach(subj=>{
+          html += `<details><summary>📚 Subject: ${subj.title}</summary>`;
+          DB.chapters.filter(c=>c.subject_id===subj.id).forEach(ch=>{
+            html += `<details><summary>📖 Chapter: ${ch.title}</summary>`;
+            DB.topics.filter(tp=>tp.chapter_id===ch.id).forEach(tp=>{
+              html += `<details><summary>🔹 Topic: ${tp.title}</summary>`;
+              DB.quizzes.filter(qz=>qz.topic_id===tp.id).forEach(qz=>{
+                const qs = DB.questions.filter(q=>q.quiz_id===qz.id && (!qtype || q.question_type===qtype));
+                html += `<details><summary>📝 Quiz: ${qz.title} (${qs.length} Q)</summary>`;
+                qs.forEach(q=>{
+                  html += `<div class="qrow">
+                    <span class="qtxt">• ${q.q_en}</span>
+                    <span class="qtype">${q.question_type||'mcq'}</span>
+                    <button class="btn btn-blue" onclick="moveQuestion('${q.id}')">⇄ Move</button>
+                    <button class="btn btn-green" onclick="copyQuestion('${q.id}')">⧉ Copy</button>
+                    <button class="btn btn-red" onclick="deleteQuestion('${q.id}')">×</button>
+                  </div>`;
+                });
+                html += `</details>`;
+              });
+              html += `</details>`;
             });
-            html+=`</details>`;
+            html += `</details>`;
           });
-          html+=`</details>`;
+          html += `</details>`;
         });
-        html+=`</details>`;
+        html += `</details>`;
       });
-      html+=`</details>`;
+
+      html += `</details>`;
     });
-    html+=`</details>`;
+
+    html += `</details>`;
     container.innerHTML += html;
   });
 }
@@ -564,8 +627,8 @@ window.deleteQuestion = async (qid)=>{
   await supabaseClient.from('questions').delete().eq('id',qid); fetchAll();
 };
 
-/* ---------- PROJECT REPORT ---------- */
-document.getElementById('downloadReportBtn').addEventListener('click', async ()=>{
+/* PROJECT REPORT */
+document.getElementById('downloadReportBtn').addEventListener('click', ()=>{
   const report = `# QUIZ PORTAL - PROJECT STATUS REPORT\nGenerated: ${new Date().toLocaleString()}\n\n`+
     `## STATS\nClasses:${DB.classes.length} Subjects:${DB.subjects.length} Chapters:${DB.chapters.length} Topics:${DB.topics.length} Quizzes:${DB.quizzes.length} Questions:${DB.questions.length}\n`+
     `Home Tiles:${DB.home_tiles.length} SubTiles:${DB.home_subtiles.length}\n\n## HOME TILES\n`+
