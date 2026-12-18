@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulations & Files</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f6f6; }
+  header { background:#24292f; color:#fff; padding:16px 24px; }
+  header h1 { margin:0 0 8px; font-size:22px; }
+  nav a { color:#fff; margin-right:16px; text-decoration:none; }
+  .container { max-width:1100px; margin:30px auto; padding:0 16px; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .tab { padding:8px 14px; border:1px solid #ccc; border-radius:20px; background:#fff; cursor:pointer; font-size:14px; }
+  .tab.active { background:#24292f; color:#fff; border-color:#24292f; }
+  .viewer-box { background:#fff; border:1px solid #ddd; border-radius:10px; padding:16px; min-height:70vh; }
+  iframe { width:100%; height:75vh; border:1px solid #eee; border-radius:8px; }
+  .file-actions { margin:10px 0 16px; display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { padding:8px 14px; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; text-decoration:none; display:inline-block; }
+  .btn-blue { background:#4a90e2; color:#fff; }
+  .btn-green { background:#0a7d32; color:#fff; }
+  img.preview { max-width:100%; border-radius:8px; }
+  .empty-msg { color:#777; padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="pageTitle">Simulations</h1>
+  <nav><a href="index.html">Home</a><a href="about.htm">About</a><a href="admin.html">Admin</a></nav>
+</header>
+<main class="container">
+  <div class="tabs" id="fileTabs"></div>
+  <div class="viewer-box" id="viewerBox"><div class="empty-msg">Loading...</div></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://vybdfczccxyrjaohylac.supabase.co';
+const SUPABASE_KEY='sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const params=new URLSearchParams(location.search);
+const tileId=params.get('tile');
+const subId=params.get('sub');
+
+async function init(){
+  if(subId){
+    const { data: sub }=await supabaseClient.from('home_subtiles').select('*').eq('id',subId).single();
+    if(sub){ document.getElementById('pageTitle').textContent=sub.title; document.title=sub.title; }
+  }
+  const { data: files, error }=await supabaseClient.from('subtile_files').select('*').eq('subtile_id',subId).order('sort_order');
+  const tabs=document.getElementById('fileTabs');
+  const box=document.getElementById('viewerBox');
+  if(error){ box.innerHTML=`<div class="empty-msg">Error: ${error.message}</div>`; return; }
+  if(!files || !files.length){ box.innerHTML=`<div class="empty-msg">No files or simulations added yet. Admin → Manage Tiles → select sub-tile → add files.</div>`; return; }
+
+  files.forEach((f,i)=>{
+    const t=document.createElement('div'); t.className='tab'+(i===0?' active':''); t.textContent=f.title;
+    t.onclick=()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); showFile(f); };
+    tabs.appendChild(t);
+  });
+  showFile(files[0]);
+}
+
+function showFile(f){
+  const box=document.getElementById('viewerBox');
+  const type=(f.file_type||'link').toLowerCase();
+  const url=f.file_url;
+
+  let html=`<div class="file-actions"><b>${f.title}</b> <a class="btn btn-blue" href="${url}" target="_blank">Open in New Tab</a></div>`;
+  if(['image','png','jpg','jpeg'].includes(type)) html+=`<img class="preview" src="${url}" alt="${f.title}">`;
+  else if(type==='video' || /\.(mp4|webm|ogg)$/i.test(url)) html+=`<video controls style="width:100%;max-height:75vh"><source src="${url}"></video>`;
+  else if(type==='pdf') html+=`<iframe src="${url}"></iframe>`;
+  else html+=`<iframe src="${url}"></iframe>`;
+  box.innerHTML=html;
+}
+init();
+</script>
+</body>
+</html>
