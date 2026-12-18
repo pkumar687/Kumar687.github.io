@@ -7,75 +7,210 @@
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f6f6; }
-  header { background:#24292f; color:#fff; padding:16px 24px; }
-  header h1 { margin:0 0 8px; font-size:22px; }
-  nav a { color:#fff; margin-right:16px; text-decoration:none; }
-  .container { max-width:1100px; margin:30px auto; padding:0 16px; }
-  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
-  .tab { padding:8px 14px; border:1px solid #ccc; border-radius:20px; background:#fff; cursor:pointer; font-size:14px; }
-  .tab.active { background:#24292f; color:#fff; border-color:#24292f; }
-  .viewer-box { background:#fff; border:1px solid #ddd; border-radius:10px; padding:16px; min-height:70vh; }
-  iframe { width:100%; height:75vh; border:1px solid #eee; border-radius:8px; }
-  .file-actions { margin:10px 0 16px; display:flex; gap:10px; flex-wrap:wrap; }
-  .btn { padding:8px 14px; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:600; text-decoration:none; display:inline-block; }
-  .btn-blue { background:#4a90e2; color:#fff; }
-  .btn-green { background:#0a7d32; color:#fff; }
-  img.preview { max-width:100%; border-radius:8px; }
-  .empty-msg { color:#777; padding:20px; }
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f6f6f6; color: #222; }
+  header { background: #24292f; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0 0 8px; font-size: 22px; }
+  nav a { color: #fff; margin-right: 16px; text-decoration: none; font-size: 15px; font-weight: 500; }
+  nav a:hover { text-decoration: underline; }
+
+  .viewer-layout {
+    display: flex; gap: 18px; max-width: 1200px; margin: 24px auto; padding: 0 16px;
+    align-items: flex-start;
+  }
+
+  /* Left sidebar file list */
+  .sidebar {
+    flex: 0 0 280px; background: #fff; border: 1px solid #ddd; border-radius: 12px;
+    padding: 14px; max-height: 82vh; overflow-y: auto;
+  }
+  .sidebar h3 { margin: 0 0 12px; font-size: 15px; color: #24292f; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+  .file-list-item {
+    display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px;
+    cursor: pointer; font-size: 13px; color: #333; border: 1px solid transparent; margin-bottom: 6px;
+  }
+  .file-list-item:hover { background: #f0f6ff; border-color: #cce5ff; }
+  .file-list-item.active { background: #ddf4ff; border-color: #4a90e2; font-weight: 600; }
+  .file-list-item .ficon { font-size: 18px; }
+  .file-list-item .ftitle { flex: 1; line-height: 1.3; word-break: break-word; }
+
+  /* Right viewer */
+  .viewer-main {
+    flex: 1; background: #fff; border: 1px solid #ddd; border-radius: 12px;
+    padding: 16px; min-height: 75vh; display: flex; flex-direction: column;
+  }
+  .viewer-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .viewer-head h2 { margin: 0; font-size: 18px; color: #24292f; }
+  .viewer-frame { flex: 1; }
+  .viewer-frame iframe { width: 100%; height: 72vh; border: 1px solid #eee; border-radius: 8px; }
+  .viewer-frame img.preview { max-width: 100%; border-radius: 8px; }
+  .btn { padding: 7px 13px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block; }
+  .btn-blue { background: #4a90e2; color: #fff; }
+  .btn-gray { background: #eee; color: #333; }
+  .empty-msg { color: #777; padding: 20px; font-size: 15px; }
+
+  @media (max-width: 800px) {
+    .viewer-layout { flex-direction: column; }
+    .sidebar { flex: 0 0 auto; width: 100%; max-height: 220px; }
+    .viewer-frame iframe { height: 55vh; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1 id="pageTitle">Simulations</h1>
-  <nav><a href="index.html">Home</a><a href="about.htm">About</a><a href="admin.html">Admin</a></nav>
+  <h1 id="pageTitle">Simulations & Files</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.htm">About</a>
+    <a href="admin.html">Admin</a>
+  </nav>
 </header>
-<main class="container">
-  <div class="tabs" id="fileTabs"></div>
-  <div class="viewer-box" id="viewerBox"><div class="empty-msg">Loading...</div></div>
+
+<main class="viewer-layout">
+  <!-- Left list of all files in this sub-tile -->
+  <aside class="sidebar">
+    <h3 id="subTitleHeading">Files</h3>
+    <div id="fileList">Loading...</div>
+    <button class="btn btn-gray" style="margin-top:10px;width:100%;" id="backToTilesBtn">⬅ Back to Sub-tiles</button>
+  </aside>
+
+  <!-- Right content viewer -->
+  <section class="viewer-main">
+    <div class="viewer-head">
+      <h2 id="currentFileTitle">Select a file</h2>
+      <a id="openNewTabLink" class="btn btn-blue" href="#" target="_blank" style="display:none;">Open in New Tab</a>
+    </div>
+    <div id="viewerFrame" class="viewer-frame">
+      <div class="empty-msg">Loading...</div>
+    </div>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL='https://vybdfczccxyrjaohylac.supabase.co';
-const SUPABASE_KEY='sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const params=new URLSearchParams(location.search);
-const tileId=params.get('tile');
-const subId=params.get('sub');
+const params = new URLSearchParams(location.search);
+const tileId = params.get('tile');
+const subId = params.get('sub');
+const initialFileId = params.get('file');
 
-async function init(){
-  if(subId){
-    const { data: sub }=await supabaseClient.from('home_subtiles').select('*').eq('id',subId).single();
-    if(sub){ document.getElementById('pageTitle').textContent=sub.title; document.title=sub.title; }
+let FILES = [];
+let SUB = null;
+
+const FILE_ICONS = {
+  phet: '🧪', game: '🎮', video: '🎬', html: '🌐', pdf: '📕',
+  doc: '📄', ppt: '📊', xls: '📈', image: '🖼️', java: '☕', link: '🔗'
+};
+function iconFor(type) { return FILE_ICONS[(type || 'link').toLowerCase()] || '📎'; }
+
+async function init() {
+  const listEl = document.getElementById('fileList');
+  const frameEl = document.getElementById('viewerFrame');
+
+  // Back button -> subtiles.html with the correct tile & sub selected
+  document.getElementById('backToTilesBtn').onclick = () => {
+    const u = new URL('subtiles.html', location.href);
+    if (tileId) u.searchParams.set('tile', tileId);
+    if (subId) u.searchParams.set('sub', subId);
+    location.href = u.toString();
+  };
+
+  if (!subId) {
+    listEl.innerHTML = '<div class="empty-msg">No sub-tile selected.</div>';
+    frameEl.innerHTML = '<div class="empty-msg">No sub-tile selected.</div>';
+    return;
   }
-  const { data: files, error }=await supabaseClient.from('subtile_files').select('*').eq('subtile_id',subId).order('sort_order');
-  const tabs=document.getElementById('fileTabs');
-  const box=document.getElementById('viewerBox');
-  if(error){ box.innerHTML=`<div class="empty-msg">Error: ${error.message}</div>`; return; }
-  if(!files || !files.length){ box.innerHTML=`<div class="empty-msg">No files or simulations added yet. Admin → Manage Tiles → select sub-tile → add files.</div>`; return; }
 
-  files.forEach((f,i)=>{
-    const t=document.createElement('div'); t.className='tab'+(i===0?' active':''); t.textContent=f.title;
-    t.onclick=()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); showFile(f); };
-    tabs.appendChild(t);
+  // Load sub-tile title
+  const { data: sub } = await supabaseClient.from('home_subtiles').select('*').eq('id', subId).single();
+  SUB = sub;
+  if (sub) {
+    document.getElementById('pageTitle').textContent = sub.title;
+    document.getElementById('subTitleHeading').textContent = `${sub.icon || '📁'} ${sub.title}`;
+    document.title = sub.title;
+  }
+
+  // Load files for this sub-tile
+  const { data: files, error } = await supabaseClient
+    .from('subtile_files')
+    .select('*')
+    .eq('subtile_id', subId)
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    listEl.innerHTML = `<div class="empty-msg">Error: ${error.message}</div>`;
+    frameEl.innerHTML = `<div class="empty-msg">Error: ${error.message}</div>`;
+    return;
+  }
+
+  FILES = files || [];
+  listEl.innerHTML = '';
+
+  if (FILES.length === 0) {
+    listEl.innerHTML = '<div class="empty-msg">No files added yet.</div>';
+    frameEl.innerHTML = '<div class="empty-msg">No files added to this sub-tile yet.</div>';
+    return;
+  }
+
+  // Render left-side list
+  FILES.forEach((f, idx) => {
+    const item = document.createElement('div');
+    item.className = 'file-list-item';
+    item.dataset.fileId = f.id;
+    item.innerHTML = `<span class="ficon">${iconFor(f.file_type)}</span><span class="ftitle">${f.title}</span>`;
+    item.addEventListener('click', () => selectFile(f.id, true));
+    listEl.appendChild(item);
   });
-  showFile(files[0]);
+
+  // Pick the file passed in URL, else first file
+  const startId = (initialFileId && FILES.some(f => f.id === initialFileId)) ? initialFileId : FILES[0].id;
+  selectFile(startId, false);
 }
 
-function showFile(f){
-  const box=document.getElementById('viewerBox');
-  const type=(f.file_type||'link').toLowerCase();
-  const url=f.file_url;
+function selectFile(fileId, updateUrl) {
+  const f = FILES.find(x => x.id === fileId);
+  if (!f) return;
 
-  let html=`<div class="file-actions"><b>${f.title}</b> <a class="btn btn-blue" href="${url}" target="_blank">Open in New Tab</a></div>`;
-  if(['image','png','jpg','jpeg'].includes(type)) html+=`<img class="preview" src="${url}" alt="${f.title}">`;
-  else if(type==='video' || /\.(mp4|webm|ogg)$/i.test(url)) html+=`<video controls style="width:100%;max-height:75vh"><source src="${url}"></video>`;
-  else if(type==='pdf') html+=`<iframe src="${url}"></iframe>`;
-  else html+=`<iframe src="${url}"></iframe>`;
-  box.innerHTML=html;
+  // Highlight in sidebar
+  document.querySelectorAll('.file-list-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.fileId === fileId);
+  });
+
+  document.getElementById('currentFileTitle').textContent = f.title;
+  const link = document.getElementById('openNewTabLink');
+  link.href = f.file_url;
+  link.style.display = 'inline-block';
+
+  renderViewer(f);
+
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('file', fileId);
+    history.replaceState(null, '', url);
+  }
 }
+
+function renderViewer(f) {
+  const frameEl = document.getElementById('viewerFrame');
+  const type = (f.file_type || 'link').toLowerCase();
+  const url = f.file_url;
+
+  if (type === 'image') {
+    frameEl.innerHTML = `<img class="preview" src="${url}" alt="${f.title}">`;
+  } else if (type === 'video' || /\.(mp4|webm|ogg)$/i.test(url)) {
+    frameEl.innerHTML = `<video controls style="width:100%;max-height:72vh;border-radius:8px;"><source src="${url}"></video>`;
+  } else {
+    // pdf, phet, html, games, docs, links, etc. — shown in iframe
+    frameEl.innerHTML = `<iframe src="${url}" allowfullscreen></iframe>`;
+  }
+}
+
 init();
 </script>
 </body>
