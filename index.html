@@ -7,22 +7,33 @@
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 <style>
-  .main-hub { display: flex; justify-content: center; align-items: center; min-height: 70vh; }
-  
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f6f6f6; color: #222; }
+  header { background: #24292f; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0 0 8px; font-size: 22px; }
+  nav a { color: #fff; margin-right: 16px; text-decoration: none; font-size: 15px; font-weight: 500; }
+  nav a:hover { text-decoration: underline; }
+
+  .main-hub {
+    display: flex; justify-content: center; align-items: center;
+    min-height: 70vh; padding: 30px 20px; flex-wrap: wrap; gap: 24px;
+  }
+
   .big-tile {
     background: #fff; border: 2px solid #ddd; border-radius: 20px;
-    padding: 60px 40px; text-align: center; text-decoration: none; color: #333;
+    padding: 50px 35px; text-align: center; text-decoration: none; color: #333;
     box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: 0.3s ease;
-    max-width: 400px;
+    max-width: 380px; width: 100%;
   }
-  
+
   .big-tile:hover {
-    border-color: #4a90e2; box-shadow: 0 15px 35px rgba(74,144,226,0.2); transform: translateY(-5px);
+    border-color: #4a90e2; box-shadow: 0 15px 35px rgba(74,144,226,0.2);
+    transform: translateY(-5px);
   }
-  
-  .big-tile h2 { font-size: 32px; color: #24292f; margin: 0 0 15px 0; }
-  .big-tile p { color: #666; font-size: 16px; margin: 0; line-height: 1.5; }
-  .big-tile-icon { font-size: 80px; margin-bottom: 20px; }
+
+  .big-tile h2 { font-size: 30px; color: #24292f; margin: 0 0 14px 0; }
+  .big-tile p { color: #666; font-size: 15px; margin: 0; line-height: 1.5; }
+  .big-tile-icon { font-size: 70px; margin-bottom: 18px; }
+  .empty-msg { color: #777; font-size: 16px; }
 </style>
 </head>
 <body>
@@ -30,20 +41,52 @@
   <h1>My Learning Portal</h1>
   <nav>
     <a href="index.html">Home</a>
-    <a href="practice.html">Practice Area</a>
     <a href="about.htm">About</a>
     <a href="admin.html">Admin</a>
   </nav>
 </header>
 
-<main class="main-hub">
-  <!-- ONE BIG TILE -->
-  <a href="practice.html" class="big-tile">
-    <div class="big-tile-icon">📚</div>
-    <h2>Practice Area</h2>
-    <p>Click here to explore different types of quizzes like MCQ, True/False, Match the Following, and more.</p>
-  </a>
+<main class="main-hub" id="mainTilesContainer">
+  <div class="empty-msg">Loading tiles...</div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://vybdfczccxyrjaohylac.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mvuTJyygSyWLDnkiMzyG2w_jTzAzcsk';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadMainTiles() {
+  const container = document.getElementById('mainTilesContainer');
+  const { data: tiles, error } = await supabaseClient
+    .from('home_tiles')
+    .select('*')
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    container.innerHTML = `<div class="empty-msg">Error loading tiles: ${error.message}</div>`;
+    return;
+  }
+
+  if (!tiles || tiles.length === 0) {
+    container.innerHTML = `<div class="empty-msg">No active tiles yet. Add one in Admin → Manage Tiles.</div>`;
+    return;
+  }
+
+  container.innerHTML = '';
+  tiles.forEach(tile => {
+    container.innerHTML += `
+      <a href="subtiles.html?tile=${encodeURIComponent(tile.id)}" class="big-tile">
+        <div class="big-tile-icon">${tile.icon || '📚'}</div>
+        <h2>${tile.title}</h2>
+        <p>${tile.description || ''}</p>
+      </a>
+    `;
+  });
+}
+
+loadMainTiles();
+</script>
 </body>
 </html>
