@@ -10,7 +10,7 @@
   .admin-container { max-width: 1050px; margin: 24px auto; padding: 0 16px; }
   .panel { background:#fff; border:1px solid #ddd; border-radius:10px; padding:20px; margin-bottom:20px; }
   .panel h2 { margin-top:0; font-size:18px; border-bottom:2px solid #eee; padding-bottom:10px; color:#4a90e2; }
-  
+
   /* Admin Home Tiles Grid */
   .admin-tiles-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; margin-top:18px; }
   .admin-tile {
@@ -33,7 +33,7 @@
   .item-badge.active { background:#ddf4ff; border-color:#4a90e2; }
   .item-badge .act { cursor:pointer; font-size:13px; opacity:.8; }
   .item-badge span.del { color:#c0392b; cursor:pointer; font-weight:bold; }
-  .add-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .add-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .add-row input, .add-row select { flex:1; min-width:120px; padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:13px; }
   .add-row button { padding:8px 14px; background:#0a7d32; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:bold; }
 
@@ -71,6 +71,26 @@
   .modal-header h2 { margin:0; font-size:18px; border:none; padding:0; }
   .modal-close { background:#c0392b; color:#fff; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:bold; }
   .report-textarea { width:100%; flex:1; min-height:400px; font-family:monospace; font-size:13px; padding:10px; border:1px solid #ccc; border-radius:6px; resize:none; }
+
+  /* ICON PICKER (NEW) */
+  .icon-input-wrap { display:flex; gap:6px; align-items:center; }
+  .icon-input-wrap input { flex:1; }
+  .icon-pick-btn {
+    padding:8px 10px; border:1px solid #4a90e2; background:#f0f6ff; color:#0a58ca;
+    border-radius:6px; cursor:pointer; font-size:15px; line-height:1;
+  }
+  .icon-pick-btn:hover { background:#ddf4ff; }
+  .icon-popup {
+    display:none; position:absolute; z-index:10000; background:#fff; border:1px solid #ccc;
+    border-radius:10px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,0.18);
+    width:270px; grid-template-columns:repeat(6, 1fr); gap:6px;
+  }
+  .icon-popup.open { display:grid; }
+  .icon-popup span {
+    font-size:22px; text-align:center; padding:6px; border-radius:6px; cursor:pointer;
+    border:1px solid transparent;
+  }
+  .icon-popup span:hover { background:#f0f6ff; border-color:#4a90e2; }
 </style>
 </head>
 <body>
@@ -136,7 +156,10 @@
           <div class="added-items" id="list-home-tiles"></div>
           <div class="add-row">
             <input type="text" id="newHomeTileTitle" placeholder="Title (e.g., Practice Area)">
-            <input type="text" id="newHomeTileIcon" placeholder="Icon (e.g., 📚)" style="max-width:90px;">
+            <div class="icon-input-wrap" style="max-width:150px;">
+              <input type="text" id="newHomeTileIcon" placeholder="Icon (e.g., 📚)">
+              <button type="button" class="icon-pick-btn" title="Choose Icon" onclick="toggleIconPicker(event,'newHomeTileIcon')">🎨</button>
+            </div>
             <input type="text" id="newHomeTileDesc" placeholder="Description">
             <button id="addHomeTileBtn">+ Add Main Tile</button>
           </div>
@@ -147,7 +170,10 @@
           <div class="added-items" id="list-subtiles"></div>
           <div class="add-row">
             <input type="text" id="newSubTileTitle" placeholder="Sub Title (e.g., MCQ Quiz)">
-            <input type="text" id="newSubTileIcon" placeholder="Icon" style="max-width:80px;">
+            <div class="icon-input-wrap" style="max-width:140px;">
+              <input type="text" id="newSubTileIcon" placeholder="Icon">
+              <button type="button" class="icon-pick-btn" title="Choose Icon" onclick="toggleIconPicker(event,'newSubTileIcon')">🎨</button>
+            </div>
             <input type="text" id="newSubTileDesc" placeholder="Description">
             <input type="text" id="newSubTileType" placeholder="Question Type (e.g., mcq)" style="max-width:150px;">
             <button id="addSubTileBtn">+ Add Sub Tile</button>
@@ -158,7 +184,13 @@
           <h3 id="editPanelTitle" style="margin-top:0;">Edit Item</h3>
           <div class="row">
             <div class="form-group"><label>Title</label><input type="text" id="editTitle"></div>
-            <div class="form-group"><label>Icon</label><input type="text" id="editIcon"></div>
+            <div class="form-group">
+              <label>Icon</label>
+              <div class="icon-input-wrap">
+                <input type="text" id="editIcon">
+                <button type="button" class="icon-pick-btn" title="Choose Icon" onclick="toggleIconPicker(event,'editIcon')">🎨</button>
+              </div>
+            </div>
           </div>
           <div class="form-group"><label>Description</label><input type="text" id="editDesc"></div>
           <div class="form-group" id="editTypeGroup"><label>Question Type</label><input type="text" id="editType"></div>
@@ -264,6 +296,9 @@
   </div>
 </div>
 
+<!-- ICON PICKER POPUP -->
+<div id="iconPopup" class="icon-popup"></div>
+
 <!-- REPORT MODAL -->
 <div id="reportModal" class="modal-overlay">
   <div class="modal-content">
@@ -284,7 +319,53 @@ let selected = { class:null, subject:null, chapter:null, topic:null, quiz:null }
 let selectedHomeTile = null;
 let editing = { kind:null, id:null };
 let currentQType = 'mcq';
+let activeIconTargetId = null;
 
+/* ---------- ICON PICKER (NEW) ---------- */
+const ICON_LIST = [
+  '📚','📝','✅','🤔','🔗','🎯','🏠','📖','📁','🔹','🔸','🧪','🔬','🧮','🌐','🧠',
+  '💡','🏆','🥇','🎓','🧩','📊','📈','🗂️','📌','🔖','🖊️','✏️','🧭','⚙️','🛠️','🔒',
+  '🔔','⭐','❤️','🚀','🎨','🎬','🎵','🧬','🌍','🗺️','💻','📱','🖥️','🕹️','🧑‍🏫','👨‍🎓'
+];
+(function buildIconPopup(){
+  const pop = document.getElementById('iconPopup');
+  ICON_LIST.forEach(ic=>{
+    const s = document.createElement('span');
+    s.textContent = ic;
+    s.addEventListener('click', ()=>{
+      if(activeIconTargetId){
+        const inp = document.getElementById(activeIconTargetId);
+        if(inp){ inp.value = ic; inp.dispatchEvent(new Event('input')); }
+      }
+      pop.classList.remove('open');
+      activeIconTargetId = null;
+    });
+    pop.appendChild(s);
+  });
+})();
+
+function toggleIconPicker(e, targetInputId){
+  e.stopPropagation();
+  const pop = document.getElementById('iconPopup');
+  if(pop.classList.contains('open') && activeIconTargetId === targetInputId){
+    pop.classList.remove('open'); activeIconTargetId = null; return;
+  }
+  activeIconTargetId = targetInputId;
+  const rect = e.currentTarget.getBoundingClientRect();
+  pop.style.left = (rect.left + window.scrollX - 180) + 'px';
+  pop.style.top  = (rect.bottom + window.scrollY + 6) + 'px';
+  pop.classList.add('open');
+}
+window.toggleIconPicker = toggleIconPicker;
+
+document.addEventListener('click', (e)=>{
+  const pop = document.getElementById('iconPopup');
+  if(pop.classList.contains('open') && !pop.contains(e.target)){
+    pop.classList.remove('open'); activeIconTargetId = null;
+  }
+});
+
+/* ---------- VIEW SWITCH ---------- */
 function openAdminView(id) {
   document.querySelectorAll('.subview').forEach(v => v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -556,7 +637,7 @@ document.getElementById('addQBtn').addEventListener('click', async ()=>{
   else { showMsg('qMsg','Question added!',true); ['qEn','qHi','opt1En','opt1Hi','opt2En','opt2Hi','opt3En','opt3Hi','opt4En','opt4Hi'].forEach(id=>document.getElementById(id).value=''); fetchAll(); }
 });
 
-/* ================= EXPLORER TREE (Tile → Subtile/Type → Class...) ================= */
+/* ================= EXPLORER TREE ================= */
 function renderTree(){
   const container=document.getElementById('treeContainer'); container.innerHTML='';
   if(!DB.home_tiles.length){ container.innerHTML='<div class="empty-text">No Home Tiles configured yet.</div>'; return; }
