@@ -408,20 +408,16 @@ function renderHomeTiles(){
   if(selectedHomeTile) renderSubTiles(); else document.getElementById('subTilesSection').style.display='none';
 }
 
+/* NEW: list ALL sub-tiles of the main tile (with indentation) */
 function buildParentOptions(mainTileId, currentSubId = null) {
   const mainTitle = DB.home_tiles.find(t=>t.id===mainTileId)?.title || '';
   const opts = [`<option value="__tile__">Main Tile: ${mainTitle}</option>`];
-  // Recursively list all sub-tiles in this main tile with indentation
-  function walk(parentId, depth){
-    DB.home_subtiles.filter(s=>s.tile_id===mainTileId && (s.parent_subtile_id||null)===parentId).forEach(s=>{
-      if(s.id !== currentSubId){
-        const prefix = '— '.repeat(depth);
-        opts.push(`<option value="${s.id}">${prefix}Sub-Tile: ${s.title}</option>`);
-      }
-      walk(s.id, depth+1);
-    });
-  }
-  walk(null, 0);
+
+  const children = DB.home_subtiles.filter(s => s.tile_id === mainTileId && s.id !== currentSubId);
+  children.forEach(s => {
+    const indent = s.parent_subtile_id ? '— ' : '';
+    opts.push(`<option value="${s.id}">${indent}Sub-Tile: ${s.title} (${s.id})</option>`);
+  });
   return opts.join('');
 }
 
@@ -429,6 +425,8 @@ function refreshNewSubParentSelect(){
   const sel = document.getElementById('newSubParentSelect');
   if(!sel || !selectedHomeTile) return;
   sel.innerHTML = buildParentOptions(selectedHomeTile);
+  if (selectedSubTile) sel.value = selectedSubTile;
+  console.log('Add inside options:', sel.options.length, 'current value:', sel.value);
 }
 
 function renderSubTiles(){
@@ -461,7 +459,13 @@ function renderSubTiles(){
 }
 
 window.selectHomeTile = id => { selectedHomeTile=id; selectedSubTile=null; renderHomeTiles(); };
-window.selectSubTile = id => { selectedSubTile=id; renderSubTiles(); };
+
+window.selectSubTile = id => {
+  selectedSubTile = id;
+  renderSubTiles();
+  const sel = document.getElementById('newSubParentSelect');
+  if (sel) sel.value = id;
+};
 
 function renderSubFiles(){
   const sec=document.getElementById('subFilesSection');
@@ -529,6 +533,7 @@ document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
     alert('Insert failed: ' + error.message);
     return;
   }
+  alert('Inserted! parent_subtile_id = ' + (parent_subtile_id || 'TOP LEVEL'));
   showMsg('subTileMsg', 'Sub-tile added' + (parent_subtile_id ? ' inside selected parent' : ' at top level'), true);
   document.getElementById('newSubTileTitle').value=''; document.getElementById('newSubTileIcon').value=''; document.getElementById('newSubTileDesc').value='';
   fetchAll();
