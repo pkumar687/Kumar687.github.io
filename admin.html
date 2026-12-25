@@ -23,12 +23,12 @@
   .added-items { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; min-height:28px; }
   .item-badge { background:#eef2f5; border:1px solid #d0d7de; padding:6px 10px; border-radius:20px; font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; }
   .item-badge.active { background:#ddf4ff; border-color:#4a90e2; }
+  .item-badge.child { border-left:3px solid #4a90e2; }
   .item-badge .act { cursor:pointer; font-size:13px; opacity:.8; }
   .item-badge span.del { color:#c0392b; cursor:pointer; font-weight:bold; }
   .add-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .add-row input, .add-row select { flex:1; min-width:110px; padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:13px; }
   .add-row button { padding:8px 14px; background:#0a7d32; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:bold; }
-  .add-row button:disabled { background:#999; cursor:not-allowed; }
   .form-group { margin-bottom:14px; }
   .form-group label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
   .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box; font-family:inherit; }
@@ -67,6 +67,7 @@
   .icon-popup.open { display:grid; }
   .icon-popup span { font-size:18px; text-align:center; padding:4px; border-radius:5px; cursor:pointer; border:1px solid transparent; }
   .icon-popup span:hover { background:#f0f6ff; border-color:#4a90e2; }
+  .action-bar { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 14px; }
 </style>
 </head>
 <body>
@@ -102,7 +103,7 @@
       <div class="admin-tiles-grid">
         <div class="admin-tile" onclick="openAdminView('tilesView')">
           <div class="icon">🏠</div><h3>Manage Tiles</h3>
-          <p>Home tiles, sub-tiles (add/edit/copy/move, nested too), content mode and attached files.</p>
+          <p>Home tiles, sub-tiles (nested too), files & simulations.</p>
         </div>
         <div class="admin-tile" onclick="openAdminView('contentView')">
           <div class="icon">📚</div><h3>Quiz Content & Question Bank</h3>
@@ -110,7 +111,7 @@
         </div>
         <div class="admin-tile" onclick="openAdminView('explorerView')">
           <div class="icon">🌳</div><h3>Content Explorer</h3>
-          <p>Cascaded view from Tile → Subtile → Type/Media → Class → ... → Questions/Files.</p>
+          <p>Cascaded view of tiles, sub-tiles, questions and files.</p>
         </div>
       </div>
     </div>
@@ -122,7 +123,7 @@
         <h2>Manage Home Page Tiles & Sub-Tiles</h2>
 
         <div class="hierarchy-section">
-          <div class="hierarchy-title">Main Tiles (Home Page)</div>
+          <div class="hierarchy-title">1. Select Main Tile (Home Page)</div>
           <div class="added-items" id="list-home-tiles"></div>
           <div class="add-row">
             <input type="text" id="newHomeTileTitle" placeholder="Title (e.g., Practice Area)">
@@ -135,42 +136,51 @@
           </div>
         </div>
 
-        <!-- SUBTILES -->
         <div class="hierarchy-section" id="subTilesSection" style="display:none;">
-          <div class="hierarchy-title">Sub Tiles in <span id="selectedHomeTileName" style="color:#4a90e2;"></span></div>
+          <div class="hierarchy-title">2. Sub Tiles in <span id="selectedHomeTileName" style="color:#4a90e2;"></span></div>
           <div class="added-items" id="list-subtiles"></div>
 
-          <div class="add-row" style="margin-bottom:10px;">
-            <input type="text" id="newSubTileTitle" placeholder="Sub Title (e.g., Class 11)">
-            <div class="icon-input-wrap" style="max-width:130px;">
-              <input type="text" id="newSubTileIcon" placeholder="Icon">
-              <button type="button" class="icon-pick-btn" onclick="toggleIconPicker(event,'newSubTileIcon')">🎨</button>
-            </div>
-            <input type="text" id="newSubTileDesc" placeholder="Description">
-            <select id="newSubTileMode" onchange="toggleSubMode()" style="max-width:150px;">
-              <option value="quiz">Quiz Mode</option>
-              <option value="files">Files / Simulation Mode</option>
-            </select>
-            <select id="newSubTileType" style="max-width:140px;">
-              <option value="mcq">MCQ</option>
-              <option value="truefalse">True/False</option>
-              <option value="assertion">Assertion</option>
-              <option value="match">Match</option>
-              <option value="1mark">1 Mark</option>
-            </select>
+          <div class="action-bar">
+            <button class="btn btn-green" id="openAddSubTileBtn">➕ Add Sub-Tile</button>
+            <button class="btn btn-blue" id="openFilesBtn">📁 Files / Upload</button>
           </div>
 
-          <div class="add-row">
-            <label style="font-weight:600; font-size:13px; min-width:110px;">Add inside:</label>
-            <select id="newSubParentSelect" style="max-width:360px;"></select>
-            <button id="addSubTileBtn">+ Add Sub Tile</button>
+          <div id="addSubTileForm" class="edit-panel">
+            <div class="row">
+              <div class="form-group"><label>Sub-Tile Title</label><input type="text" id="newSubTileTitle" placeholder="e.g., Class 11"></div>
+              <div class="form-group"><label>Icon</label>
+                <div class="icon-input-wrap">
+                  <input type="text" id="newSubTileIcon" placeholder="Icon">
+                  <button type="button" class="icon-pick-btn" onclick="toggleIconPicker(event,'newSubTileIcon')">🎨</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group"><label>Description</label><input type="text" id="newSubTileDesc" placeholder="Short description"></div>
+            <div class="row">
+              <div class="form-group"><label>Content Mode</label>
+                <select id="newSubTileMode" onchange="toggleSubMode()">
+                  <option value="quiz">Quiz Mode</option>
+                  <option value="files">Files / Simulation Mode</option>
+                </select>
+              </div>
+              <div class="form-group" id="newTypeGroup"><label>Question Type (Quiz mode)</label>
+                <select id="newSubTileType">
+                  <option value="mcq">MCQ</option>
+                  <option value="truefalse">True/False</option>
+                  <option value="assertion">Assertion</option>
+                  <option value="match">Match</option>
+                  <option value="1mark">1 Mark</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-green" id="addSubTileBtn">Save Sub-Tile</button>
+            <button class="btn btn-gray" id="cancelAddSubTileBtn">Cancel</button>
+            <div id="subTileMsg" class="msg"></div>
           </div>
-          <div id="subTileMsg" class="msg"></div>
         </div>
 
-        <!-- FILES MANAGER -->
         <div class="hierarchy-section" id="subFilesSection" style="display:none;">
-          <div class="hierarchy-title">Files / Media / Simulations in <span id="selectedSubTileName" style="color:#0a7d32;"></span></div>
+          <div class="hierarchy-title">Files / Media in <span id="selectedSubTileName" style="color:#0a7d32;"></span></div>
           <div class="added-items" id="list-subfiles"></div>
           <div class="add-row">
             <input type="text" id="newFileTitle" placeholder="Title (e.g., Projectile Motion PhET)">
@@ -198,7 +208,6 @@
           <div id="fileMsg" class="msg"></div>
         </div>
 
-        <!-- EDIT PANEL -->
         <div id="editPanel" class="edit-panel">
           <h3 id="editPanelTitle" style="margin-top:0;">Edit Item</h3>
           <div class="row">
@@ -227,10 +236,6 @@
             </select>
           </div>
           <div class="form-group" id="editLinkGroup"><label>Link URL (Files mode)</label><input type="text" id="editLink"></div>
-          <div class="form-group" id="editParentGroup">
-            <label>Move to Parent</label>
-            <select id="editParentSelect"></select>
-          </div>
           <button class="btn btn-green" id="saveEditBtn">Update</button>
           <button class="btn btn-gray" id="cancelEditBtn">Cancel</button>
           <div id="editMsg" class="msg"></div>
@@ -408,27 +413,6 @@ function renderHomeTiles(){
   if(selectedHomeTile) renderSubTiles(); else document.getElementById('subTilesSection').style.display='none';
 }
 
-/* NEW: list ALL sub-tiles of the main tile (with indentation) */
-function buildParentOptions(mainTileId, currentSubId = null) {
-  const mainTitle = DB.home_tiles.find(t=>t.id===mainTileId)?.title || '';
-  const opts = [`<option value="__tile__">Main Tile: ${mainTitle}</option>`];
-
-  const children = DB.home_subtiles.filter(s => s.tile_id === mainTileId && s.id !== currentSubId);
-  children.forEach(s => {
-    const indent = s.parent_subtile_id ? '— ' : '';
-    opts.push(`<option value="${s.id}">${indent}Sub-Tile: ${s.title} (${s.id})</option>`);
-  });
-  return opts.join('');
-}
-
-function refreshNewSubParentSelect(){
-  const sel = document.getElementById('newSubParentSelect');
-  if(!sel || !selectedHomeTile) return;
-  sel.innerHTML = buildParentOptions(selectedHomeTile);
-  if (selectedSubTile) sel.value = selectedSubTile;
-  console.log('Add inside options:', sel.options.length, 'current value:', sel.value);
-}
-
 function renderSubTiles(){
   const sec=document.getElementById('subTilesSection'); const tile=DB.home_tiles.find(t=>t.id===selectedHomeTile);
   if(!tile){ sec.style.display='none'; return; }
@@ -437,7 +421,7 @@ function renderSubTiles(){
 
   const list=document.getElementById('list-subtiles'); list.innerHTML='';
   const allSubs=DB.home_subtiles.filter(s=>s.tile_id===selectedHomeTile);
-  if(!allSubs.length) list.innerHTML='<span class="empty-text">No sub tiles yet.</span>';
+  if(!allSubs.length) list.innerHTML='<span class="empty-text">No sub tiles yet. Click "Add Sub-Tile".</span>';
 
   function renderBranch(parentId, indent){
     allSubs.filter(s => (s.parent_subtile_id || null) === parentId).forEach(s=>{
@@ -454,8 +438,8 @@ function renderSubTiles(){
   }
   renderBranch(null, 0);
 
-  refreshNewSubParentSelect();
-  renderSubFiles();
+  document.getElementById('subFilesSection').style.display='none';
+  document.getElementById('addSubTileForm').style.display='none';
 }
 
 window.selectHomeTile = id => { selectedHomeTile=id; selectedSubTile=null; renderHomeTiles(); };
@@ -463,14 +447,18 @@ window.selectHomeTile = id => { selectedHomeTile=id; selectedSubTile=null; rende
 window.selectSubTile = id => {
   selectedSubTile = id;
   renderSubTiles();
-  const sel = document.getElementById('newSubParentSelect');
-  if (sel) sel.value = id;
+  // show sub-tile details and file panel
+  renderSelectedSubInfo();
 };
 
-function renderSubFiles(){
+function renderSelectedSubInfo(){
   const sec=document.getElementById('subFilesSection');
   const sub = DB.home_subtiles.find(s=>s.id===selectedSubTile);
-  if(!sub || (sub.content_mode||'quiz') !== 'files'){ sec.style.display='none'; return; }
+  if(!sub){ sec.style.display='none'; return; }
+  if((sub.content_mode||'quiz') !== 'files'){
+    sec.style.display='none';
+    return;
+  }
   sec.style.display='block';
   document.getElementById('selectedSubTileName').textContent = sub.title;
   const list=document.getElementById('list-subfiles'); list.innerHTML='';
@@ -489,8 +477,35 @@ window.viewFile = id => { const f=DB.subtile_files.find(x=>x.id===id); if(f) win
 
 function toggleSubMode(){
   const mode=document.getElementById('newSubTileMode').value;
-  document.getElementById('newSubTileType').style.display = mode==='quiz' ? 'inline-block' : 'none';
+  document.getElementById('newTypeGroup').style.display = mode==='quiz' ? 'block' : 'none';
 }
+
+/* Action buttons */
+document.getElementById('openAddSubTileBtn').onclick = () => {
+  const form=document.getElementById('addSubTileForm');
+  form.style.display = form.style.display==='block' ? 'none' : 'block';
+  if(form.style.display==='block'){
+    document.getElementById('newSubTileTitle').value='';
+    document.getElementById('newSubTileIcon').value='';
+    document.getElementById('newSubTileDesc').value='';
+    toggleSubMode();
+  }
+};
+
+document.getElementById('openFilesBtn').onclick = () => {
+  const sub = DB.home_subtiles.find(s=>s.id===selectedSubTile);
+  if(!sub){ alert('Select a sub-tile first (click a sub-tile badge).'); return; }
+  if((sub.content_mode||'quiz') !== 'files'){
+    alert('This sub-tile is not in Files mode. Edit it and set Content Mode = Files, then use Files.');
+    return;
+  }
+  renderSelectedSubInfo();
+  document.getElementById('subFilesSection').scrollIntoView({behavior:'smooth'});
+};
+
+document.getElementById('cancelAddSubTileBtn').onclick = () => {
+  document.getElementById('addSubTileForm').style.display='none';
+};
 
 document.getElementById('addHomeTileBtn').addEventListener('click', async ()=>{
   const title=document.getElementById('newHomeTileTitle').value.trim();
@@ -503,6 +518,7 @@ document.getElementById('addHomeTileBtn').addEventListener('click', async ()=>{
   fetchAll();
 });
 
+/* Save new sub-tile: parent is auto-decided by selectedSubTile */
 document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
   if(!selectedHomeTile) return alert('Select a main tile first');
   const title=document.getElementById('newSubTileTitle').value.trim();
@@ -510,10 +526,10 @@ document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
   const desc=document.getElementById('newSubTileDesc').value.trim();
   const mode=document.getElementById('newSubTileMode').value;
   const qtype=mode==='quiz' ? document.getElementById('newSubTileType').value : null;
-  const parentVal=document.getElementById('newSubParentSelect').value;
   if(!title) return alert('Sub tile title required');
 
-  const parent_subtile_id = parentVal === '__tile__' ? null : parentVal;
+  const parent_subtile_id = selectedSubTile || null;
+
   const payload = {
     id: makeId('sub'),
     tile_id: selectedHomeTile,
@@ -533,9 +549,10 @@ document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
     alert('Insert failed: ' + error.message);
     return;
   }
-  alert('Inserted! parent_subtile_id = ' + (parent_subtile_id || 'TOP LEVEL'));
-  showMsg('subTileMsg', 'Sub-tile added' + (parent_subtile_id ? ' inside selected parent' : ' at top level'), true);
+  alert('Inserted! ' + (parent_subtile_id ? 'Inside selected sub-tile' : 'At top level of ' + selectedHomeTile));
+  showMsg('subTileMsg', 'Sub-tile added' + (parent_subtile_id ? ' inside selected sub-tile' : ' at top level'), true);
   document.getElementById('newSubTileTitle').value=''; document.getElementById('newSubTileIcon').value=''; document.getElementById('newSubTileDesc').value='';
+  document.getElementById('addSubTileForm').style.display='none';
   fetchAll();
 });
 
@@ -552,14 +569,10 @@ window.editTile = (e, table, id) => {
   document.getElementById('editModeGroup').style.display = isSub?'block':'none';
   document.getElementById('editTypeGroup').style.display = isSub?'block':'none';
   document.getElementById('editLinkGroup').style.display = isSub?'block':'none';
-  document.getElementById('editParentGroup').style.display = isSub?'block':'none';
   if(isSub){
     document.getElementById('editMode').value = item.content_mode || 'quiz';
     document.getElementById('editType').value = item.question_type || 'mcq';
     document.getElementById('editLink').value = item.link_url || '';
-    const parentSel = document.getElementById('editParentSelect');
-    parentSel.innerHTML = buildParentOptions(item.tile_id, item.id);
-    parentSel.value = item.parent_subtile_id || '__tile__';
   }
 };
 
@@ -573,8 +586,6 @@ document.getElementById('saveEditBtn').addEventListener('click', async ()=>{
     payload.content_mode=document.getElementById('editMode').value;
     payload.question_type = payload.content_mode==='quiz' ? document.getElementById('editType').value : null;
     payload.link_url = document.getElementById('editLink').value.trim() || (payload.content_mode==='files'?'viewer.html':(payload.question_type?'quiz.html':'#'));
-    const pv = document.getElementById('editParentSelect').value;
-    payload.parent_subtile_id = pv === '__tile__' ? null : pv;
   }
   console.log('Updating', editing.kind, editing.id, payload);
   const { error } = await supabaseClient.from(editing.kind).update(payload).eq('id',editing.id);
@@ -595,15 +606,7 @@ window.copyTile = async (e, table, id)=>{
   fetchAll();
 };
 window.copySubTile = window.copyTile;
-window.moveSubTile = async (e, id)=>{
-  e.stopPropagation(); const item=DB.home_subtiles.find(x=>x.id===id); if(!item) return;
-  const targetId = prompt('Enter target Main Tile ID (available: '+DB.home_tiles.map(t=>t.id).join(', ')+')', item.tile_id);
-  if(!targetId || targetId===item.tile_id) return;
-  if(!DB.home_tiles.some(t=>t.id===targetId)) return alert('Target tile ID not found');
-  const { error } = await supabaseClient.from('home_subtiles').update({tile_id:targetId, parent_subtile_id:null}).eq('id',id);
-  if (error) alert('Move failed: ' + error.message);
-  fetchAll();
-};
+
 window.deleteTile = async (e, table, id)=>{
   e.stopPropagation(); if(!confirm('Delete this item and its children?')) return;
   const { error } = await supabaseClient.from(table).delete().eq('id',id);
