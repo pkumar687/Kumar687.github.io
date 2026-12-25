@@ -28,6 +28,7 @@
   .add-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .add-row input, .add-row select { flex:1; min-width:110px; padding:8px 10px; border:1px solid #ccc; border-radius:6px; font-size:13px; }
   .add-row button { padding:8px 14px; background:#0a7d32; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px; font-weight:bold; }
+  .add-row button:disabled { background:#999; cursor:not-allowed; }
   .form-group { margin-bottom:14px; }
   .form-group label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
   .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box; font-family:inherit; }
@@ -62,11 +63,7 @@
   .icon-input-wrap { display:flex; gap:6px; align-items:center; }
   .icon-input-wrap input { flex:1; }
   .icon-pick-btn { padding:8px 10px; border:1px solid #4a90e2; background:#f0f6ff; color:#0a58ca; border-radius:6px; cursor:pointer; font-size:15px; line-height:1; }
-  .icon-popup {
-    display:none; position:fixed; z-index:20000; background:#fff; border:1px solid #ccc;
-    border-radius:10px; padding:8px; box-shadow:0 8px 24px rgba(0,0,0,0.22);
-    width:220px; grid-template-columns:repeat(6, 1fr); gap:4px;
-  }
+  .icon-popup { display:none; position:fixed; z-index:20000; background:#fff; border:1px solid #ccc; border-radius:10px; padding:8px; box-shadow:0 8px 24px rgba(0,0,0,0.22); width:220px; grid-template-columns:repeat(6, 1fr); gap:4px; }
   .icon-popup.open { display:grid; }
   .icon-popup span { font-size:18px; text-align:center; padding:4px; border-radius:5px; cursor:pointer; border:1px solid transparent; }
   .icon-popup span:hover { background:#f0f6ff; border-color:#4a90e2; }
@@ -105,7 +102,7 @@
       <div class="admin-tiles-grid">
         <div class="admin-tile" onclick="openAdminView('tilesView')">
           <div class="icon">🏠</div><h3>Manage Tiles</h3>
-          <p>Home tiles, sub-tiles, content mode (Quiz vs Files/Simulations) and attached files.</p>
+          <p>Home tiles, sub-tiles (add/edit/copy/move, nested too), content mode and attached files.</p>
         </div>
         <div class="admin-tile" onclick="openAdminView('contentView')">
           <div class="icon">📚</div><h3>Quiz Content & Question Bank</h3>
@@ -123,6 +120,7 @@
       <button class="btn btn-gray" onclick="openAdminView('adminHomeView')" style="margin-bottom:12px;">⬅ Back to Admin Tiles</button>
       <div class="panel">
         <h2>Manage Home Page Tiles & Sub-Tiles</h2>
+
         <div class="hierarchy-section">
           <div class="hierarchy-title">Main Tiles (Home Page)</div>
           <div class="added-items" id="list-home-tiles"></div>
@@ -137,11 +135,13 @@
           </div>
         </div>
 
+        <!-- SUBTILES -->
         <div class="hierarchy-section" id="subTilesSection" style="display:none;">
           <div class="hierarchy-title">Sub Tiles in <span id="selectedHomeTileName" style="color:#4a90e2;"></span></div>
           <div class="added-items" id="list-subtiles"></div>
-          <div class="add-row">
-            <input type="text" id="newSubTileTitle" placeholder="Sub Title (e.g., Physics)">
+
+          <div class="add-row" style="margin-bottom:10px;">
+            <input type="text" id="newSubTileTitle" placeholder="Sub Title (e.g., Class 11)">
             <div class="icon-input-wrap" style="max-width:130px;">
               <input type="text" id="newSubTileIcon" placeholder="Icon">
               <button type="button" class="icon-pick-btn" onclick="toggleIconPicker(event,'newSubTileIcon')">🎨</button>
@@ -158,11 +158,16 @@
               <option value="match">Match</option>
               <option value="1mark">1 Mark</option>
             </select>
+          </div>
+
+          <div class="add-row">
+            <label style="font-weight:600; font-size:13px; min-width:110px;">Add inside:</label>
+            <select id="newSubParentSelect" style="max-width:360px;"></select>
             <button id="addSubTileBtn">+ Add Sub Tile</button>
           </div>
         </div>
 
-        <!-- FILES MANAGER (appears when a file-mode subtile is selected) -->
+        <!-- FILES MANAGER -->
         <div class="hierarchy-section" id="subFilesSection" style="display:none;">
           <div class="hierarchy-title">Files / Media / Simulations in <span id="selectedSubTileName" style="color:#0a7d32;"></span></div>
           <div class="added-items" id="list-subfiles"></div>
@@ -192,6 +197,7 @@
           <div id="fileMsg" class="msg"></div>
         </div>
 
+        <!-- EDIT PANEL -->
         <div id="editPanel" class="edit-panel">
           <h3 id="editPanelTitle" style="margin-top:0;">Edit Item</h3>
           <div class="row">
@@ -220,6 +226,10 @@
             </select>
           </div>
           <div class="form-group" id="editLinkGroup"><label>Link URL (Files mode)</label><input type="text" id="editLink"></div>
+          <div class="form-group" id="editParentGroup">
+            <label>Move to Parent</label>
+            <select id="editParentSelect"></select>
+          </div>
           <button class="btn btn-green" id="saveEditBtn">Update</button>
           <button class="btn btn-gray" id="cancelEditBtn">Cancel</button>
         </div>
@@ -338,15 +348,13 @@ function toggleIconPicker(e, targetId){
   if(pop.classList.contains('open') && activeIconTargetId===targetId){ pop.classList.remove('open'); activeIconTargetId=null; return; }
   activeIconTargetId=targetId;
   const rect=e.currentTarget.getBoundingClientRect();
-  let left=rect.left + window.scrollX - 170;
-  if(left < 8) left = 8;
-  let top=rect.bottom + 6;
-  if(top + 220 > window.innerHeight) top = rect.top - 220;
+  let left=rect.left + window.scrollX - 170; if(left<8) left=8;
+  let top=rect.bottom + 6; if(top+220>window.innerHeight) top=rect.top-220;
   pop.style.left=left+'px'; pop.style.top=top+'px';
   pop.classList.add('open');
 }
 window.toggleIconPicker=toggleIconPicker;
-document.addEventListener('click', (e)=>{ const pop=document.getElementById('iconPopup'); if(pop.classList.contains('open') && !pop.contains(e.target)){ pop.classList.remove('open'); activeIconTargetId=null; } });
+document.addEventListener('click', e=>{ const pop=document.getElementById('iconPopup'); if(pop.classList.contains('open') && !pop.contains(e.target)){ pop.classList.remove('open'); activeIconTargetId=null; } });
 window.addEventListener('scroll', ()=>{ document.getElementById('iconPopup').classList.remove('open'); activeIconTargetId=null; });
 
 function openAdminView(id){ document.querySelectorAll('.subview').forEach(v=>v.classList.remove('active')); document.getElementById(id).classList.add('active'); if(id==='explorerView') renderTree(); }
@@ -383,7 +391,7 @@ async function fetchAll(){
   renderHomeTiles(); renderHierarchy(); populateTypeSelect(); renderTree();
 }
 
-/* HOME TILES */
+/* ---------- HOME TILES ---------- */
 function renderHomeTiles(){
   const list=document.getElementById('list-home-tiles'); list.innerHTML='';
   if(!DB.home_tiles.length) list.innerHTML='<span class="empty-text">No main tiles yet.</span>';
@@ -397,26 +405,51 @@ function renderHomeTiles(){
   });
   if(selectedHomeTile) renderSubTiles(); else document.getElementById('subTilesSection').style.display='none';
 }
+
+function buildParentOptions(mainTileId, currentSubId = null) {
+  const mainTitle = DB.home_tiles.find(t=>t.id===mainTileId)?.title || '';
+  const opts = [`<option value="__tile__">Main Tile: ${mainTitle}</option>`];
+  DB.home_subtiles
+    .filter(s => s.tile_id === mainTileId && s.id !== currentSubId)
+    .forEach(s => opts.push(`<option value="${s.id}">Sub-Tile: ${s.title}</option>`));
+  return opts.join('');
+}
+
+function refreshNewSubParentSelect(){
+  const sel = document.getElementById('newSubParentSelect');
+  if(!sel || !selectedHomeTile) return;
+  sel.innerHTML = buildParentOptions(selectedHomeTile);
+}
+
 function renderSubTiles(){
   const sec=document.getElementById('subTilesSection'); const tile=DB.home_tiles.find(t=>t.id===selectedHomeTile);
   if(!tile){ sec.style.display='none'; return; }
-  sec.style.display='block'; document.getElementById('selectedHomeTileName').textContent=tile.title;
+  sec.style.display='block';
+  document.getElementById('selectedHomeTileName').textContent=tile.title;
+
   const list=document.getElementById('list-subtiles'); list.innerHTML='';
-  const subs=DB.home_subtiles.filter(s=>s.tile_id===selectedHomeTile);
-  if(!subs.length) list.innerHTML='<span class="empty-text">No sub tiles yet.</span>';
-  subs.forEach(s=>{
-    const mode = s.content_mode || 'quiz';
-    const info = mode === 'files' ? 'Files/Sim' : (s.question_type||'quiz');
-    list.innerHTML += `<div class="item-badge ${selectedSubTile===s.id?'active':''}" onclick="selectSubTile('${s.id}')">
-      ${s.icon||''} ${s.title} <small style="color:#888">(${info})</small>
-      <span class="act" onclick="editTile(event,'home_subtiles','${s.id}')" title="Edit">✏️</span>
-      <span class="act" onclick="copySubTile(event,'${s.id}')" title="Copy">⧉</span>
-      <span class="act" onclick="moveSubTile(event,'${s.id}')" title="Move">⇄</span>
-      <span class="del" onclick="deleteTile(event,'home_subtiles','${s.id}')" title="Delete">×</span>
-    </div>`;
-  });
+  const allSubs=DB.home_subtiles.filter(s=>s.tile_id===selectedHomeTile);
+  if(!allSubs.length) list.innerHTML='<span class="empty-text">No sub tiles yet.</span>';
+
+  function renderBranch(parentId, indent){
+    allSubs.filter(s => (s.parent_subtile_id || null) === parentId).forEach(s=>{
+      const mode = s.content_mode || 'quiz';
+      const info = mode === 'files' ? 'Files/Sim' : (s.question_type||'quiz');
+      list.innerHTML += `<div class="item-badge ${selectedSubTile===s.id?'active':''}" style="margin-left:${indent}px" onclick="selectSubTile('${s.id}')">
+        ${s.icon||''} ${s.title} <small style="color:#888">(${info})</small>
+        <span class="act" onclick="editTile(event,'home_subtiles','${s.id}')" title="Edit">✏️</span>
+        <span class="act" onclick="copySubTile(event,'${s.id}')" title="Copy">⧉</span>
+        <span class="del" onclick="deleteTile(event,'home_subtiles','${s.id}')" title="Delete">×</span>
+      </div>`;
+      renderBranch(s.id, indent + 24);
+    });
+  }
+  renderBranch(null, 0);
+
+  refreshNewSubParentSelect();
   renderSubFiles();
 }
+
 window.selectHomeTile = id => { selectedHomeTile=id; selectedSubTile=null; renderHomeTiles(); };
 window.selectSubTile = id => { selectedSubTile=id; renderSubTiles(); };
 
@@ -442,7 +475,7 @@ window.viewFile = id => { const f=DB.subtile_files.find(x=>x.id===id); if(f) win
 
 function toggleSubMode(){
   const mode=document.getElementById('newSubTileMode').value;
-  document.getElementById('newSubTileType').style.display = mode==='quiz' ? 'block' : 'none';
+  document.getElementById('newSubTileType').style.display = mode==='quiz' ? 'inline-block' : 'none';
 }
 
 document.getElementById('addHomeTileBtn').addEventListener('click', async ()=>{
@@ -462,11 +495,16 @@ document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
   const desc=document.getElementById('newSubTileDesc').value.trim();
   const mode=document.getElementById('newSubTileMode').value;
   const qtype=mode==='quiz' ? document.getElementById('newSubTileType').value : null;
+  const parentVal=document.getElementById('newSubParentSelect').value;
   if(!title) return alert('Sub tile title required');
+
   await supabaseClient.from('home_subtiles').insert([{
-    id:makeId('sub'), tile_id:selectedHomeTile, title, icon, description:desc,
+    id:makeId('sub'), tile_id:selectedHomeTile,
+    parent_subtile_id: parentVal==='__tile__' ? null : parentVal,
+    title, icon, description:desc,
     link_url: mode==='quiz' ? (qtype?'quiz.html':'#') : 'viewer.html',
-    question_type:qtype, content_mode:mode, sort_order:DB.home_subtiles.length+1, is_active:true
+    question_type:qtype, content_mode:mode,
+    sort_order:DB.home_subtiles.length+1, is_active:true
   }]);
   document.getElementById('newSubTileTitle').value=''; document.getElementById('newSubTileIcon').value=''; document.getElementById('newSubTileDesc').value='';
   fetchAll();
@@ -481,13 +519,18 @@ window.editTile = (e, table, id) => {
   document.getElementById('editTitle').value=item.title||'';
   document.getElementById('editIcon').value=item.icon||'';
   document.getElementById('editDesc').value=item.description||'';
-  document.getElementById('editModeGroup').style.display = table==='home_subtiles'?'block':'none';
-  document.getElementById('editTypeGroup').style.display = table==='home_subtiles'?'block':'none';
-  document.getElementById('editLinkGroup').style.display = table==='home_subtiles'?'block':'none';
-  if(table==='home_subtiles'){
+  const isSub = table === 'home_subtiles';
+  document.getElementById('editModeGroup').style.display = isSub?'block':'none';
+  document.getElementById('editTypeGroup').style.display = isSub?'block':'none';
+  document.getElementById('editLinkGroup').style.display = isSub?'block':'none';
+  document.getElementById('editParentGroup').style.display = isSub?'block':'none';
+  if(isSub){
     document.getElementById('editMode').value = item.content_mode || 'quiz';
     document.getElementById('editType').value = item.question_type || 'mcq';
     document.getElementById('editLink').value = item.link_url || '';
+    const parentSel = document.getElementById('editParentSelect');
+    parentSel.innerHTML = buildParentOptions(item.tile_id, item.id);
+    parentSel.value = item.parent_subtile_id || '__tile__';
   }
 };
 
@@ -499,8 +542,10 @@ document.getElementById('saveEditBtn').addEventListener('click', async ()=>{
   const payload={title,icon,description:desc};
   if(editing.kind==='home_subtiles'){
     payload.content_mode=document.getElementById('editMode').value;
-    payload.question_type=payload.content_mode==='quiz' ? document.getElementById('editType').value : null;
-    payload.link_url=document.getElementById('editLink').value.trim() || (payload.content_mode==='files'?'viewer.html':(payload.question_type?'quiz.html':'#'));
+    payload.question_type = payload.content_mode==='quiz' ? document.getElementById('editType').value : null;
+    payload.link_url = document.getElementById('editLink').value.trim() || (payload.content_mode==='files'?'viewer.html':(payload.question_type?'quiz.html':'#'));
+    const pv = document.getElementById('editParentSelect').value;
+    payload.parent_subtile_id = pv === '__tile__' ? null : pv;
   }
   await supabaseClient.from(editing.kind).update(payload).eq('id',editing.id);
   editing={kind:null,id:null}; document.getElementById('editPanel').style.display='none'; fetchAll();
@@ -528,7 +573,7 @@ window.deleteTile = async (e, table, id)=>{
   fetchAll();
 };
 
-/* FILE/MEDIA ADD & UPLOAD */
+/* FILES ADD/UPLOAD */
 document.getElementById('addFileLinkBtn').addEventListener('click', async ()=>{
   if(!selectedSubTile) return showMsg('fileMsg','Select a sub-tile first',false);
   const title=document.getElementById('newFileTitle').value.trim();
@@ -547,7 +592,7 @@ document.getElementById('uploadFileBtn').addEventListener('click', async ()=>{
   if(!file) return showMsg('fileMsg','Choose a file to upload',false);
   const title=document.getElementById('uploadTitle').value.trim() || file.name;
   const ext=(file.name.split('.').pop()||'link').toLowerCase();
-  const typeMap={pdf:'pdf',doc:'doc',docx:'doc',ppt:'ppt',pptx:'ppt',xls:'xls',xlsx:'xls',png:'image',jpg:'image',jpeg:'image',gif:'image',webp:'image',mp4:'video',webm:'video',html:'html',htm:'html',java:'java'};
+  const typeMap={pdf:'pdf',doc:'doc',docx:'doc',ppt:'ppt',pptx:'ppt',xls:'xls',xlsx:'xls',png:'image',jpg:'image',jpeg:'image',gif:'image',webp:'image',mp4:'video',webm:'video',html:'html',htm:'html',java:'java',txt:'txt'};
   const ftype=typeMap[ext] || 'link';
   const path=`${selectedSubTile}/${Date.now()}_${file.name}`;
   const { error: upErr } = await supabaseClient.storage.from('subtile-files').upload(path, file);
@@ -660,55 +705,62 @@ function renderTree(){
     const subs=DB.home_subtiles.filter(s=>s.tile_id===tile.id);
     let html=`<details open><summary>🏠 Tile: ${tile.icon||''} ${tile.title} <small>(${tile.id})</small></summary>`;
 
-    subs.forEach(sub=>{
-      const mode=sub.content_mode||'quiz';
-      const qtype=sub.question_type;
-      html+=`<details><summary>🔸 Subtile: ${sub.icon||''} ${sub.title} ${mode==='files'?'— Files/Simulation':`— Type: <b>${qtype||'none'}</b>`}</summary>`;
+    function renderSubBranch(parentId, depthHtml){
+      DB.home_subtiles.filter(s=>s.tile_id===tile.id && (s.parent_subtile_id||null)===parentId).forEach(sub=>{
+        const mode=sub.content_mode||'quiz';
+        const qtype=sub.question_type;
+        let block=`<details><summary>🔸 Subtile: ${sub.icon||''} ${sub.title} ${mode==='files'?'— Files/Simulation':`— Type: <b>${qtype||'none'}</b>`}</summary>`;
 
-      if(mode==='files'){
-        const files=DB.subtile_files.filter(f=>f.subtile_id===sub.id);
-        if(!files.length) html+=`<div class="qrow" style="color:#888;">No files attached yet.</div>`;
-        files.forEach(f=>{
-          html+=`<div class="qrow"><span class="qtxt">• ${f.title}</span><span class="qtype">${f.file_type||'link'}</span>
-            <button class="btn btn-blue" onclick="viewFile('${f.id}')">Open</button>
-            <button class="btn btn-red" onclick="deleteSubFile(event,'${f.id}')">×</button></div>`;
-        });
-      } else if(!qtype){
-        html+=`<div class="qrow" style="color:#c0392b;">No question type selected for this sub-tile. Edit the sub-tile and choose MCQ / True-False etc.</div>`;
-      } else {
-        DB.classes.forEach(cls=>{
-          html+=`<details><summary>📁 Class: ${cls.title}</summary>`;
-          DB.subjects.filter(s=>s.class_id===cls.id).forEach(subj=>{
-            html+=`<details><summary>📚 Subject: ${subj.title}</summary>`;
-            DB.chapters.filter(c=>c.subject_id===subj.id).forEach(ch=>{
-              html+=`<details><summary>📖 Chapter: ${ch.title}</summary>`;
-              DB.topics.filter(tp=>tp.chapter_id===ch.id).forEach(tp=>{
-                html+=`<details><summary>🔹 Topic: ${tp.title}</summary>`;
-                DB.quizzes.filter(qz=>qz.topic_id===tp.id).forEach(qz=>{
-                  const qs=DB.questions.filter(q=>q.quiz_id===qz.id && q.question_type===qtype);
-                  if(qs.length === 0) return;
-                  html+=`<details><summary>📝 Quiz: ${qz.title} (${qs.length} Q)</summary>`;
-                  qs.forEach(q=>{
-                    html+=`<div class="qrow"><span class="qtxt">• ${q.q_en}</span><span class="qtype">${q.question_type||'mcq'}</span>
-                      <button class="btn btn-blue" onclick="moveQuestion('${q.id}')">⇄ Move</button>
-                      <button class="btn btn-green" onclick="copyQuestion('${q.id}')">⧉ Copy</button>
-                      <button class="btn btn-red" onclick="deleteQuestion('${q.id}')">×</button></div>`;
-                  });
-                  html+=`</details>`;
-                });
-                html+=`</details>`;
-              });
-              html+=`</details>`;
-            });
-            html+=`</details>`;
+        if(mode==='files'){
+          const files=DB.subtile_files.filter(f=>f.subtile_id===sub.id);
+          if(!files.length) block+=`<div class="qrow" style="color:#888;">No files attached yet.</div>`;
+          files.forEach(f=>{
+            block+=`<div class="qrow"><span class="qtxt">• ${f.title}</span><span class="qtype">${f.file_type||'link'}</span>
+              <button class="btn btn-blue" onclick="viewFile('${f.id}')">Open</button>
+              <button class="btn btn-red" onclick="deleteSubFile(event,'${f.id}')">×</button></div>`;
           });
-          html+=`</details>`;
-        });
-      }
-      html+=`</details>`;
-    });
-    html+=`</details>`;
-    container.innerHTML+=html;
+        } else if(!qtype){
+          block+=`<div class="qrow" style="color:#c0392b;">No question type selected.</div>`;
+        } else {
+          DB.classes.forEach(cls=>{
+            block+=`<details><summary>📁 Class: ${cls.title}</summary>`;
+            DB.subjects.filter(s=>s.class_id===cls.id).forEach(subj=>{
+              block+=`<details><summary>📚 Subject: ${subj.title}</summary>`;
+              DB.chapters.filter(c=>c.subject_id===subj.id).forEach(ch=>{
+                block+=`<details><summary>📖 Chapter: ${ch.title}</summary>`;
+                DB.topics.filter(tp=>tp.chapter_id===ch.id).forEach(tp=>{
+                  block+=`<details><summary>🔹 Topic: ${tp.title}</summary>`;
+                  DB.quizzes.filter(qz=>qz.topic_id===tp.id).forEach(qz=>{
+                    const qs=DB.questions.filter(q=>q.quiz_id===qz.id && q.question_type===qtype);
+                    if(qs.length===0) return;
+                    block+=`<details><summary>📝 Quiz: ${qz.title} (${qs.length} Q)</summary>`;
+                    qs.forEach(q=>{
+                      block+=`<div class="qrow"><span class="qtxt">• ${q.q_en}</span><span class="qtype">${q.question_type||'mcq'}</span>
+                        <button class="btn btn-blue" onclick="moveQuestion('${q.id}')">⇄ Move</button>
+                        <button class="btn btn-green" onclick="copyQuestion('${q.id}')">⧉ Copy</button>
+                        <button class="btn btn-red" onclick="deleteQuestion('${q.id}')">×</button></div>`;
+                    });
+                    block+=`</details>`;
+                  });
+                  block+=`</details>`;
+                });
+                block+=`</details>`;
+              });
+              block+=`</details>`;
+            });
+            block+=`</details>`;
+          });
+        }
+        block+=`</details>`;
+        depthHtml += block;
+        renderSubBranch(sub.id, depthHtml);
+      });
+    }
+    let branchHtml='';
+    renderSubBranch(null, branchHtml);
+    html += branchHtml;
+    html += `</details>`;
+    container.innerHTML += html;
   });
 }
 
@@ -727,7 +779,7 @@ document.getElementById('downloadReportBtn').addEventListener('click', ()=>{
     `## STATS\nClasses:${DB.classes.length} Subjects:${DB.subjects.length} Chapters:${DB.chapters.length} Topics:${DB.topics.length} Quizzes:${DB.quizzes.length} Questions:${DB.questions.length}\n`+
     `Home Tiles:${DB.home_tiles.length} SubTiles:${DB.home_subtiles.length} Files:${DB.subtile_files.length}\n\n## HOME TILES\n`+
     DB.home_tiles.map(t=>`- ${t.icon||''} ${t.title} (${t.id})`).join('\n')+
-    `\n\n## SUBTILES\n`+DB.home_subtiles.map(s=>`- [${s.tile_id}] ${s.icon||''} ${s.title} mode=${s.content_mode||'quiz'} type=${s.question_type||''}`).join('\n');
+    `\n\n## SUBTILES\n`+DB.home_subtiles.map(s=>`- [${s.tile_id}] ${s.icon||''} ${s.title} parent=${s.parent_subtile_id||'tile'} mode=${s.content_mode||'quiz'} type=${s.question_type||''}`).join('\n');
   document.getElementById('reportText').value=report; document.getElementById('reportModal').style.display='flex';
 });
 document.getElementById('closeModalBtn').addEventListener('click', ()=>document.getElementById('reportModal').style.display='none');
