@@ -23,7 +23,6 @@
   .added-items { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; min-height:28px; }
   .item-badge { background:#eef2f5; border:1px solid #d0d7de; padding:6px 10px; border-radius:20px; font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; }
   .item-badge.active { background:#ddf4ff; border-color:#4a90e2; }
-  .item-badge.child { border-left:3px solid #4a90e2; }
   .item-badge .act { cursor:pointer; font-size:13px; opacity:.8; }
   .item-badge span.del { color:#c0392b; cursor:pointer; font-weight:bold; }
   .add-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
@@ -68,6 +67,7 @@
   .icon-popup span { font-size:18px; text-align:center; padding:4px; border-radius:5px; cursor:pointer; border:1px solid transparent; }
   .icon-popup span:hover { background:#f0f6ff; border-color:#4a90e2; }
   .action-bar { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 14px; }
+  .parent-banner { background:#e8f5e9; color:#1b5e20; padding:8px 12px; border-radius:6px; font-size:13px; font-weight:600; margin-bottom:10px; border:1px solid #c8e6c9; }
 </style>
 </head>
 <body>
@@ -146,6 +146,8 @@
           </div>
 
           <div id="addSubTileForm" class="edit-panel">
+            <div id="parentBanner" class="parent-banner"></div>
+
             <div class="row">
               <div class="form-group"><label>Sub-Tile Title</label><input type="text" id="newSubTileTitle" placeholder="e.g., Class 11"></div>
               <div class="form-group"><label>Icon</label>
@@ -156,6 +158,12 @@
               </div>
             </div>
             <div class="form-group"><label>Description</label><input type="text" id="newSubTileDesc" placeholder="Short description"></div>
+
+            <div class="form-group">
+              <label>Add as child of (Parent)</label>
+              <select id="subParentSelect"></select>
+            </div>
+
             <div class="row">
               <div class="form-group"><label>Content Mode</label>
                 <select id="newSubTileMode" onchange="toggleSubMode()">
@@ -413,6 +421,17 @@ function renderHomeTiles(){
   if(selectedHomeTile) renderSubTiles(); else document.getElementById('subTilesSection').style.display='none';
 }
 
+function buildParentOptions(mainTileId){
+  const mainTitle = DB.home_tiles.find(t=>t.id===mainTileId)?.title || '';
+  const opts = [`<option value="__tile__">Main Tile: ${mainTitle} (top level)</option>`];
+  const children = DB.home_subtiles.filter(s => s.tile_id === mainTileId);
+  children.forEach(s => {
+    const indent = s.parent_subtile_id ? '— ' : '';
+    opts.push(`<option value="${s.id}">${indent}Sub-Tile: ${s.title}</option>`);
+  });
+  return opts.join('');
+}
+
 function renderSubTiles(){
   const sec=document.getElementById('subTilesSection'); const tile=DB.home_tiles.find(t=>t.id===selectedHomeTile);
   if(!tile){ sec.style.display='none'; return; }
@@ -438,8 +457,9 @@ function renderSubTiles(){
   }
   renderBranch(null, 0);
 
-  document.getElementById('subFilesSection').style.display='none';
+  // reset add-sub-tile form state
   document.getElementById('addSubTileForm').style.display='none';
+  document.getElementById('subFilesSection').style.display='none';
 }
 
 window.selectHomeTile = id => { selectedHomeTile=id; selectedSubTile=null; renderHomeTiles(); };
@@ -447,7 +467,6 @@ window.selectHomeTile = id => { selectedHomeTile=id; selectedSubTile=null; rende
 window.selectSubTile = id => {
   selectedSubTile = id;
   renderSubTiles();
-  // show sub-tile details and file panel
   renderSelectedSubInfo();
 };
 
@@ -488,6 +507,21 @@ document.getElementById('openAddSubTileBtn').onclick = () => {
     document.getElementById('newSubTileTitle').value='';
     document.getElementById('newSubTileIcon').value='';
     document.getElementById('newSubTileDesc').value='';
+
+    const parentSel = document.getElementById('subParentSelect');
+    parentSel.innerHTML = buildParentOptions(selectedHomeTile);
+
+    if(selectedSubTile){
+      parentSel.value = selectedSubTile;
+      const parentSub = DB.home_subtiles.find(s=>s.id===selectedSubTile);
+      document.getElementById('parentBanner').textContent =
+        'Adding inside selected sub-tile: ' + (parentSub ? parentSub.title : selectedSubTile);
+    } else {
+      parentSel.value = '__tile__';
+      const mainTile = DB.home_tiles.find(t=>t.id===selectedHomeTile);
+      document.getElementById('parentBanner').textContent =
+        'Adding at top level of Main Tile: ' + (mainTile ? mainTile.title : '');
+    }
     toggleSubMode();
   }
 };
@@ -518,7 +552,7 @@ document.getElementById('addHomeTileBtn').addEventListener('click', async ()=>{
   fetchAll();
 });
 
-/* Save new sub-tile: parent is auto-decided by selectedSubTile */
+/* Save new sub-tile */
 document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
   if(!selectedHomeTile) return alert('Select a main tile first');
   const title=document.getElementById('newSubTileTitle').value.trim();
@@ -526,9 +560,10 @@ document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
   const desc=document.getElementById('newSubTileDesc').value.trim();
   const mode=document.getElementById('newSubTileMode').value;
   const qtype=mode==='quiz' ? document.getElementById('newSubTileType').value : null;
+  const parentVal = document.getElementById('subParentSelect').value;
   if(!title) return alert('Sub tile title required');
 
-  const parent_subtile_id = selectedSubTile || null;
+  const parent_subtile_id = parentVal === '__tile__' ? null : parentVal;
 
   const payload = {
     id: makeId('sub'),
@@ -549,8 +584,8 @@ document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
     alert('Insert failed: ' + error.message);
     return;
   }
-  alert('Inserted! ' + (parent_subtile_id ? 'Inside selected sub-tile' : 'At top level of ' + selectedHomeTile));
-  showMsg('subTileMsg', 'Sub-tile added' + (parent_subtile_id ? ' inside selected sub-tile' : ' at top level'), true);
+  alert('Inserted! ' + (parent_subtile_id ? 'Inside sub-tile: ' + parent_subtile_id : 'At top level of main tile'));
+  showMsg('subTileMsg', 'Sub-tile added', true);
   document.getElementById('newSubTileTitle').value=''; document.getElementById('newSubTileIcon').value=''; document.getElementById('newSubTileDesc').value='';
   document.getElementById('addSubTileForm').style.display='none';
   fetchAll();
@@ -587,7 +622,6 @@ document.getElementById('saveEditBtn').addEventListener('click', async ()=>{
     payload.question_type = payload.content_mode==='quiz' ? document.getElementById('editType').value : null;
     payload.link_url = document.getElementById('editLink').value.trim() || (payload.content_mode==='files'?'viewer.html':(payload.question_type?'quiz.html':'#'));
   }
-  console.log('Updating', editing.kind, editing.id, payload);
   const { error } = await supabaseClient.from(editing.kind).update(payload).eq('id',editing.id);
   if (error) {
     showMsg('editMsg', 'Update failed: ' + error.message, false);
