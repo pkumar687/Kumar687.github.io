@@ -165,6 +165,7 @@
             <select id="newSubParentSelect" style="max-width:360px;"></select>
             <button id="addSubTileBtn">+ Add Sub Tile</button>
           </div>
+          <div id="subTileMsg" class="msg"></div>
         </div>
 
         <!-- FILES MANAGER -->
@@ -232,6 +233,7 @@
           </div>
           <button class="btn btn-green" id="saveEditBtn">Update</button>
           <button class="btn btn-gray" id="cancelEditBtn">Cancel</button>
+          <div id="editMsg" class="msg"></div>
         </div>
       </div>
     </div>
@@ -371,7 +373,7 @@ document.getElementById('logoutBtn').addEventListener('click', async ()=>{ await
 async function showDashboard(){ document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('dashboard').classList.remove('hidden'); await fetchAll(); applyQTypeUI(); }
 
 function makeId(p){ return p+'-'+Math.random().toString(36).slice(2,9); }
-function showMsg(id, text, ok){ const el=document.getElementById(id); el.textContent=text; el.className='msg '+(ok?'success':'error'); setTimeout(()=>{el.style.display='none';},3500); }
+function showMsg(id, text, ok){ const el=document.getElementById(id); if(!el) return; el.textContent=text; el.className='msg '+(ok?'success':'error'); setTimeout(()=>{el.style.display='none';},4000); }
 
 async function fetchAll(){
   const [c,s,ch,tp,qz,q,ht,hs,sf] = await Promise.all([
@@ -409,9 +411,17 @@ function renderHomeTiles(){
 function buildParentOptions(mainTileId, currentSubId = null) {
   const mainTitle = DB.home_tiles.find(t=>t.id===mainTileId)?.title || '';
   const opts = [`<option value="__tile__">Main Tile: ${mainTitle}</option>`];
-  DB.home_subtiles
-    .filter(s => s.tile_id === mainTileId && s.id !== currentSubId)
-    .forEach(s => opts.push(`<option value="${s.id}">Sub-Tile: ${s.title}</option>`));
+  // Recursively list all sub-tiles in this main tile with indentation
+  function walk(parentId, depth){
+    DB.home_subtiles.filter(s=>s.tile_id===mainTileId && (s.parent_subtile_id||null)===parentId).forEach(s=>{
+      if(s.id !== currentSubId){
+        const prefix = '— '.repeat(depth);
+        opts.push(`<option value="${s.id}">${prefix}Sub-Tile: ${s.title}</option>`);
+      }
+      walk(s.id, depth+1);
+    });
+  }
+  walk(null, 0);
   return opts.join('');
 }
 
@@ -483,7 +493,8 @@ document.getElementById('addHomeTileBtn').addEventListener('click', async ()=>{
   const icon=document.getElementById('newHomeTileIcon').value.trim()||'📚';
   const desc=document.getElementById('newHomeTileDesc').value.trim();
   if(!title) return alert('Title required');
-  await supabaseClient.from('home_tiles').insert([{id:makeId('tile'),title,icon,description:desc,sort_order:DB.home_tiles.length+1,is_active:true}]);
+  const { error } = await supabaseClient.from('home_tiles').insert([{id:makeId('tile'),title,icon,description:desc,sort_order:DB.home_tiles.length+1,is_active:true}]);
+  if (error) return alert('Add Main Tile failed: ' + error.message);
   document.getElementById('newHomeTileTitle').value=''; document.getElementById('newHomeTileIcon').value=''; document.getElementById('newHomeTileDesc').value='';
   fetchAll();
 });
@@ -498,14 +509,27 @@ document.getElementById('addSubTileBtn').addEventListener('click', async ()=>{
   const parentVal=document.getElementById('newSubParentSelect').value;
   if(!title) return alert('Sub tile title required');
 
-  await supabaseClient.from('home_subtiles').insert([{
-    id:makeId('sub'), tile_id:selectedHomeTile,
-    parent_subtile_id: parentVal==='__tile__' ? null : parentVal,
-    title, icon, description:desc,
+  const parent_subtile_id = parentVal === '__tile__' ? null : parentVal;
+  const payload = {
+    id: makeId('sub'),
+    tile_id: selectedHomeTile,
+    parent_subtile_id,
+    title, icon,
+    description: desc,
     link_url: mode==='quiz' ? (qtype?'quiz.html':'#') : 'viewer.html',
-    question_type:qtype, content_mode:mode,
-    sort_order:DB.home_subtiles.length+1, is_active:true
-  }]);
+    question_type: qtype,
+    content_mode: mode,
+    sort_order: DB.home_subtiles.length+1,
+    is_active: true
+  };
+  console.log('Inserting sub-tile payload:', payload);
+  const { error } = await supabaseClient.from('home_subtiles').insert([payload]);
+  if (error) {
+    showMsg('subTileMsg', 'Insert failed: ' + error.message, false);
+    alert('Insert failed: ' + error.message);
+    return;
+  }
+  showMsg('subTileMsg', 'Sub-tile added' + (parent_subtile_id ? ' inside selected parent' : ' at top level'), true);
   document.getElementById('newSubTileTitle').value=''; document.getElementById('newSubTileIcon').value=''; document.getElementById('newSubTileDesc').value='';
   fetchAll();
 });
@@ -547,7 +571,13 @@ document.getElementById('saveEditBtn').addEventListener('click', async ()=>{
     const pv = document.getElementById('editParentSelect').value;
     payload.parent_subtile_id = pv === '__tile__' ? null : pv;
   }
-  await supabaseClient.from(editing.kind).update(payload).eq('id',editing.id);
+  console.log('Updating', editing.kind, editing.id, payload);
+  const { error } = await supabaseClient.from(editing.kind).update(payload).eq('id',editing.id);
+  if (error) {
+    showMsg('editMsg', 'Update failed: ' + error.message, false);
+    alert('Update failed: ' + error.message);
+    return;
+  }
   editing={kind:null,id:null}; document.getElementById('editPanel').style.display='none'; fetchAll();
 });
 document.getElementById('cancelEditBtn').addEventListener('click', ()=>{ editing={kind:null,id:null}; document.getElementById('editPanel').style.display='none'; });
@@ -555,7 +585,9 @@ document.getElementById('cancelEditBtn').addEventListener('click', ()=>{ editing
 window.copyTile = async (e, table, id)=>{
   e.stopPropagation(); const item=DB[table].find(x=>x.id===id); if(!item) return;
   const copy={...item, id: makeId(table==='home_tiles'?'tile':'sub'), title: item.title+' (Copy)', sort_order:(item.sort_order||0)+1};
-  await supabaseClient.from(table).insert([copy]); fetchAll();
+  const { error } = await supabaseClient.from(table).insert([copy]);
+  if (error) alert('Copy failed: ' + error.message);
+  fetchAll();
 };
 window.copySubTile = window.copyTile;
 window.moveSubTile = async (e, id)=>{
@@ -563,11 +595,14 @@ window.moveSubTile = async (e, id)=>{
   const targetId = prompt('Enter target Main Tile ID (available: '+DB.home_tiles.map(t=>t.id).join(', ')+')', item.tile_id);
   if(!targetId || targetId===item.tile_id) return;
   if(!DB.home_tiles.some(t=>t.id===targetId)) return alert('Target tile ID not found');
-  await supabaseClient.from('home_subtiles').update({tile_id:targetId}).eq('id',id); fetchAll();
+  const { error } = await supabaseClient.from('home_subtiles').update({tile_id:targetId, parent_subtile_id:null}).eq('id',id);
+  if (error) alert('Move failed: ' + error.message);
+  fetchAll();
 };
 window.deleteTile = async (e, table, id)=>{
   e.stopPropagation(); if(!confirm('Delete this item and its children?')) return;
-  await supabaseClient.from(table).delete().eq('id',id);
+  const { error } = await supabaseClient.from(table).delete().eq('id',id);
+  if (error) alert('Delete failed: ' + error.message);
   if(table==='home_tiles' && selectedHomeTile===id) selectedHomeTile=null;
   if(table==='home_subtiles' && selectedSubTile===id) selectedSubTile=null;
   fetchAll();
@@ -580,7 +615,8 @@ document.getElementById('addFileLinkBtn').addEventListener('click', async ()=>{
   const type=document.getElementById('newFileType').value;
   const url=document.getElementById('newFileUrl').value.trim();
   if(!title || !url) return showMsg('fileMsg','Title and URL required',false);
-  await supabaseClient.from('subtile_files').insert([{id:makeId('file'), subtile_id:selectedSubTile, title, file_type:type, file_url:url, sort_order:DB.subtile_files.length+1, is_active:true}]);
+  const { error } = await supabaseClient.from('subtile_files').insert([{id:makeId('file'), subtile_id:selectedSubTile, title, file_type:type, file_url:url, sort_order:DB.subtile_files.length+1, is_active:true}]);
+  if (error) return showMsg('fileMsg','Add failed: '+error.message,false);
   document.getElementById('newFileTitle').value=''; document.getElementById('newFileUrl').value='';
   showMsg('fileMsg','Link added!',true); fetchAll();
 });
@@ -598,7 +634,8 @@ document.getElementById('uploadFileBtn').addEventListener('click', async ()=>{
   const { error: upErr } = await supabaseClient.storage.from('subtile-files').upload(path, file);
   if(upErr) return showMsg('fileMsg','Upload failed: '+upErr.message,false);
   const { data: pub } = supabaseClient.storage.from('subtile-files').getPublicUrl(path);
-  await supabaseClient.from('subtile_files').insert([{id:makeId('file'), subtile_id:selectedSubTile, title, file_type:ftype, file_url:pub.publicUrl, sort_order:DB.subtile_files.length+1, is_active:true}]);
+  const { error } = await supabaseClient.from('subtile_files').insert([{id:makeId('file'), subtile_id:selectedSubTile, title, file_type:ftype, file_url:pub.publicUrl, sort_order:DB.subtile_files.length+1, is_active:true}]);
+  if (error) return showMsg('fileMsg','DB insert failed: '+error.message,false);
   fileInput.value=''; document.getElementById('uploadTitle').value='';
   showMsg('fileMsg','File uploaded!',true); fetchAll();
 });
@@ -702,10 +739,10 @@ function renderTree(){
   if(!DB.home_tiles.length){ container.innerHTML='<div class="empty-text">No Home Tiles configured yet.</div>'; return; }
 
   DB.home_tiles.forEach(tile=>{
-    const subs=DB.home_subtiles.filter(s=>s.tile_id===tile.id);
     let html=`<details open><summary>🏠 Tile: ${tile.icon||''} ${tile.title} <small>(${tile.id})</small></summary>`;
 
-    function renderSubBranch(parentId, depthHtml){
+    function renderSubBranch(parentId){
+      let out='';
       DB.home_subtiles.filter(s=>s.tile_id===tile.id && (s.parent_subtile_id||null)===parentId).forEach(sub=>{
         const mode=sub.content_mode||'quiz';
         const qtype=sub.question_type;
@@ -752,13 +789,12 @@ function renderTree(){
           });
         }
         block+=`</details>`;
-        depthHtml += block;
-        renderSubBranch(sub.id, depthHtml);
+        block += renderSubBranch(sub.id);
+        out += block;
       });
+      return out;
     }
-    let branchHtml='';
-    renderSubBranch(null, branchHtml);
-    html += branchHtml;
+    html += renderSubBranch(null);
     html += `</details>`;
     container.innerHTML += html;
   });
