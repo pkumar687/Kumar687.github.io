@@ -30,7 +30,7 @@
   .toolbar button:hover { background: #e9ecef; }
   .toolbar button.active { background: #4a90e2; color: #fff; border-color: #4a90e2; }
   .toolbar .title { margin-left: auto; font-size: 12.5px; color: #444; font-weight: 600; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .toolbar input[type=range] { padding: 0; width: 80px; }
+  .toolbar input[type=range] { padding: 0; width: 90px; }
   .toolbar input[type=color] { padding: 1px; width: 34px; height: 28px; }
   .viewer-frame { flex: 1; width: 100%; height: 100%; overflow: auto; background: #f5f5f5; position: relative; }
   .viewer-frame iframe { width: 100%; height: 100%; border: none; display: block; }
@@ -51,6 +51,14 @@
   .dark .toolbar button { background: #333; color: #eee; border-color: #555; }
   .dark .toolbar button:hover { background: #444; }
   .dark .text-reader { background: #1b1b1b; color: #eee; }
+
+  /* Eraser cursor circle */
+  .eraser-cursor {
+    position: fixed; border: 2px solid #333; background: rgba(255,255,255,0.25);
+    border-radius: 50%; pointer-events: none; z-index: 9999; display: none;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.7);
+  }
+
   @media (max-width: 760px) { .viewer-layout { flex-direction: column; } .sidebar { flex: 0 0 auto; height: 170px; width: 100%; border-right: none; border-bottom: 1px solid #ccc; } }
 </style>
 </head>
@@ -90,6 +98,7 @@
       <button id="toolEraser" class="draw-tool" style="display:none;">🧽 Eraser</button>
       <input type="color" id="drawColor" value="#d90429" style="display:none;" title="Color">
       <input type="range" id="drawThickness" min="1" max="20" value="3" style="display:none;" title="Thickness">
+      <input type="range" id="eraserSize" min="6" max="80" value="20" style="display:none;" title="Eraser Size">
       <button id="undoBtn" style="display:none;">↶ Undo</button>
       <button id="redoBtn" style="display:none;">↷ Redo</button>
 
@@ -128,6 +137,8 @@
     <div id="viewerFrame" class="viewer-frame"><div class="empty-msg">Loading...</div></div>
   </section>
 </main>
+
+<div id="eraserCursor" class="eraser-cursor"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -172,6 +183,19 @@ async function init(){
       if(dist<minDist){ minDist=dist; closest=pc.pageNum; }
     });
     if(closest!==currentPageNum){ currentPageNum=closest; currentPdfPage=closest; updatePageInfo(); }
+  });
+  // Eraser cursor follow
+  const cursor=document.getElementById('eraserCursor');
+  document.addEventListener('mousemove', e=>{
+    if(activeTool==='eraser'){
+      const size=parseInt(document.getElementById('eraserSize').value,10);
+      cursor.style.width=size+'px'; cursor.style.height=size+'px';
+      cursor.style.left=(e.clientX - size/2)+'px';
+      cursor.style.top=(e.clientY - size/2)+'px';
+      cursor.style.display='block';
+    } else {
+      cursor.style.display='none';
+    }
   });
 }
 
@@ -244,12 +268,13 @@ function selectFile(fileId, updateUrl){
 
 function hideAllContextControls(){
   const ids=['prevPageBtn','pageInfo','jumpPageInput','nextPageBtn','zoomOutBtn','zoomInBtn','fitWidthBtn','fitPageBtn','rotateBtn',
-    'addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','toolPen','toolHighlight','toolEraser','drawColor','drawThickness',
+    'addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','toolPen','toolHighlight','toolEraser','drawColor','drawThickness','eraserSize',
     'undoBtn','redoBtn','toolArrow','toolLine','toolRect','toolCircle','toolText','insertCartesianBtn','insertGraphBtn','insertImageBtn',
     'savePdfBtn','downloadOrigPdfBtn','htmlPreviewBtn','htmlCodeBtn','copyCodeBtn','fontSmallerBtn','fontBiggerBtn','copyTextBtn',
     'videoSpeed','reloadIframeBtn','downloadImageBtn'];
   ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
   document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
+  document.getElementById('eraserCursor').style.display='none';
 }
 function resetPdfState(){
   pdfBytesOriginal=null; pdfDoc=null; currentPdfPage=1; currentPdfScale=1.2; pdfRotation=0;
@@ -261,7 +286,7 @@ async function openPdf(f){
   const frame=document.getElementById('viewerFrame');
   frame.innerHTML=`<div class="spinner"></div>`;
   show(['prevPageBtn','pageInfo','jumpPageInput','nextPageBtn','zoomOutBtn','zoomInBtn','fitWidthBtn','fitPageBtn','rotateBtn',
-    'addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','toolPen','toolHighlight','toolEraser','drawColor','drawThickness',
+    'addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','toolPen','toolHighlight','toolEraser','drawColor','drawThickness','eraserSize',
     'undoBtn','redoBtn','toolArrow','toolLine','toolRect','toolCircle','toolText','insertCartesianBtn','insertGraphBtn','insertImageBtn',
     'savePdfBtn','downloadOrigPdfBtn']);
   try{
@@ -361,7 +386,7 @@ function pushUndo(p){
   redoStack=[];
 }
 
-/* ---------------- ERASER FIXED ---------------- */
+/* ---------- SIZE-BASED PARTIAL ERASER ---------- */
 function distToSegment(px,py,x1,y1,x2,y2){
   const dx=x2-x1, dy=y2-y1;
   if(dx===0 && dy===0) return Math.hypot(px-x1, py-y1);
@@ -371,54 +396,72 @@ function distToSegment(px,py,x1,y1,x2,y2){
   return Math.hypot(px-cx, py-cy);
 }
 
-function eraseNearest(pageNum, x, y){
-  const ann=annotationsByPage[pageNum]; if(!ann) return;
-  const strokes=ann.strokes;
-  const radius=18;
-  for(let i=strokes.length-1; i>=0; i--){
-    const s=strokes[i];
-    let hit=false;
+function eraseAt(pageNum, ex, ey, radius){
+  const ann=annotationsByPage[pageNum]; if(!ann) return false;
+  let changed=false;
+  // Erase parts of freehand strokes (pen/highlight) by splitting
+  const newStrokes=[];
+  ann.strokes.forEach(s=>{
     if(s.kind==='pen' || s.kind==='highlight'){
-      for(let j=1; j<s.points.length; j++){
-        if(distToSegment(x,y, s.points[j-1].x,s.points[j-1].y, s.points[j].x,s.points[j].y) < radius){ hit=true; break; }
-      }
-      if(!hit && s.points.length===1){ if(Math.hypot(s.points[0].x-x, s.points[0].y-y) < radius) hit=true; }
-    }
-    else if(s.kind==='line' || s.kind==='arrow'){
-      if(distToSegment(x,y, s.x1,s.y1, s.x2,s.y2) < radius) hit=true;
-    }
-    else if(s.kind==='rect'){
+      // Split stroke into segments outside the eraser circle
+      const parts=[]; let cur=null;
+      s.points.forEach(pt=>{
+        const d=Math.hypot(pt.x-ex, pt.y-ey);
+        if(d > radius){
+          if(!cur){ cur=[]; parts.push(cur); }
+          cur.push(pt);
+        } else {
+          cur=null; changed=true;
+        }
+      });
+      parts.forEach(part=>{
+        if(part.length>0){
+          newStrokes.push({ kind:s.kind, color:s.color, thickness:s.thickness, points:part });
+        }
+      });
+    } else if(s.kind==='line' || s.kind==='arrow'){
+      if(distToSegment(ex,ey, s.x1,s.y1, s.x2,s.y2) < radius){ changed=true; return; }
+      newStrokes.push(s);
+    } else if(s.kind==='rect'){
       const x1=Math.min(s.x1,s.x2), x2=Math.max(s.x1,s.x2), y1=Math.min(s.y1,s.y2), y2=Math.max(s.y1,s.y2);
-      if(distToSegment(x,y, x1,y1, x2,y1) < radius ||
-         distToSegment(x,y, x2,y1, x2,y2) < radius ||
-         distToSegment(x,y, x2,y2, x1,y2) < radius ||
-         distToSegment(x,y, x1,y2, x1,y1) < radius) hit=true;
-    }
-    else if(s.kind==='circle'){
+      if(distToSegment(ex,ey, x1,y1, x2,y1) < radius ||
+         distToSegment(ex,ey, x2,y1, x2,y2) < radius ||
+         distToSegment(ex,ey, x2,y2, x1,y2) < radius ||
+         distToSegment(ex,ey, x1,y2, x1,y1) < radius){ changed=true; return; }
+      newStrokes.push(s);
+    } else if(s.kind==='circle'){
       const cx=(s.x1+s.x2)/2, cy=(s.y1+s.y2)/2;
       const rx=Math.abs(s.x2-s.x1)/2, ry=Math.abs(s.y2-s.y1)/2;
-      const dx=x-cx, dy=y-cy;
+      // check distance to ellipse boundary approx
+      const dx=ex-cx, dy=ey-cy;
       const val=(dx*dx)/((rx||1)*(rx||1)) + (dy*dy)/((ry||1)*(ry||1));
-      if(Math.abs(Math.sqrt(val)-1) < 0.35) hit=true;
-      // also if clicked inside
-      if(val < 1.1) hit=true;
-    }
-    else if(s.kind==='text'){
+      if(Math.abs(Math.sqrt(val)-1) < 0.25 || val < 1.05){ changed=true; return; }
+      newStrokes.push(s);
+    } else if(s.kind==='text'){
       const approxH=(s.thickness||3)*4;
       const approxW=(s.text||'').length*approxH*0.6;
-      if(x > s.x1-8 && x < s.x1+approxW+8 && y > s.y1-approxH-6 && y < s.y1+10) hit=true;
-    }
-    else if(s.kind==='cartesian' || s.kind==='graph'){
+      const bx=s.x1-6, by=s.y1-approxH-4, bw=approxW+12, bh=approxH+12;
+      if(ex>=bx && ex<=bx+bw && ey>=by && ey<=by+bh){ changed=true; return; }
+      newStrokes.push(s);
+    } else if(s.kind==='cartesian' || s.kind==='graph'){
       const x1=s.x1, y1=s.y1, x2=s.x1+s.w, y2=s.y1+s.h;
-      if(x>=x1-6 && x<=x2+6 && y>=y1-6 && y<=y2+6) hit=true;
+      if(ex>=x1-4 && ex<=x2+4 && ey>=y1-4 && ey<=y2+4){ changed=true; return; }
+      newStrokes.push(s);
+    } else {
+      newStrokes.push(s);
     }
-    if(hit){
-      pushUndo(pageNum);
-      strokes.splice(i,1);
-      drawOverlay(pageNum);
-      return;
-    }
-  }
+  });
+  ann.strokes=newStrokes;
+
+  // Images: remove if click inside
+  const newImages=[];
+  ann.images.forEach(img=>{
+    if(ex>=img.x && ex<=img.x+img.w && ey>=img.y && ey<=img.y+img.h){ changed=true; return; }
+    newImages.push(img);
+  });
+  ann.images=newImages;
+
+  return changed;
 }
 
 function attachOverlayEvents(){
@@ -430,7 +473,13 @@ function attachOverlayEvents(){
       const x=(e.clientX-rect.left)*(overlay.width/rect.width);
       const y=(e.clientY-rect.top)*(overlay.height/rect.height);
       if(!activeTool) return;
-      if(activeTool==='eraser'){ drawing=true; eraseNearest(entry.pageNum, x, y); return; }
+      if(activeTool==='eraser'){
+        pushUndo(entry.pageNum);
+        drawing=true;
+        const r=parseInt(document.getElementById('eraserSize').value,10)/2;
+        if(eraseAt(entry.pageNum, x, y, r)) drawOverlay(entry.pageNum);
+        return;
+      }
       pushUndo(entry.pageNum);
       drawing=true;
       if(activeTool==='pen'||activeTool==='highlight'){
@@ -449,7 +498,11 @@ function attachOverlayEvents(){
       const rect=overlay.getBoundingClientRect();
       const x=(e.clientX-rect.left)*(overlay.width/rect.width);
       const y=(e.clientY-rect.top)*(overlay.height/rect.height);
-      if(activeTool==='eraser'){ eraseNearest(entry.pageNum, x, y); return; }
+      if(activeTool==='eraser'){
+        const r=parseInt(document.getElementById('eraserSize').value,10)/2;
+        if(eraseAt(entry.pageNum, x, y, r)) drawOverlay(entry.pageNum);
+        return;
+      }
       if(activeTool==='pen'||activeTool==='highlight'){
         const arr=annotationsByPage[entry.pageNum].strokes; const last=arr[arr.length-1];
         last.points.push({x,y}); drawOverlay(entry.pageNum);
@@ -668,10 +721,13 @@ function attachToolbarEvents(){
   document.getElementById('downloadOrigPdfBtn').onclick=()=>{ if(!currentFile) return; const a=document.createElement('a'); a.href=currentFile.file_url; a.download=currentFile.title+'.pdf'; a.click(); };
 }
 function activateTool(tool, btnId){
-  if(activeTool===tool){ activeTool=null; document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active')); return; }
+  if(activeTool===tool){ activeTool=null; document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active')); document.getElementById('eraserCursor').style.display='none'; return; }
   activeTool=tool;
   document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
   const btn=document.getElementById(btnId); if(btn) btn.classList.add('active');
+  // Show eraser size slider only when eraser active
+  const er=document.getElementById('eraserSize');
+  if(tool==='eraser'){ er.style.display='inline-block'; } else { er.style.display='none'; }
 }
 function updatePageInfo(){ document.getElementById('pageInfo').textContent=`Page ${currentPdfPage} / ${pdfDoc?pdfDoc.numPages:0}`; document.getElementById('jumpPageInput').value=currentPdfPage; }
 function scrollToPage(p){ const entry=pageCanvases.find(x=>x.pageNum===p); if(entry) entry.wrap.scrollIntoView({behavior:'smooth',block:'start'}); currentPageNum=p; }
