@@ -160,7 +160,6 @@ async function init(){
   document.getElementById('fileSearch').addEventListener('input',filterFiles);
   await loadFiles();
   attachToolbarEvents();
-  // Scroll tracking to update current visible page
   const frame=document.getElementById('viewerFrame');
   frame.addEventListener('scroll', ()=>{
     if(!pdfDoc || !pageCanvases.length) return;
@@ -362,6 +361,66 @@ function pushUndo(p){
   redoStack=[];
 }
 
+/* ---------------- ERASER FIXED ---------------- */
+function distToSegment(px,py,x1,y1,x2,y2){
+  const dx=x2-x1, dy=y2-y1;
+  if(dx===0 && dy===0) return Math.hypot(px-x1, py-y1);
+  const t=((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy);
+  const tt=Math.max(0, Math.min(1, t));
+  const cx=x1+tt*dx, cy=y1+tt*dy;
+  return Math.hypot(px-cx, py-cy);
+}
+
+function eraseNearest(pageNum, x, y){
+  const ann=annotationsByPage[pageNum]; if(!ann) return;
+  const strokes=ann.strokes;
+  const radius=18;
+  for(let i=strokes.length-1; i>=0; i--){
+    const s=strokes[i];
+    let hit=false;
+    if(s.kind==='pen' || s.kind==='highlight'){
+      for(let j=1; j<s.points.length; j++){
+        if(distToSegment(x,y, s.points[j-1].x,s.points[j-1].y, s.points[j].x,s.points[j].y) < radius){ hit=true; break; }
+      }
+      if(!hit && s.points.length===1){ if(Math.hypot(s.points[0].x-x, s.points[0].y-y) < radius) hit=true; }
+    }
+    else if(s.kind==='line' || s.kind==='arrow'){
+      if(distToSegment(x,y, s.x1,s.y1, s.x2,s.y2) < radius) hit=true;
+    }
+    else if(s.kind==='rect'){
+      const x1=Math.min(s.x1,s.x2), x2=Math.max(s.x1,s.x2), y1=Math.min(s.y1,s.y2), y2=Math.max(s.y1,s.y2);
+      if(distToSegment(x,y, x1,y1, x2,y1) < radius ||
+         distToSegment(x,y, x2,y1, x2,y2) < radius ||
+         distToSegment(x,y, x2,y2, x1,y2) < radius ||
+         distToSegment(x,y, x1,y2, x1,y1) < radius) hit=true;
+    }
+    else if(s.kind==='circle'){
+      const cx=(s.x1+s.x2)/2, cy=(s.y1+s.y2)/2;
+      const rx=Math.abs(s.x2-s.x1)/2, ry=Math.abs(s.y2-s.y1)/2;
+      const dx=x-cx, dy=y-cy;
+      const val=(dx*dx)/((rx||1)*(rx||1)) + (dy*dy)/((ry||1)*(ry||1));
+      if(Math.abs(Math.sqrt(val)-1) < 0.35) hit=true;
+      // also if clicked inside
+      if(val < 1.1) hit=true;
+    }
+    else if(s.kind==='text'){
+      const approxH=(s.thickness||3)*4;
+      const approxW=(s.text||'').length*approxH*0.6;
+      if(x > s.x1-8 && x < s.x1+approxW+8 && y > s.y1-approxH-6 && y < s.y1+10) hit=true;
+    }
+    else if(s.kind==='cartesian' || s.kind==='graph'){
+      const x1=s.x1, y1=s.y1, x2=s.x1+s.w, y2=s.y1+s.h;
+      if(x>=x1-6 && x<=x2+6 && y>=y1-6 && y<=y2+6) hit=true;
+    }
+    if(hit){
+      pushUndo(pageNum);
+      strokes.splice(i,1);
+      drawOverlay(pageNum);
+      return;
+    }
+  }
+}
+
 function attachOverlayEvents(){
   pageCanvases.forEach(entry=>{
     const overlay=entry.overlay;
@@ -371,7 +430,7 @@ function attachOverlayEvents(){
       const x=(e.clientX-rect.left)*(overlay.width/rect.width);
       const y=(e.clientY-rect.top)*(overlay.height/rect.height);
       if(!activeTool) return;
-      if(activeTool==='eraser'){ eraseNearest(entry.pageNum, x, y); return; }
+      if(activeTool==='eraser'){ drawing=true; eraseNearest(entry.pageNum, x, y); return; }
       pushUndo(entry.pageNum);
       drawing=true;
       if(activeTool==='pen'||activeTool==='highlight'){
@@ -390,6 +449,7 @@ function attachOverlayEvents(){
       const rect=overlay.getBoundingClientRect();
       const x=(e.clientX-rect.left)*(overlay.width/rect.width);
       const y=(e.clientY-rect.top)*(overlay.height/rect.height);
+      if(activeTool==='eraser'){ eraseNearest(entry.pageNum, x, y); return; }
       if(activeTool==='pen'||activeTool==='highlight'){
         const arr=annotationsByPage[entry.pageNum].strokes; const last=arr[arr.length-1];
         last.points.push({x,y}); drawOverlay(entry.pageNum);
@@ -397,21 +457,6 @@ function attachOverlayEvents(){
     };
     overlay.onmouseup=overlay.onmouseleave=()=>{ drawing=false; curShape=null; };
   });
-}
-
-function eraseNearest(pageNum, x, y){
-  const ann=annotationsByPage[pageNum]; if(!ann) return;
-  const strokes=ann.strokes;
-  for(let i=strokes.length-1; i>=0; i--){
-    const s=strokes[i];
-    if(s.kind==='pen'||s.kind==='highlight'){
-      const hit=s.points.some(pt=>Math.hypot(pt.x-x, pt.y-y) < 12);
-      if(hit){ pushUndo(pageNum); strokes.splice(i,1); drawOverlay(pageNum); return; }
-    } else if(s.x1!==undefined && s.x2!==undefined){
-      const cx=(s.x1+s.x2)/2, cy=(s.y1+s.y2)/2;
-      if(Math.hypot(cx-x, cy-y) < 20){ pushUndo(pageNum); strokes.splice(i,1); drawOverlay(pageNum); return; }
-    }
-  }
 }
 
 /* Page tools */
