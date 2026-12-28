@@ -13,7 +13,6 @@
   nav a { color: #fff; margin-left: 14px; text-decoration: none; font-size: 14px; }
   nav a:hover { text-decoration: underline; }
 
-  /* Full-bleed layout that respects flex sizing on all screens */
   .viewer-layout { display: flex; width: 100vw; height: calc(100vh - 50px); max-width: none; margin: 0; padding: 0; min-height: 0; }
   .sidebar { flex: 0 0 250px; background: #f8f9fa; color: #222; border-right: 1px solid #ccc; padding: 10px 8px; overflow-y: auto; height: 100%; }
   .sidebar.collapsed { display: none; }
@@ -28,16 +27,21 @@
   .back-btn:hover { background: #ddd; }
 
   .viewer-main { flex: 1; display: flex; flex-direction: column; background: #fff; color: #222; min-width: 0; min-height: 0; position: relative; }
+
+  /* Categorized collapsible toolbar */
   .toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #f1f3f5; border-bottom: 1px solid #ccc; flex-wrap: wrap; flex-shrink: 0; }
-  .toolbar button, .toolbar label, .toolbar select, .toolbar input[type=color] { padding: 5px 9px; border: 1px solid #bbb; background: #fff; color: #222; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 500; }
+  .toolbar-group { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #cbd5df; border-radius: 8px; padding: 3px 5px; background: #e9eef3; flex-wrap: nowrap; }
+  .toolbar-group .lbl { font-size: 10.5px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .5px; cursor: pointer; user-select: none; padding: 2px 4px; }
+  .toolbar-group .grp-items { display: none; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .toolbar-group.open .grp-items { display: flex; }
+  .toolbar-group.open { background: #e2e8f0; }
+
+  .toolbar button, .toolbar label, .toolbar select, .toolbar input[type=color] { padding: 4px 8px; border: 1px solid #bbb; background: #fff; color: #222; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; }
   .toolbar button:hover { background: #e9ecef; }
   .toolbar button.active { background: #4a90e2; color: #fff; border-color: #4a90e2; }
   .toolbar .title { margin-left: auto; font-size: 12.5px; color: #444; font-weight: 600; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .toolbar input[type=range] { padding: 0; width: 80px; }
-  .toolbar input[type=color] { padding: 1px; width: 34px; height: 28px; }
-
-  .toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 4px 6px; border-radius: 8px; background: #e9eef3; }
-  .toolbar-group .lbl { font-size: 10.5px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: .5px; margin-right: 2px; }
+  .toolbar input[type=range] { padding: 0; width: 70px; }
+  .toolbar input[type=color] { padding: 1px; width: 30px; height: 26px; }
 
   .viewer-frame { flex: 1; width: 100%; height: 100%; overflow: auto; background: #f5f5f5; position: relative; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
   .viewer-frame iframe { width: 100%; height: 100%; border: none; display: block; }
@@ -58,31 +62,41 @@
   .dark .viewer-main { background: #1e1e1e; color: #eee; }
   .dark .viewer-frame { background: #111; }
   .dark .toolbar { background: #222; border-bottom-color: #444; }
+  .dark .toolbar-group { background: #2e3136; border-color: #444; }
+  .dark .toolbar-group .lbl { color: #cbd5e1; }
   .dark .toolbar button { background: #333; color: #eee; border-color: #555; }
   .dark .toolbar button:hover { background: #444; }
-  .dark .toolbar-group { background: #2e3136; }
-  .dark .toolbar-group .lbl { color: #aaa; }
   .dark .text-reader { background: #1b1b1b; color: #eee; }
 
   .eraser-cursor { position: fixed; border: 2px solid #333; background: rgba(255,255,255,0.25); border-radius: 50%; pointer-events: none; z-index: 9999; display: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.7); }
 
-  /* FLOATING LEFT DOCK (shown in fullscreen or when toolbar hidden) */
+  /* Floating dock (fullscreen) */
   .float-dock {
     position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
     display: none; flex-direction: column; gap: 8px; z-index: 60;
     background: rgba(255,255,255,0.95); border: 1px solid #ccc; border-radius: 14px;
     padding: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
   }
-  .float-dock button {
-    width: 42px; height: 42px; border-radius: 10px; border: 1px solid #ccc;
-    background: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
+  .float-dock button { width: 42px; height: 42px; border-radius: 10px; border: 1px solid #ccc; background: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .float-dock button.active { background: #4a90e2; color: #fff; border-color: #4a90e2; }
   .float-dock .fd-label { font-size: 9px; text-align: center; color: #555; }
-  .float-dock.expanded { padding: 8px 6px; }
   .float-dock .fd-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .viewer-main.fullscreen-mode .float-dock { display: flex; }
   .viewer-main.fullscreen-mode .toolbar { display: none; }
+
+  /* Fullscreen All-tools popup overlay (with Close + auto-hide) */
+  .fs-all-panel {
+    position: absolute; top: 8px; left: 64px; right: 8px; z-index: 70;
+    background: #fff; border: 1px solid #ccc; border-radius: 10px;
+    padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    display: none; max-height: 65vh; overflow-y: auto;
+  }
+  .fs-all-panel.open { display: block; }
+  .fs-all-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .fs-all-header b { font-size: 13px; }
+  .fs-all-close { background: #c0392b; color: #fff; border: none; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .fs-all-panel .toolbar-group { margin: 4px 0; display: flex; flex-wrap: wrap; }
+  .fs-all-panel .grp-items { display: flex !important; }
 
   @media (max-width: 760px) {
     .viewer-layout { flex-direction: column; }
@@ -90,8 +104,6 @@
     .viewer-main { min-height: 0; }
     .viewer-frame { flex: 1; min-height: 0; }
     .toolbar { padding: 5px 6px; gap: 5px; }
-    .toolbar button, .toolbar label, .toolbar select { font-size: 12px; padding: 5px 8px; }
-    .toolbar-group { padding: 3px 4px; gap: 4px; }
     .toolbar .title { display: none; }
   }
 </style>
@@ -111,122 +123,130 @@
   </aside>
 
   <section class="viewer-main" id="viewerMain">
-    <!-- FLOATING DOCK (visible in fullscreen / when toolbar hidden) -->
+    <!-- FLOATING DOCK (fullscreen only) -->
     <div class="float-dock" id="floatDock">
-      <div class="fd-item">
-        <button id="fdPen" title="Pen">✏️</button>
-        <span class="fd-label">Pen</span>
-      </div>
-      <div class="fd-item">
-        <button id="fdHighlight" title="Highlighter">🖍️</button>
-        <span class="fd-label">Highlight</span>
-      </div>
-      <div class="fd-item">
-        <button id="fdEraser" title="Eraser">🧽</button>
-        <span class="fd-label">Eraser</span>
-      </div>
-      <div class="fd-item">
-        <button id="fdToggle" title="Show toolbar">☰</button>
-        <span class="fd-label">All</span>
-      </div>
+      <div class="fd-item"><button id="fdPen" title="Pen">✏️</button><span class="fd-label">Pen</span></div>
+      <div class="fd-item"><button id="fdHighlight" title="Highlighter">🖍️</button><span class="fd-label">Highlight</span></div>
+      <div class="fd-item"><button id="fdEraser" title="Eraser">🧽</button><span class="fd-label">Eraser</span></div>
+      <div class="fd-item"><button id="fdToggle" title="All tools">☰</button><span class="fd-label">All</span></div>
     </div>
 
+    <!-- FULLSCREEN ALL-TOOLS PANEL -->
+    <div class="fs-all-panel" id="fsAllPanel">
+      <div class="fs-all-header">
+        <b>All Tools</b>
+        <button class="fs-all-close" id="fsAllClose">✖ Close</button>
+      </div>
+      <div id="fsAllClone"></div>
+    </div>
+
+    <!-- MAIN TOOLBAR (categorized accordion) -->
     <div class="toolbar" id="toolbar">
-      <!-- Tools group -->
-      <div class="toolbar-group">
-        <span class="lbl">Tools</span>
-        <button id="toggleSidebarBtn">☰ Files</button>
-        <button id="darkModeBtn">🌙 Dark</button>
-        <button id="fullscreenBtn">⛶ Full</button>
-        <a id="openNewTabLink" href="#" target="_blank" style="text-decoration:none;"><button>↗ New Tab</button></a>
+      <div class="toolbar-group" data-group="tools">
+        <span class="lbl" onclick="toggleGroup(this)">TOOLS ▾</span>
+        <div class="grp-items">
+          <button id="toggleSidebarBtn">☰ Files</button>
+          <button id="darkModeBtn">🌙 Dark</button>
+          <button id="fullscreenBtn">⛶ Full</button>
+          <a id="openNewTabLink" href="#" target="_blank" style="text-decoration:none;"><button>↗ New Tab</button></a>
+        </div>
       </div>
 
-      <!-- PDF nav group -->
-      <div class="toolbar-group" id="grpPdfNav" style="display:none;">
-        <span class="lbl">Pages</span>
-        <button id="prevPageBtn">◀ Prev</button>
-        <span id="pageInfo" style="font-size:12.5px;"></span>
-        <input type="number" id="jumpPageInput" min="1" placeholder="Go" style="width:52px;padding:4px;border:1px solid #bbb;border-radius:5px;font-size:12px;">
-        <button id="nextPageBtn">Next ▶</button>
-        <button id="zoomOutBtn">−</button>
-        <button id="zoomInBtn">+</button>
-        <button id="fitWidthBtn">Fit W</button>
-        <button id="fitPageBtn">Fit P</button>
-        <button id="rotateBtn">⟳ 90°</button>
+      <div class="toolbar-group" id="grpPdfNav" data-group="pages">
+        <span class="lbl" onclick="toggleGroup(this)">PAGES ▾</span>
+        <div class="grp-items">
+          <button id="prevPageBtn">◀ Prev</button>
+          <span id="pageInfo" style="font-size:12px;"></span>
+          <input type="number" id="jumpPageInput" min="1" placeholder="Go" style="width:48px;padding:3px;border:1px solid #bbb;border-radius:5px;font-size:12px;">
+          <button id="nextPageBtn">Next ▶</button>
+          <button id="zoomOutBtn">−</button>
+          <button id="zoomInBtn">+</button>
+          <button id="fitWidthBtn">Fit W</button>
+          <button id="fitPageBtn">Fit P</button>
+          <button id="rotateBtn">⟳ 90°</button>
+        </div>
       </div>
 
-      <!-- PDF page tools group -->
-      <div class="toolbar-group" id="grpPdfPage" style="display:none;">
-        <span class="lbl">Page</span>
-        <button id="addLinedPageBtn">➕ Lined</button>
-        <button id="removeLinedPageBtn">➖ Remove Lined</button>
-        <button id="clearPageAnnBtn">🧹 Clear Page</button>
+      <div class="toolbar-group" id="grpPdfPage" data-group="page">
+        <span class="lbl" onclick="toggleGroup(this)">PAGE ▾</span>
+        <div class="grp-items">
+          <button id="addLinedPageBtn">➕ Lined</button>
+          <button id="removeLinedPageBtn">➖ Remove Lined</button>
+          <button id="clearPageAnnBtn">🧹 Clear Page</button>
+        </div>
       </div>
 
-      <!-- Draw tools group -->
-      <div class="toolbar-group" id="grpDraw" style="display:none;">
-        <span class="lbl">Draw</span>
-        <button id="toolPen" class="draw-tool">✏️ Pen</button>
-        <button id="toolHighlight" class="draw-tool">🖍️ Highlighter</button>
-        <button id="toolEraser" class="draw-tool">🧽 Eraser</button>
-        <input type="color" id="drawColor" value="#d90429" title="Color">
-        <input type="range" id="drawThickness" min="1" max="20" value="3" title="Thickness">
-        <input type="range" id="eraserSize" min="10" max="100" value="30" title="Eraser Size">
-        <button id="undoBtn">↶ Undo</button>
-        <button id="redoBtn">↷ Redo</button>
+      <div class="toolbar-group" id="grpDraw" data-group="draw">
+        <span class="lbl" onclick="toggleGroup(this)">DRAW ▾</span>
+        <div class="grp-items">
+          <button id="toolPen" class="draw-tool">✏️ Pen</button>
+          <button id="toolHighlight" class="draw-tool">🖍️ Highlighter</button>
+          <button id="toolEraser" class="draw-tool">🧽 Eraser</button>
+          <input type="color" id="drawColor" value="#d90429" title="Color">
+          <input type="range" id="drawThickness" min="1" max="20" value="3" title="Thickness">
+          <input type="range" id="eraserSize" min="10" max="100" value="30" title="Eraser Size">
+          <button id="undoBtn">↶ Undo</button>
+          <button id="redoBtn">↷ Redo</button>
+        </div>
       </div>
 
-      <!-- Shapes group -->
-      <div class="toolbar-group" id="grpShapes" style="display:none;">
-        <span class="lbl">Shapes</span>
-        <button id="toolArrow" class="shape-tool">➔ Arrow</button>
-        <button id="toolLine" class="shape-tool">— Line</button>
-        <button id="toolRect" class="shape-tool">▭ Rect</button>
-        <button id="toolCircle" class="shape-tool">◯ Circle</button>
-        <button id="toolText" class="shape-tool">T Text</button>
-        <button id="insertCartesianBtn">✛ Cartesian</button>
-        <button id="insertGraphBtn">📐 Graph 1cm</button>
-        <button id="insertImageBtn">🖼️ Image</button>
-        <input type="file" id="insertImageInput" accept="image/*" style="display:none;">
+      <div class="toolbar-group" id="grpShapes" data-group="shapes">
+        <span class="lbl" onclick="toggleGroup(this)">SHAPES ▾</span>
+        <div class="grp-items">
+          <button id="toolArrow" class="shape-tool">➔ Arrow</button>
+          <button id="toolLine" class="shape-tool">— Line</button>
+          <button id="toolRect" class="shape-tool">▭ Rect</button>
+          <button id="toolCircle" class="shape-tool">◯ Circle</button>
+          <button id="toolText" class="shape-tool">T Text</button>
+          <button id="insertCartesianBtn">✛ Cartesian</button>
+          <button id="insertGraphBtn">📐 Graph 1cm</button>
+          <button id="insertImageBtn">🖼️ Image</button>
+          <input type="file" id="insertImageInput" accept="image/*" style="display:none;">
+        </div>
       </div>
 
-      <!-- Save group -->
-      <div class="toolbar-group" id="grpSave" style="display:none;">
-        <span class="lbl">Save</span>
-        <button id="savePdfBtn" style="background:#0a7d32;color:#fff;border-color:#0a7d32;">💾 Save Annotated PDF</button>
-        <button id="downloadOrigPdfBtn">⬇ Original</button>
+      <div class="toolbar-group" id="grpSave" data-group="save">
+        <span class="lbl" onclick="toggleGroup(this)">SAVE ▾</span>
+        <div class="grp-items">
+          <button id="savePdfBtn" style="background:#0a7d32;color:#fff;border-color:#0a7d32;">💾 Save Annotated PDF</button>
+          <button id="downloadOrigPdfBtn">⬇ Original</button>
+        </div>
       </div>
 
-      <!-- HTML group -->
-      <div class="toolbar-group" id="grpHtml" style="display:none;">
-        <span class="lbl">HTML</span>
-        <button id="htmlPreviewBtn">👁 Preview</button>
-        <button id="htmlCodeBtn">&lt;/&gt; Code</button>
-        <button id="copyCodeBtn">📋 Copy Code</button>
-        <button id="reloadIframeBtn">↻ Reload</button>
+      <div class="toolbar-group" id="grpHtml" data-group="html">
+        <span class="lbl" onclick="toggleGroup(this)">HTML ▾</span>
+        <div class="grp-items">
+          <button id="htmlPreviewBtn">👁 Preview</button>
+          <button id="htmlCodeBtn">&lt;/&gt; Code</button>
+          <button id="copyCodeBtn">📋 Copy Code</button>
+          <button id="reloadIframeBtn">↻ Reload</button>
+        </div>
       </div>
 
-      <!-- Text group -->
-      <div class="toolbar-group" id="grpText" style="display:none;">
-        <span class="lbl">Text</span>
-        <button id="fontSmallerBtn">A−</button>
-        <button id="fontBiggerBtn">A+</button>
-        <button id="copyTextBtn">📋 Copy Text</button>
+      <div class="toolbar-group" id="grpText" data-group="text">
+        <span class="lbl" onclick="toggleGroup(this)">TEXT ▾</span>
+        <div class="grp-items">
+          <button id="fontSmallerBtn">A−</button>
+          <button id="fontBiggerBtn">A+</button>
+          <button id="copyTextBtn">📋 Copy Text</button>
+        </div>
       </div>
 
-      <!-- Video group -->
-      <div class="toolbar-group" id="grpVideo" style="display:none;">
-        <span class="lbl">Video</span>
-        <select id="videoSpeed">
-          <option value="0.5">0.5×</option><option value="1" selected>1×</option>
-          <option value="1.5">1.5×</option><option value="2">2×</option>
-        </select>
+      <div class="toolbar-group" id="grpVideo" data-group="video">
+        <span class="lbl" onclick="toggleGroup(this)">VIDEO ▾</span>
+        <div class="grp-items">
+          <select id="videoSpeed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+        </div>
       </div>
 
-      <!-- Image group -->
-      <div class="toolbar-group" id="grpImage" style="display:none;">
-        <span class="lbl">Image</span>
-        <button id="downloadImageBtn">⬇ Image</button>
+      <div class="toolbar-group" id="grpImage" data-group="image">
+        <span class="lbl" onclick="toggleGroup(this)">IMAGE ▾</span>
+        <div class="grp-items">
+          <button id="downloadImageBtn">⬇ Image</button>
+        </div>
       </div>
 
       <span class="title" id="currentFileTitle">Select a file</span>
@@ -261,15 +281,15 @@ let htmlSource=''; let htmlViewMode='preview'; let textFontSize=17;
 
 const FILE_ICONS={ phet:'🧪', game:'🎮', video:'🎬', html:'🌐', pdf:'📕', doc:'📄', ppt:'📊', xls:'📈', image:'🖼️', java:'☕', link:'🔗', txt:'📃', code:'💻' };
 function iconFor(t){ return FILE_ICONS[(t||'link').toLowerCase()]||'📎'; }
-function isTouchDevice(){ return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; }
 
-/* INIT */
+/* ---------- INIT ---------- */
 async function init(){
   document.getElementById('backToTilesBtn').onclick=()=>{ const u=new URL('subtiles.html',location.href); if(tileId) u.searchParams.set('tile',tileId); if(subId) u.searchParams.set('sub',subId); location.href=u.toString(); };
   document.getElementById('fileSearch').addEventListener('input',filterFiles);
   await loadFiles();
   attachToolbarEvents();
   attachFloatingDock();
+  setupGroupHeaders();
 
   const frame=document.getElementById('viewerFrame');
   let scrollRaf=null;
@@ -290,7 +310,7 @@ async function init(){
     });
   }, { passive:true });
 
-  // Eraser cursor (mouse only)
+  // Eraser cursor on mouse
   const cursor=document.getElementById('eraserCursor');
   document.addEventListener('pointermove', e=>{
     if(activeTool==='eraser' && e.pointerType === 'mouse'){
@@ -304,28 +324,85 @@ async function init(){
     }
   });
 
-  // Fullscreen change – show floating dock
   document.addEventListener('fullscreenchange', ()=>{
     const main=document.getElementById('viewerMain');
     if(document.fullscreenElement === main){
       main.classList.add('fullscreen-mode');
     } else {
       main.classList.remove('fullscreen-mode');
+      document.getElementById('fsAllPanel').classList.remove('open');
     }
   });
 }
 
+/* Group headers: click to expand/collapse, hover on desktop */
+function setupGroupHeaders(){
+  document.querySelectorAll('.toolbar-group').forEach(grp=>{
+    const lbl=grp.querySelector('.lbl');
+    if(!lbl) return;
+    lbl.addEventListener('click', ()=>{
+      const wasOpen=grp.classList.contains('open');
+      // close all others (accordion)
+      document.querySelectorAll('.toolbar-group').forEach(g=>{ if(g!==grp) g.classList.remove('open'); });
+      grp.classList.toggle('open', !wasOpen);
+    });
+  });
+}
+window.toggleGroup=function(lbl){
+  const grp=lbl.closest('.toolbar-group'); if(!grp) return;
+  const wasOpen=grp.classList.contains('open');
+  document.querySelectorAll('.toolbar-group').forEach(g=>{ if(g!==grp) g.classList.remove('open'); });
+  grp.classList.toggle('open', !wasOpen);
+};
+
+/* ---------- FLOATING DOCK + FS ALL PANEL ---------- */
 function attachFloatingDock(){
-  document.getElementById('fdPen').onclick=()=>activateTool('pen','toolPen');
-  document.getElementById('fdHighlight').onclick=()=>activateTool('highlight','toolHighlight');
-  document.getElementById('fdEraser').onclick=()=>activateTool('eraser','toolEraser');
+  document.getElementById('fdPen').onclick=()=>{ activateTool('pen','toolPen'); closeFsAll(); };
+  document.getElementById('fdHighlight').onclick=()=>{ activateTool('highlight','toolHighlight'); closeFsAll(); };
+  document.getElementById('fdEraser').onclick=()=>{ activateTool('eraser','toolEraser'); closeFsAll(); };
   document.getElementById('fdToggle').onclick=()=>{
-    const main=document.getElementById('viewerMain');
-    main.classList.toggle('fullscreen-mode');
-    if(!document.fullscreenElement) main.requestFullscreen?.();
+    const panel=document.getElementById('fsAllPanel');
+    if(panel.classList.contains('open')) closeFsAll();
+    else openFsAll();
   };
+  document.getElementById('fsAllClose').onclick=closeFsAll;
+}
+function openFsAll(){
+  const clone=document.getElementById('fsAllClone');
+  clone.innerHTML='';
+  // Build a compact list of all groups and their buttons inside the FS panel
+  // Simple approach: clone toolbar content
+  const tb=document.getElementById('toolbar');
+  clone.innerHTML = tb.innerHTML;
+  // Remove title clone
+  const titleEl=clone.querySelector('.title'); if(titleEl) titleEl.remove();
+  // Make all groups open
+  clone.querySelectorAll('.toolbar-group').forEach(g=>g.classList.add('open'));
+  // Wire cloned buttons to the same handlers by copying IDs? We can't duplicate IDs.
+  // Instead: for every cloned button, find original by id and delegate click.
+  clone.querySelectorAll('button,a,select,input').forEach(el=>{
+    const id=el.id; if(!id) return;
+    const orig=document.getElementById(id);
+    if(!orig) return;
+    el.addEventListener('click', e=>{
+      e.preventDefault();
+      orig.click();
+      // Auto-hide panel after selecting a tool or action
+      if(orig.classList.contains('draw-tool') || orig.classList.contains('shape-tool') || ['addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','insertCartesianBtn','insertGraphBtn','insertImageBtn','savePdfBtn','downloadOrigPdfBtn'].includes(id)){
+        closeFsAll();
+      }
+    });
+    if(el.tagName==='SELECT'){
+      el.addEventListener('change', e=>{ orig.value = el.value; orig.dispatchEvent(new Event('change')); });
+    }
+  });
+  document.getElementById('fsAllPanel').classList.add('open');
+}
+function closeFsAll(){
+  document.getElementById('fsAllPanel').classList.remove('open');
 }
 
+/* ---------- FILES ---------- */
 async function loadFiles(){
   const listEl=document.getElementById('fileList');
   if(!subId){
@@ -367,7 +444,7 @@ function renderFileList(filter=''){
 }
 function filterFiles(){ renderFileList(document.getElementById('fileSearch').value); }
 
-/* SELECT FILE */
+/* ---------- SELECT FILE ---------- */
 function selectFile(fileId, updateUrl){
   const f=FILES.find(x=>x.id===fileId); if(!f) return;
   currentFile=f;
@@ -392,35 +469,50 @@ function selectFile(fileId, updateUrl){
 }
 
 function hideAllGroups(){
-  ['grpPdfNav','grpPdfPage','grpDraw','grpShapes','grpSave','grpHtml','grpText','grpVideo','grpImage']
-    .forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  document.querySelectorAll('.toolbar-group').forEach(g=>g.style.display='none');
+  document.querySelectorAll('.toolbar-group').forEach(g=>g.classList.remove('open'));
   document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
   document.getElementById('eraserCursor').style.display='none';
 }
-function showGroups(ids){
-  ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='flex'; });
+function showGroups(names){
+  names.forEach(n=>{
+    const g=document.querySelector(`.toolbar-group[data-group="${n}"]`);
+    if(g) g.style.display='inline-flex';
+  });
 }
 function resetPdfState(){
   pdfBytesOriginal=null; pdfDoc=null; currentPdfPage=1; currentPdfScale=1.2; pdfRotation=0;
   pageCanvases=[]; annotationsByPage={}; undoStack=[]; redoStack=[]; currentPageNum=1; activeTool=null;
 }
 
-/* PDF */
+/* ---------- PDF ---------- */
 async function openPdf(f){
   const frame=document.getElementById('viewerFrame');
   frame.innerHTML=`<div class="spinner"></div>`;
-  showGroups(['grpPdfNav','grpPdfPage','grpDraw','grpShapes','grpSave']);
+  showGroups(['tools','pages','page','draw','shapes','save']);
   try{
     const res=await fetch(f.file_url); const buf=await res.arrayBuffer();
     pdfBytesOriginal=new Uint8Array(buf);
     pdfDoc=await pdfjsLib.getDocument({ data: pdfBytesOriginal.slice() }).promise;
     currentPdfPage=1; currentPdfScale=1.2; pdfRotation=0;
-    await renderPdfAll();
+    await renderPdfAll(true);
   }catch(err){ frame.innerHTML=`<div class="empty-msg">PDF error: ${err.message}</div>`; }
 }
 
-async function renderPdfAll(){
+async function renderPdfAll(resetToFirst=false){
+  // Preserve current page & relative scroll
   const frame=document.getElementById('viewerFrame');
+  const prevPage = currentPageNum || 1;
+  let prevOffsetRatio = 0;
+  if(!resetToFirst && pageCanvases.length){
+    const entry=pageCanvases.find(x=>x.pageNum===prevPage);
+    if(entry){
+      const r=entry.wrap.getBoundingClientRect();
+      const fr=frame.getBoundingClientRect();
+      prevOffsetRatio = (fr.top - r.top) / (r.height || 1);
+    }
+  }
+
   frame.innerHTML=`<div id="pdfContainer"></div>`;
   const cont=document.getElementById('pdfContainer');
   pageCanvases=[];
@@ -443,18 +535,24 @@ async function renderPdfAll(){
     drawOverlay(p);
   }
   cont.appendChild(frag);
-  updatePageInfo();
   document.getElementById('jumpPageInput').max=pdfDoc.numPages;
   attachOverlayEvents();
-  // set initial currentPageNum based on top visible
-  const frameRect=frame.getBoundingClientRect();
-  let closest=1, minDist=Infinity;
-  pageCanvases.forEach(pc=>{
-    const r=pc.wrap.getBoundingClientRect();
-    const dist=Math.abs(r.top - frameRect.top);
-    if(dist<minDist){ minDist=dist; closest=pc.pageNum; }
-  });
-  currentPageNum=closest; currentPdfPage=closest; updatePageInfo();
+
+  // Restore page & scroll position after zoom/rotate
+  if(resetToFirst){
+    currentPageNum=1; currentPdfPage=1; updatePageInfo();
+    frame.scrollTop=0;
+  } else {
+    const entry=pageCanvases.find(x=>x.pageNum===prevPage);
+    if(entry){
+      const r=entry.wrap.getBoundingClientRect();
+      const fr=frame.getBoundingClientRect();
+      const newOffset = prevOffsetRatio * r.height;
+      frame.scrollTop += (r.top - fr.top) + newOffset;
+      currentPageNum=prevPage; currentPdfPage=prevPage;
+    }
+    updatePageInfo();
+  }
 }
 
 function drawOverlay(p){
@@ -513,7 +611,7 @@ function drawGraphPaper(ctx,x,y,w,h,cmPx){
 function snapshotPage(p){ return JSON.parse(JSON.stringify(annotationsByPage[p] || {strokes:[],images:[]})); }
 function pushUndo(p){ undoStack.push({ page:p, ann: snapshotPage(p) }); redoStack=[]; }
 
-/* Partial eraser */
+/* ---------- ERASER ---------- */
 function distToSegment(px,py,x1,y1,x2,y2){
   const dx=x2-x1, dy=y2-y1;
   if(dx===0 && dy===0) return Math.hypot(px-x1, py-y1);
@@ -570,7 +668,7 @@ function erasePartial(pageNum, cx, cy, r){
   return changed;
 }
 
-/* Pointer events with smart scroll behaviour */
+/* ---------- POINTER EVENTS ---------- */
 function attachOverlayEvents(){
   pageCanvases.forEach(entry=>{
     const overlay=entry.overlay;
@@ -585,14 +683,12 @@ function attachOverlayEvents(){
     }
 
     overlay.addEventListener('pointerdown', e=>{
-      if(!activeTool) return; // no tool → allow default scroll/click
+      if(!activeTool) return;
       if(e.pointerType==='mouse' && e.button!==0) return;
 
-      // Two-finger touch: never draw — let the browser scroll
       if(e.pointerType==='touch'){
         activeTouchCount++;
         if(activeTouchCount >= 2){
-          // cancel any drawing in progress
           drawing=false; curShape=null;
           try{ overlay.releasePointerCapture(activePointerId); }catch{}
           activePointerId=null;
@@ -607,23 +703,26 @@ function attachOverlayEvents(){
       overlay.classList.add('drawing');
       const {x,y} = getPoint(e);
 
+      // Use the actual page number of this overlay, not currentPageNum!
+      const p = entry.pageNum;
+
       if(activeTool==='eraser'){
-        if(!eraserPushed){ pushUndo(entry.pageNum); eraserPushed=true; }
+        if(!eraserPushed){ pushUndo(p); eraserPushed=true; }
         drawing=true;
         const r=parseInt(document.getElementById('eraserSize').value,10)/2;
-        if(erasePartial(entry.pageNum, x, y, r)) drawOverlay(entry.pageNum);
+        if(erasePartial(p, x, y, r)) drawOverlay(p);
         return;
       }
-      pushUndo(entry.pageNum);
+      pushUndo(p);
       drawing=true;
       if(activeTool==='pen'||activeTool==='highlight'){
-        annotationsByPage[entry.pageNum].strokes.push({ kind: activeTool, color: document.getElementById('drawColor').value, thickness: parseInt(document.getElementById('drawThickness').value), points:[{x,y}] });
-        drawOverlay(entry.pageNum);
+        annotationsByPage[p].strokes.push({ kind: activeTool, color: document.getElementById('drawColor').value, thickness: parseInt(document.getElementById('drawThickness').value), points:[{x,y}] });
+        drawOverlay(p);
       } else if(['arrow','line','rect','circle'].includes(activeTool)){
         curShape={ kind: activeTool, color: document.getElementById('drawColor').value, thickness: parseInt(document.getElementById('drawThickness').value), x1:x, y1:y, x2:x, y2:y };
-        annotationsByPage[entry.pageNum].strokes.push(curShape);
+        annotationsByPage[p].strokes.push(curShape);
       } else if(activeTool==='text'){
-        const txt=prompt('Enter text:'); if(txt){ annotationsByPage[entry.pageNum].strokes.push({ kind:'text', color:document.getElementById('drawColor').value, thickness:parseInt(document.getElementById('drawThickness').value), text:txt, x1:x, y1:y }); drawOverlay(entry.pageNum); }
+        const txt=prompt('Enter text:'); if(txt){ annotationsByPage[p].strokes.push({ kind:'text', color:document.getElementById('drawColor').value, thickness:parseInt(document.getElementById('drawThickness').value), text:txt, x1:x, y1:y }); drawOverlay(p); }
         drawing=false;
         try{ overlay.releasePointerCapture(e.pointerId); }catch{}
         overlay.classList.remove('drawing');
@@ -635,18 +734,19 @@ function attachOverlayEvents(){
       if(e.pointerId !== activePointerId || !drawing) return;
       e.preventDefault();
       const {x,y} = getPoint(e);
+      const p = entry.pageNum;
       if(activeTool==='eraser'){
         const r=parseInt(document.getElementById('eraserSize').value,10)/2;
-        if(erasePartial(entry.pageNum, x, y, r)) drawOverlay(entry.pageNum);
+        if(erasePartial(p, x, y, r)) drawOverlay(p);
         return;
       }
       if(activeTool==='pen'||activeTool==='highlight'){
-        const arr=annotationsByPage[entry.pageNum].strokes; const last=arr[arr.length-1];
+        const arr=annotationsByPage[p].strokes; const last=arr[arr.length-1];
         const evts = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
-        evts.forEach(ev=>{ const p=getPoint(ev); last.points.push(p); });
-        drawOverlay(entry.pageNum);
+        evts.forEach(ev=>{ const pt=getPoint(ev); last.points.push(pt); });
+        drawOverlay(p);
       } else if(curShape){
-        curShape.x2=x; curShape.y2=y; drawOverlay(entry.pageNum);
+        curShape.x2=x; curShape.y2=y; drawOverlay(p);
       }
     }, { passive:false });
 
@@ -663,7 +763,7 @@ function attachOverlayEvents(){
   });
 }
 
-/* Page tools */
+/* ---------- PAGE TOOLS ---------- */
 async function addLinedPage(){
   const { PDFDocument, rgb }=PDFLib;
   const doc=await PDFDocument.load(pdfBytesOriginal);
@@ -672,7 +772,7 @@ async function addLinedPage(){
   for(let y=height-40; y>40; y-=gap){ added.drawLine({ start:{x:30,y}, end:{x:width-30,y}, thickness:0.7, color:rgb(0.54,0.71,0.97) }); }
   pdfBytesOriginal=await doc.save();
   pdfDoc=await pdfjsLib.getDocument({ data: pdfBytesOriginal.slice() }).promise;
-  await renderPdfAll();
+  await renderPdfAll(false);
 }
 async function removeLinedPage(){
   const { PDFDocument }=PDFLib;
@@ -680,7 +780,7 @@ async function removeLinedPage(){
   if(doc.getPageCount()>1) doc.removePage(doc.getPageCount()-1);
   pdfBytesOriginal=await doc.save();
   pdfDoc=await pdfjsLib.getDocument({ data: pdfBytesOriginal.slice() }).promise;
-  await renderPdfAll();
+  await renderPdfAll(false);
 }
 function clearPageAnnotations(){
   const p=currentPageNum;
@@ -689,7 +789,6 @@ function clearPageAnnotations(){
   annotationsByPage[p]={ strokes:[], images:[] };
   drawOverlay(p);
 }
-
 function insertCartesian(){
   const p=currentPageNum; const entry=pageCanvases.find(x=>x.pageNum===p); if(!entry) return;
   pushUndo(p);
@@ -723,7 +822,7 @@ function insertImage(file){
   reader.readAsDataURL(file);
 }
 
-/* Save PDF */
+/* ---------- SAVE ---------- */
 async function saveAnnotatedPDF(){
   if(!pdfBytesOriginal) return;
   const { PDFDocument, rgb, StandardFonts }=PDFLib;
@@ -777,16 +876,16 @@ function drawCartesianToPdf(page,s,sx,sy,height,rgb){
   const gxStart=(s.x1*step)%step;
   for(let gx=s.x1+gxStart; gx<=s.x1+s.w; gx+=step){ page.drawLine({ start:{x:gx*sx,y:height-s.y1*sy}, end:{x:gx*sx,y:height-(s.y1+s.h)*sy}, thickness:0.5, color:rgb(0.85,0.85,0.85) }); }
   const gyStart=(s.y1*step)%step;
-  for(let gy=s.y1+gyStart; gy<=s.y1+s.h; gy+=step){ page.drawLine({ start:{x:s.x1*sx,y:height-gy*sy}, end:{x:(s.x1+s.w)*sx,y:height-gy*sy}, thickness:0.5, color:rgb(0.85,0.85,85) }); }
+  for(let gy=s.y1+gyStart; gy<=s.y1+s.h; gy+=step){ page.drawLine({ start:{x:s.x1*sx,y:height-gy*sy}, end:{x:(s.x1+s.w)*sx,y:height-gy*sy}, thickness:0.5, color:rgb(0.85,0.85,0.85) }); }
 }
 function drawGraphToPdf(page,s,sx,sy,height,rgb){
   for(let gx=s.x1; gx<=s.x1+s.w; gx+=s.cmPx){ page.drawLine({ start:{x:gx*sx,y:height-s.y1*sy}, end:{x:gx*sx,y:height-(s.y1+s.h)*sy}, thickness:0.5, color:rgb(0.7,0.7,0.7) }); }
   for(let gy=s.y1; gy<=s.y1+s.h; gy+=s.cmPx){ page.drawLine({ start:{x:s.x1*sx,y:height-gy*sy}, end:{x:(s.x1+s.w)*sx,y:height-gy*sy}, thickness:0.5, color:rgb(0.7,0.7,0.7) }); }
 }
 
-/* HTML */
+/* ---------- OTHER TYPES ---------- */
 async function openHtml(f){
-  showGroups(['grpHtml']);
+  showGroups(['tools','html']);
   htmlViewMode='preview'; htmlSource='';
   document.getElementById('htmlPreviewBtn').classList.add('active');
   document.getElementById('htmlCodeBtn').classList.remove('active');
@@ -797,9 +896,8 @@ async function openHtml(f){
 function showHtmlPreview(){ document.getElementById('viewerFrame').innerHTML=`<iframe id="htmlPreviewFrame" src="${currentFile.file_url}" allowfullscreen></iframe>`; }
 function showHtmlCode(){ document.getElementById('viewerFrame').innerHTML=`<pre class="code-reader" id="htmlCodeBlock"></pre>`; document.getElementById('htmlCodeBlock').textContent=htmlSource; }
 
-/* TEXT */
 async function openText(f){
-  showGroups(['grpText']);
+  showGroups(['tools','text']);
   const frame=document.getElementById('viewerFrame'); frame.innerHTML=`<div class="spinner"></div>`;
   try{
     const res=await fetch(f.file_url); const buf=await res.arrayBuffer();
@@ -808,14 +906,12 @@ async function openText(f){
     const r=document.getElementById('textReader'); r.textContent=text; r.style.fontSize=textFontSize+'px';
   }catch(err){ frame.innerHTML=`<div class="empty-msg">Could not load text: ${err.message}</div>`; }
 }
+function openImage(f){ showGroups(['tools','image']); document.getElementById('viewerFrame').innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:auto;"><img class="preview" src="${f.file_url}" alt="${f.title}"></div>`; }
+function openVideo(f){ showGroups(['tools','video']); document.getElementById('viewerFrame').innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><video id="mainVideo" controls style="width:100%;height:100%;object-fit:contain;"><source src="${f.file_url}"></video></div>`; const vid=document.getElementById('mainVideo'); document.getElementById('videoSpeed').onchange=e=>{ vid.playbackRate=parseFloat(e.target.value); }; }
+function openOffice(f){ showGroups(['tools']); document.getElementById('viewerFrame').innerHTML=`<iframe src="https://docs.google.com/gview?url=${encodeURIComponent(f.file_url)}&embedded=true" allowfullscreen></iframe>`; }
+function openIframe(f){ showGroups(['tools','html']); document.getElementById('viewerFrame').innerHTML=`<iframe id="mainIframe" src="${f.file_url}" allowfullscreen></iframe>`; }
 
-/* Image / Video / Office / Iframe */
-function openImage(f){ showGroups(['grpImage']); document.getElementById('viewerFrame').innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:auto;"><img class="preview" src="${f.file_url}" alt="${f.title}"></div>`; }
-function openVideo(f){ showGroups(['grpVideo']); document.getElementById('viewerFrame').innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><video id="mainVideo" controls style="width:100%;height:100%;object-fit:contain;"><source src="${f.file_url}"></video></div>`; const vid=document.getElementById('mainVideo'); document.getElementById('videoSpeed').onchange=e=>{ vid.playbackRate=parseFloat(e.target.value); }; }
-function openOffice(f){ document.getElementById('viewerFrame').innerHTML=`<iframe src="https://docs.google.com/gview?url=${encodeURIComponent(f.file_url)}&embedded=true" allowfullscreen></iframe>`; }
-function openIframe(f){ showGroups(['grpHtml']); document.getElementById('viewerFrame').innerHTML=`<iframe id="mainIframe" src="${f.file_url}" allowfullscreen></iframe>`; }
-
-/* Toolbar events */
+/* ---------- TOOLBAR EVENTS ---------- */
 function attachToolbarEvents(){
   document.getElementById('toggleSidebarBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('collapsed');
   document.getElementById('darkModeBtn').onclick=()=>{ document.body.classList.toggle('dark'); document.getElementById('darkModeBtn').textContent=document.body.classList.contains('dark')?'☀ Light':'🌙 Dark'; };
@@ -824,11 +920,11 @@ function attachToolbarEvents(){
   document.getElementById('prevPageBtn').onclick=()=>{ if(currentPdfPage>1){ currentPdfPage--; scrollToPage(currentPdfPage); updatePageInfo(); } };
   document.getElementById('nextPageBtn').onclick=()=>{ if(pdfDoc && currentPdfPage<pdfDoc.numPages){ currentPdfPage++; scrollToPage(currentPdfPage); updatePageInfo(); } };
   document.getElementById('jumpPageInput').onchange=e=>{ const v=parseInt(e.target.value,10); if(pdfDoc && v>=1 && v<=pdfDoc.numPages){ currentPdfPage=v; scrollToPage(v); updatePageInfo(); } };
-  document.getElementById('zoomInBtn').onclick=async()=>{ currentPdfScale+=0.15; await renderPdfAll(); };
-  document.getElementById('zoomOutBtn').onclick=async()=>{ if(currentPdfScale>0.4) currentPdfScale-=0.15; await renderPdfAll(); };
-  document.getElementById('fitWidthBtn').onclick=async()=>{ if(!pdfDoc) return; const frameW=document.getElementById('viewerFrame').clientWidth-40; const page=await pdfDoc.getPage(currentPdfPage); const un=page.getViewport({scale:1}); currentPdfScale=frameW/un.width; await renderPdfAll(); };
-  document.getElementById('fitPageBtn').onclick=async()=>{ if(!pdfDoc) return; const fw=document.getElementById('viewerFrame').clientWidth-40; const fh=document.getElementById('viewerFrame').clientHeight-40; const page=await pdfDoc.getPage(currentPdfPage); const un=page.getViewport({scale:1}); currentPdfScale=Math.min(fw/un.width, fh/un.height); await renderPdfAll(); };
-  document.getElementById('rotateBtn').onclick=async()=>{ if(pdfRotation===0){ pdfRotation=90; alert('Rotation is for viewing only. Saved PDF will not keep rotation.'); } else { pdfRotation=0; } await renderPdfAll(); };
+  document.getElementById('zoomInBtn').onclick=async()=>{ currentPdfScale+=0.15; await renderPdfAll(false); };
+  document.getElementById('zoomOutBtn').onclick=async()=>{ if(currentPdfScale>0.4) currentPdfScale-=0.15; await renderPdfAll(false); };
+  document.getElementById('fitWidthBtn').onclick=async()=>{ if(!pdfDoc) return; const frameW=document.getElementById('viewerFrame').clientWidth-40; const page=await pdfDoc.getPage(currentPdfPage); const un=page.getViewport({scale:1}); currentPdfScale=frameW/un.width; await renderPdfAll(false); };
+  document.getElementById('fitPageBtn').onclick=async()=>{ if(!pdfDoc) return; const fw=document.getElementById('viewerFrame').clientWidth-40; const fh=document.getElementById('viewerFrame').clientHeight-40; const page=await pdfDoc.getPage(currentPdfPage); const un=page.getViewport({scale:1}); currentPdfScale=Math.min(fw/un.width, fh/un.height); await renderPdfAll(false); };
+  document.getElementById('rotateBtn').onclick=async()=>{ if(pdfRotation===0){ pdfRotation=90; alert('Rotation is for viewing only. Saved PDF will not keep rotation.'); } else { pdfRotation=0; } await renderPdfAll(false); };
 
   document.getElementById('addLinedPageBtn').onclick=addLinedPage;
   document.getElementById('removeLinedPageBtn').onclick=removeLinedPage;
@@ -878,7 +974,6 @@ function attachToolbarEvents(){
 }
 
 function activateTool(tool, btnId){
-  // If same tool toggled off → deactivate
   if(activeTool===tool){
     activeTool=null;
     document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
@@ -892,23 +987,16 @@ function activateTool(tool, btnId){
   setDrawingMode(true);
 }
 function setDrawingMode(on){
-  // When tool active, single-finger touch draws; two-finger still scrolls (handled in pointerdown)
   pageCanvases.forEach(pc=>{
     pc.overlay.style.touchAction = on ? 'none' : 'pan-x pan-y';
     pc.overlay.classList.toggle('drawing', on);
   });
-  // Also sync floating dock buttons
   document.getElementById('fdPen').classList.toggle('active', activeTool==='pen');
   document.getElementById('fdHighlight').classList.toggle('active', activeTool==='highlight');
   document.getElementById('fdEraser').classList.toggle('active', activeTool==='eraser');
 }
 function updatePageInfo(){ const el=document.getElementById('pageInfo'); if(el) el.textContent=`Page ${currentPdfPage} / ${pdfDoc?pdfDoc.numPages:0}`; const inp=document.getElementById('jumpPageInput'); if(inp) inp.value=currentPdfPage; }
-function scrollToPage(p){
-  const entry=pageCanvases.find(x=>x.pageNum===p); if(!entry) return;
-  entry.wrap.scrollIntoView({behavior:'smooth', block:'start'});
-  currentPageNum=p; currentPdfPage=p;
-  updatePageInfo();
-}
+function scrollToPage(p){ const entry=pageCanvases.find(x=>x.pageNum===p); if(!entry) return; entry.wrap.scrollIntoView({behavior:'smooth', block:'start'}); currentPageNum=p; currentPdfPage=p; updatePageInfo(); }
 document.addEventListener('keydown', e=>{ if(!pdfDoc) return; if(e.key==='ArrowRight') document.getElementById('nextPageBtn').click(); if(e.key==='ArrowLeft') document.getElementById('prevPageBtn').click(); });
 
 init();
