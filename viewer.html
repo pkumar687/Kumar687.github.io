@@ -8,11 +8,13 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; height: 100%; width: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; background: #fff; color: #222; overflow: hidden; }
-  header { background: #24292f; color: #fff; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; height: 50px; width: 100%; }
+  header { background: #24292f; color: #fff; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; height: 50px; width: 100%; flex-shrink: 0; }
   header h1 { margin: 0; font-size: 17px; }
   nav a { color: #fff; margin-left: 14px; text-decoration: none; font-size: 14px; }
   nav a:hover { text-decoration: underline; }
-  .viewer-layout { display: flex; width: 100vw; height: calc(100vh - 50px); max-width: none; margin: 0; padding: 0; }
+
+  /* Full-bleed layout that respects flex sizing on all screens */
+  .viewer-layout { display: flex; width: 100vw; height: calc(100vh - 50px); max-width: none; margin: 0; padding: 0; min-height: 0; }
   .sidebar { flex: 0 0 250px; background: #f8f9fa; color: #222; border-right: 1px solid #ccc; padding: 10px 8px; overflow-y: auto; height: 100%; }
   .sidebar.collapsed { display: none; }
   .sidebar h3 { margin: 0 0 8px; font-size: 13px; padding: 0 4px 6px; border-bottom: 1px solid #ddd; text-transform: uppercase; letter-spacing: .5px; }
@@ -24,22 +26,30 @@
   .file-list-item .ftitle { flex: 1; line-height: 1.25; word-break: break-word; }
   .back-btn { width: 100%; margin-top: 10px; padding: 8px; border: none; border-radius: 6px; background: #eee; color: #333; font-size: 12.5px; font-weight: 600; cursor: pointer; }
   .back-btn:hover { background: #ddd; }
-  .viewer-main { flex: 1; display: flex; flex-direction: column; background: #fff; color: #222; min-width: 0; position: relative; }
-  .toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #f1f3f5; border-bottom: 1px solid #ccc; flex-wrap: wrap; }
+
+  .viewer-main { flex: 1; display: flex; flex-direction: column; background: #fff; color: #222; min-width: 0; min-height: 0; position: relative; }
+  .toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #f1f3f5; border-bottom: 1px solid #ccc; flex-wrap: wrap; flex-shrink: 0; }
   .toolbar button, .toolbar label, .toolbar select, .toolbar input[type=color] { padding: 5px 9px; border: 1px solid #bbb; background: #fff; color: #222; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: 500; }
   .toolbar button:hover { background: #e9ecef; }
   .toolbar button.active { background: #4a90e2; color: #fff; border-color: #4a90e2; }
   .toolbar .title { margin-left: auto; font-size: 12.5px; color: #444; font-weight: 600; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .toolbar input[type=range] { padding: 0; width: 90px; }
+  .toolbar input[type=range] { padding: 0; width: 80px; }
   .toolbar input[type=color] { padding: 1px; width: 34px; height: 28px; }
-  .viewer-frame { flex: 1; width: 100%; height: 100%; overflow: auto; background: #f5f5f5; position: relative; -webkit-overflow-scrolling: touch; }
+
+  .toolbar-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 4px 6px; border-radius: 8px; background: #e9eef3; }
+  .toolbar-group .lbl { font-size: 10.5px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: .5px; margin-right: 2px; }
+
+  .viewer-frame { flex: 1; width: 100%; height: 100%; overflow: auto; background: #f5f5f5; position: relative; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
   .viewer-frame iframe { width: 100%; height: 100%; border: none; display: block; }
   .viewer-frame img.preview { max-width: 100%; max-height: 100%; object-fit: contain; display: block; margin: auto; }
   .viewer-frame video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+
   #pdfContainer { display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 14px; position: relative; }
   .pdf-page-wrap { position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.18); border-radius: 4px; }
   .pdf-page-wrap canvas { display: block; }
-  .pdf-page-wrap canvas.overlay { position: absolute; top: 0; left: 0; touch-action: none; }
+  .pdf-page-wrap canvas.overlay { position: absolute; top: 0; left: 0; touch-action: pan-x pan-y; }
+  .pdf-page-wrap canvas.overlay.drawing { touch-action: none; }
+
   .text-reader { width: 100%; padding: 22px 30px; background: #fff; color: #1f2328; font-family: "Noto Sans Devanagari","Mangal","Nirmala UI",system-ui,sans-serif; line-height: 1.75; white-space: pre-wrap; word-wrap: break-word; }
   .code-reader { width: 100%; padding: 16px 20px; background: #0d1117; color: #e6edf3; font-family: Consolas, "Courier New", monospace; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; overflow: auto; height: 100%; }
   .empty-msg { padding: 30px; font-size: 15px; color: #777; text-align: center; }
@@ -50,11 +60,40 @@
   .dark .toolbar { background: #222; border-bottom-color: #444; }
   .dark .toolbar button { background: #333; color: #eee; border-color: #555; }
   .dark .toolbar button:hover { background: #444; }
+  .dark .toolbar-group { background: #2e3136; }
+  .dark .toolbar-group .lbl { color: #aaa; }
   .dark .text-reader { background: #1b1b1b; color: #eee; }
 
   .eraser-cursor { position: fixed; border: 2px solid #333; background: rgba(255,255,255,0.25); border-radius: 50%; pointer-events: none; z-index: 9999; display: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.7); }
 
-  @media (max-width: 760px) { .viewer-layout { flex-direction: column; } .sidebar { flex: 0 0 auto; height: 170px; width: 100%; border-right: none; border-bottom: 1px solid #ccc; } }
+  /* FLOATING LEFT DOCK (shown in fullscreen or when toolbar hidden) */
+  .float-dock {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    display: none; flex-direction: column; gap: 8px; z-index: 60;
+    background: rgba(255,255,255,0.95); border: 1px solid #ccc; border-radius: 14px;
+    padding: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  }
+  .float-dock button {
+    width: 42px; height: 42px; border-radius: 10px; border: 1px solid #ccc;
+    background: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .float-dock button.active { background: #4a90e2; color: #fff; border-color: #4a90e2; }
+  .float-dock .fd-label { font-size: 9px; text-align: center; color: #555; }
+  .float-dock.expanded { padding: 8px 6px; }
+  .float-dock .fd-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .viewer-main.fullscreen-mode .float-dock { display: flex; }
+  .viewer-main.fullscreen-mode .toolbar { display: none; }
+
+  @media (max-width: 760px) {
+    .viewer-layout { flex-direction: column; }
+    .sidebar { flex: 0 0 auto; height: 150px; width: 100%; border-right: none; border-bottom: 1px solid #ccc; }
+    .viewer-main { min-height: 0; }
+    .viewer-frame { flex: 1; min-height: 0; }
+    .toolbar { padding: 5px 6px; gap: 5px; }
+    .toolbar button, .toolbar label, .toolbar select { font-size: 12px; padding: 5px 8px; }
+    .toolbar-group { padding: 3px 4px; gap: 4px; }
+    .toolbar .title { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -72,56 +111,127 @@
   </aside>
 
   <section class="viewer-main" id="viewerMain">
+    <!-- FLOATING DOCK (visible in fullscreen / when toolbar hidden) -->
+    <div class="float-dock" id="floatDock">
+      <div class="fd-item">
+        <button id="fdPen" title="Pen">✏️</button>
+        <span class="fd-label">Pen</span>
+      </div>
+      <div class="fd-item">
+        <button id="fdHighlight" title="Highlighter">🖍️</button>
+        <span class="fd-label">Highlight</span>
+      </div>
+      <div class="fd-item">
+        <button id="fdEraser" title="Eraser">🧽</button>
+        <span class="fd-label">Eraser</span>
+      </div>
+      <div class="fd-item">
+        <button id="fdToggle" title="Show toolbar">☰</button>
+        <span class="fd-label">All</span>
+      </div>
+    </div>
+
     <div class="toolbar" id="toolbar">
-      <button id="toggleSidebarBtn">☰ Files</button>
-      <button id="prevPageBtn" style="display:none;">◀ Prev</button>
-      <span id="pageInfo" style="font-size:12.5px;display:none;"></span>
-      <input type="number" id="jumpPageInput" min="1" placeholder="Go" style="display:none;width:52px;padding:4px;border:1px solid #bbb;border-radius:5px;font-size:12px;">
-      <button id="nextPageBtn" style="display:none;">Next ▶</button>
-      <button id="zoomOutBtn" style="display:none;">−</button>
-      <button id="zoomInBtn" style="display:none;">+</button>
-      <button id="fitWidthBtn" style="display:none;">Fit W</button>
-      <button id="fitPageBtn" style="display:none;">Fit P</button>
-      <button id="rotateBtn" style="display:none;">⟳ 90°</button>
-      <button id="addLinedPageBtn" style="display:none;">➕ Lined Page</button>
-      <button id="removeLinedPageBtn" style="display:none;">➖ Remove Lined</button>
-      <button id="clearPageAnnBtn" style="display:none;">🧹 Clear Page</button>
-      <button id="toolPen" class="draw-tool" style="display:none;">✏️ Pen</button>
-      <button id="toolHighlight" class="draw-tool" style="display:none;">🖍️ Highlighter</button>
-      <button id="toolEraser" class="draw-tool" style="display:none;">🧽 Eraser</button>
-      <input type="color" id="drawColor" value="#d90429" style="display:none;" title="Color">
-      <input type="range" id="drawThickness" min="1" max="20" value="3" style="display:none;" title="Thickness">
-      <input type="range" id="eraserSize" min="10" max="100" value="30" style="display:none;" title="Eraser Size">
-      <button id="undoBtn" style="display:none;">↶ Undo</button>
-      <button id="redoBtn" style="display:none;">↷ Redo</button>
-      <button id="toolArrow" class="shape-tool" style="display:none;">➔ Arrow</button>
-      <button id="toolLine" class="shape-tool" style="display:none;">— Line</button>
-      <button id="toolRect" class="shape-tool" style="display:none;">▭ Rect</button>
-      <button id="toolCircle" class="shape-tool" style="display:none;">◯ Circle</button>
-      <button id="toolText" class="shape-tool" style="display:none;">T Text</button>
-      <button id="insertCartesianBtn" style="display:none;">✛ Cartesian</button>
-      <button id="insertGraphBtn" style="display:none;">📐 Graph 1cm</button>
-      <button id="insertImageBtn" style="display:none;">🖼️ Image</button>
-      <input type="file" id="insertImageInput" accept="image/*" style="display:none;">
-      <button id="savePdfBtn" style="display:none;background:#0a7d32;color:#fff;border-color:#0a7d32;">💾 Save Annotated PDF</button>
-      <button id="downloadOrigPdfBtn" style="display:none;">⬇ Original</button>
-      <button id="htmlPreviewBtn" style="display:none;">👁 Preview</button>
-      <button id="htmlCodeBtn" style="display:none;">&lt;/&gt; Code</button>
-      <button id="copyCodeBtn" style="display:none;">📋 Copy Code</button>
-      <button id="fontSmallerBtn" style="display:none;">A−</button>
-      <button id="fontBiggerBtn" style="display:none;">A+</button>
-      <button id="copyTextBtn" style="display:none;">📋 Copy Text</button>
-      <select id="videoSpeed" style="display:none;">
-        <option value="0.5">0.5×</option><option value="1" selected>1×</option>
-        <option value="1.5">1.5×</option><option value="2">2×</option>
-      </select>
-      <button id="reloadIframeBtn" style="display:none;">↻ Reload</button>
-      <button id="downloadImageBtn" style="display:none;">⬇ Image</button>
-      <button id="darkModeBtn">🌙 Dark</button>
-      <button id="fullscreenBtn">⛶ Full</button>
-      <a id="openNewTabLink" href="#" target="_blank" style="text-decoration:none;"><button>↗ New Tab</button></a>
+      <!-- Tools group -->
+      <div class="toolbar-group">
+        <span class="lbl">Tools</span>
+        <button id="toggleSidebarBtn">☰ Files</button>
+        <button id="darkModeBtn">🌙 Dark</button>
+        <button id="fullscreenBtn">⛶ Full</button>
+        <a id="openNewTabLink" href="#" target="_blank" style="text-decoration:none;"><button>↗ New Tab</button></a>
+      </div>
+
+      <!-- PDF nav group -->
+      <div class="toolbar-group" id="grpPdfNav" style="display:none;">
+        <span class="lbl">Pages</span>
+        <button id="prevPageBtn">◀ Prev</button>
+        <span id="pageInfo" style="font-size:12.5px;"></span>
+        <input type="number" id="jumpPageInput" min="1" placeholder="Go" style="width:52px;padding:4px;border:1px solid #bbb;border-radius:5px;font-size:12px;">
+        <button id="nextPageBtn">Next ▶</button>
+        <button id="zoomOutBtn">−</button>
+        <button id="zoomInBtn">+</button>
+        <button id="fitWidthBtn">Fit W</button>
+        <button id="fitPageBtn">Fit P</button>
+        <button id="rotateBtn">⟳ 90°</button>
+      </div>
+
+      <!-- PDF page tools group -->
+      <div class="toolbar-group" id="grpPdfPage" style="display:none;">
+        <span class="lbl">Page</span>
+        <button id="addLinedPageBtn">➕ Lined</button>
+        <button id="removeLinedPageBtn">➖ Remove Lined</button>
+        <button id="clearPageAnnBtn">🧹 Clear Page</button>
+      </div>
+
+      <!-- Draw tools group -->
+      <div class="toolbar-group" id="grpDraw" style="display:none;">
+        <span class="lbl">Draw</span>
+        <button id="toolPen" class="draw-tool">✏️ Pen</button>
+        <button id="toolHighlight" class="draw-tool">🖍️ Highlighter</button>
+        <button id="toolEraser" class="draw-tool">🧽 Eraser</button>
+        <input type="color" id="drawColor" value="#d90429" title="Color">
+        <input type="range" id="drawThickness" min="1" max="20" value="3" title="Thickness">
+        <input type="range" id="eraserSize" min="10" max="100" value="30" title="Eraser Size">
+        <button id="undoBtn">↶ Undo</button>
+        <button id="redoBtn">↷ Redo</button>
+      </div>
+
+      <!-- Shapes group -->
+      <div class="toolbar-group" id="grpShapes" style="display:none;">
+        <span class="lbl">Shapes</span>
+        <button id="toolArrow" class="shape-tool">➔ Arrow</button>
+        <button id="toolLine" class="shape-tool">— Line</button>
+        <button id="toolRect" class="shape-tool">▭ Rect</button>
+        <button id="toolCircle" class="shape-tool">◯ Circle</button>
+        <button id="toolText" class="shape-tool">T Text</button>
+        <button id="insertCartesianBtn">✛ Cartesian</button>
+        <button id="insertGraphBtn">📐 Graph 1cm</button>
+        <button id="insertImageBtn">🖼️ Image</button>
+        <input type="file" id="insertImageInput" accept="image/*" style="display:none;">
+      </div>
+
+      <!-- Save group -->
+      <div class="toolbar-group" id="grpSave" style="display:none;">
+        <span class="lbl">Save</span>
+        <button id="savePdfBtn" style="background:#0a7d32;color:#fff;border-color:#0a7d32;">💾 Save Annotated PDF</button>
+        <button id="downloadOrigPdfBtn">⬇ Original</button>
+      </div>
+
+      <!-- HTML group -->
+      <div class="toolbar-group" id="grpHtml" style="display:none;">
+        <span class="lbl">HTML</span>
+        <button id="htmlPreviewBtn">👁 Preview</button>
+        <button id="htmlCodeBtn">&lt;/&gt; Code</button>
+        <button id="copyCodeBtn">📋 Copy Code</button>
+        <button id="reloadIframeBtn">↻ Reload</button>
+      </div>
+
+      <!-- Text group -->
+      <div class="toolbar-group" id="grpText" style="display:none;">
+        <span class="lbl">Text</span>
+        <button id="fontSmallerBtn">A−</button>
+        <button id="fontBiggerBtn">A+</button>
+        <button id="copyTextBtn">📋 Copy Text</button>
+      </div>
+
+      <!-- Video group -->
+      <div class="toolbar-group" id="grpVideo" style="display:none;">
+        <span class="lbl">Video</span>
+        <select id="videoSpeed">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option><option value="2">2×</option>
+        </select>
+      </div>
+
+      <!-- Image group -->
+      <div class="toolbar-group" id="grpImage" style="display:none;">
+        <span class="lbl">Image</span>
+        <button id="downloadImageBtn">⬇ Image</button>
+      </div>
+
       <span class="title" id="currentFileTitle">Select a file</span>
     </div>
+
     <div id="viewerFrame" class="viewer-frame"><div class="empty-msg">Loading...</div></div>
   </section>
 </main>
@@ -151,26 +261,36 @@ let htmlSource=''; let htmlViewMode='preview'; let textFontSize=17;
 
 const FILE_ICONS={ phet:'🧪', game:'🎮', video:'🎬', html:'🌐', pdf:'📕', doc:'📄', ppt:'📊', xls:'📈', image:'🖼️', java:'☕', link:'🔗', txt:'📃', code:'💻' };
 function iconFor(t){ return FILE_ICONS[(t||'link').toLowerCase()]||'📎'; }
-function isTouch(){ return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; }
+function isTouchDevice(){ return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; }
 
+/* INIT */
 async function init(){
   document.getElementById('backToTilesBtn').onclick=()=>{ const u=new URL('subtiles.html',location.href); if(tileId) u.searchParams.set('tile',tileId); if(subId) u.searchParams.set('sub',subId); location.href=u.toString(); };
   document.getElementById('fileSearch').addEventListener('input',filterFiles);
   await loadFiles();
   attachToolbarEvents();
+  attachFloatingDock();
+
   const frame=document.getElementById('viewerFrame');
+  let scrollRaf=null;
   frame.addEventListener('scroll', ()=>{
-    if(!pdfDoc || !pageCanvases.length) return;
-    const frameRect=frame.getBoundingClientRect();
-    const centerY=frameRect.top + frameRect.height/2;
-    let closest=currentPageNum, minDist=Infinity;
-    pageCanvases.forEach(pc=>{
-      const r=pc.wrap.getBoundingClientRect();
-      const dist=Math.abs((r.top+r.bottom)/2 - centerY);
-      if(dist<minDist){ minDist=dist; closest=pc.pageNum; }
+    if(scrollRaf) return;
+    scrollRaf=requestAnimationFrame(()=>{
+      scrollRaf=null;
+      if(!pdfDoc || !pageCanvases.length) return;
+      const frameRect=frame.getBoundingClientRect();
+      const centerY=frameRect.top + frameRect.height/2;
+      let closest=currentPageNum, minDist=Infinity;
+      pageCanvases.forEach(pc=>{
+        const r=pc.wrap.getBoundingClientRect();
+        const dist=Math.abs((r.top+r.bottom)/2 - centerY);
+        if(dist<minDist){ minDist=dist; closest=pc.pageNum; }
+      });
+      if(closest!==currentPageNum){ currentPageNum=closest; currentPdfPage=closest; updatePageInfo(); }
     });
-    if(closest!==currentPageNum){ currentPageNum=closest; currentPdfPage=closest; updatePageInfo(); }
-  });
+  }, { passive:true });
+
+  // Eraser cursor (mouse only)
   const cursor=document.getElementById('eraserCursor');
   document.addEventListener('pointermove', e=>{
     if(activeTool==='eraser' && e.pointerType === 'mouse'){
@@ -179,10 +299,31 @@ async function init(){
       cursor.style.left=(e.clientX - size/2)+'px';
       cursor.style.top=(e.clientY - size/2)+'px';
       cursor.style.display='block';
-    } else if(activeTool !== 'eraser' || e.pointerType !== 'mouse') {
+    } else {
       cursor.style.display='none';
     }
   });
+
+  // Fullscreen change – show floating dock
+  document.addEventListener('fullscreenchange', ()=>{
+    const main=document.getElementById('viewerMain');
+    if(document.fullscreenElement === main){
+      main.classList.add('fullscreen-mode');
+    } else {
+      main.classList.remove('fullscreen-mode');
+    }
+  });
+}
+
+function attachFloatingDock(){
+  document.getElementById('fdPen').onclick=()=>activateTool('pen','toolPen');
+  document.getElementById('fdHighlight').onclick=()=>activateTool('highlight','toolHighlight');
+  document.getElementById('fdEraser').onclick=()=>activateTool('eraser','toolEraser');
+  document.getElementById('fdToggle').onclick=()=>{
+    const main=document.getElementById('viewerMain');
+    main.classList.toggle('fullscreen-mode');
+    if(!document.fullscreenElement) main.requestFullscreen?.();
+  };
 }
 
 async function loadFiles(){
@@ -226,14 +367,17 @@ function renderFileList(filter=''){
 }
 function filterFiles(){ renderFileList(document.getElementById('fileSearch').value); }
 
+/* SELECT FILE */
 function selectFile(fileId, updateUrl){
   const f=FILES.find(x=>x.id===fileId); if(!f) return;
   currentFile=f;
   renderFileList(document.getElementById('fileSearch').value);
   document.getElementById('currentFileTitle').textContent=f.title;
   document.getElementById('openNewTabLink').href=f.file_url;
-  hideAllContextControls();
+
+  hideAllGroups();
   resetPdfState();
+
   const type=(f.file_type||'link').toLowerCase();
   const url=f.file_url;
   if(type==='pdf'||/\.pdf$/i.test(url)) openPdf(f);
@@ -243,31 +387,29 @@ function selectFile(fileId, updateUrl){
   else if(type==='video'||/\.(mp4|webm|ogg)$/i.test(url)) openVideo(f);
   else if(['doc','ppt','xls'].includes(type)) openOffice(f);
   else openIframe(f);
+
   if(updateUrl){ const u=new URL(location.href); u.searchParams.set('file',fileId); history.replaceState(null,'',u); }
 }
 
-function hideAllContextControls(){
-  const ids=['prevPageBtn','pageInfo','jumpPageInput','nextPageBtn','zoomOutBtn','zoomInBtn','fitWidthBtn','fitPageBtn','rotateBtn',
-    'addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','toolPen','toolHighlight','toolEraser','drawColor','drawThickness','eraserSize',
-    'undoBtn','redoBtn','toolArrow','toolLine','toolRect','toolCircle','toolText','insertCartesianBtn','insertGraphBtn','insertImageBtn',
-    'savePdfBtn','downloadOrigPdfBtn','htmlPreviewBtn','htmlCodeBtn','copyCodeBtn','fontSmallerBtn','fontBiggerBtn','copyTextBtn',
-    'videoSpeed','reloadIframeBtn','downloadImageBtn'];
-  ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+function hideAllGroups(){
+  ['grpPdfNav','grpPdfPage','grpDraw','grpShapes','grpSave','grpHtml','grpText','grpVideo','grpImage']
+    .forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
   document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
   document.getElementById('eraserCursor').style.display='none';
+}
+function showGroups(ids){
+  ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='flex'; });
 }
 function resetPdfState(){
   pdfBytesOriginal=null; pdfDoc=null; currentPdfPage=1; currentPdfScale=1.2; pdfRotation=0;
   pageCanvases=[]; annotationsByPage={}; undoStack=[]; redoStack=[]; currentPageNum=1; activeTool=null;
 }
 
+/* PDF */
 async function openPdf(f){
   const frame=document.getElementById('viewerFrame');
   frame.innerHTML=`<div class="spinner"></div>`;
-  show(['prevPageBtn','pageInfo','jumpPageInput','nextPageBtn','zoomOutBtn','zoomInBtn','fitWidthBtn','fitPageBtn','rotateBtn',
-    'addLinedPageBtn','removeLinedPageBtn','clearPageAnnBtn','toolPen','toolHighlight','toolEraser','drawColor','drawThickness',
-    'undoBtn','redoBtn','toolArrow','toolLine','toolRect','toolCircle','toolText','insertCartesianBtn','insertGraphBtn','insertImageBtn',
-    'savePdfBtn','downloadOrigPdfBtn']);
+  showGroups(['grpPdfNav','grpPdfPage','grpDraw','grpShapes','grpSave']);
   try{
     const res=await fetch(f.file_url); const buf=await res.arrayBuffer();
     pdfBytesOriginal=new Uint8Array(buf);
@@ -282,6 +424,7 @@ async function renderPdfAll(){
   frame.innerHTML=`<div id="pdfContainer"></div>`;
   const cont=document.getElementById('pdfContainer');
   pageCanvases=[];
+  const frag=document.createDocumentFragment();
   for(let p=1; p<=pdfDoc.numPages; p++){
     if(!annotationsByPage[p]) annotationsByPage[p]={ strokes:[], images:[] };
     const page=await pdfDoc.getPage(p);
@@ -295,14 +438,23 @@ async function renderPdfAll(){
     const overlay=document.createElement('canvas'); overlay.className='overlay';
     overlay.width=viewport.width; overlay.height=viewport.height;
     overlay.style.cursor='crosshair';
-    overlay.style.touchAction='none';
-    wrap.appendChild(pdfCanvas); wrap.appendChild(overlay); cont.appendChild(wrap);
+    wrap.appendChild(pdfCanvas); wrap.appendChild(overlay); frag.appendChild(wrap);
     pageCanvases.push({ pageNum:p, wrap, pdfCanvas, overlay });
     drawOverlay(p);
   }
-  document.getElementById('pageInfo').textContent=`Page 1 / ${pdfDoc.numPages}`;
+  cont.appendChild(frag);
+  updatePageInfo();
   document.getElementById('jumpPageInput').max=pdfDoc.numPages;
   attachOverlayEvents();
+  // set initial currentPageNum based on top visible
+  const frameRect=frame.getBoundingClientRect();
+  let closest=1, minDist=Infinity;
+  pageCanvases.forEach(pc=>{
+    const r=pc.wrap.getBoundingClientRect();
+    const dist=Math.abs(r.top - frameRect.top);
+    if(dist<minDist){ minDist=dist; closest=pc.pageNum; }
+  });
+  currentPageNum=closest; currentPdfPage=closest; updatePageInfo();
 }
 
 function drawOverlay(p){
@@ -361,7 +513,7 @@ function drawGraphPaper(ctx,x,y,w,h,cmPx){
 function snapshotPage(p){ return JSON.parse(JSON.stringify(annotationsByPage[p] || {strokes:[],images:[]})); }
 function pushUndo(p){ undoStack.push({ page:p, ann: snapshotPage(p) }); redoStack=[]; }
 
-/* ---------- PARTIAL ERASER ---------- */
+/* Partial eraser */
 function distToSegment(px,py,x1,y1,x2,y2){
   const dx=x2-x1, dy=y2-y1;
   if(dx===0 && dy===0) return Math.hypot(px-x1, py-y1);
@@ -370,7 +522,6 @@ function distToSegment(px,py,x1,y1,x2,y2){
   const cx=x1+tt*dx, cy=y1+tt*dy;
   return Math.hypot(px-cx, py-cy);
 }
-
 function erasePartial(pageNum, cx, cy, r){
   const ann=annotationsByPage[pageNum]; if(!ann) return false;
   let changed=false;
@@ -384,18 +535,13 @@ function erasePartial(pageNum, cx, cy, r){
         if(inside){ changed=true; cur=null; }
         else { if(!cur){ cur=[]; parts.push(cur); } cur.push(pt); }
       }
-      parts.forEach(part=>{
-        if(part.length >= 1) newStrokes.push({ kind:s.kind, color:s.color, thickness:s.thickness, points:part });
-      });
+      parts.forEach(part=>{ if(part.length>=1) newStrokes.push({ kind:s.kind, color:s.color, thickness:s.thickness, points:part }); });
     } else if(s.kind==='line' || s.kind==='arrow'){
       if(distToSegment(cx,cy, s.x1,s.y1, s.x2,s.y2) <= r){ changed=true; return; }
       newStrokes.push(s);
     } else if(s.kind==='rect'){
       const x1=Math.min(s.x1,s.x2), x2=Math.max(s.x1,s.x2), y1=Math.min(s.y1,s.y2), y2=Math.max(s.y1,s.y2);
-      if(distToSegment(cx,cy, x1,y1, x2,y1) <= r ||
-         distToSegment(cx,cy, x2,y1, x2,y2) <= r ||
-         distToSegment(cx,cy, x2,y2, x1,y2) <= r ||
-         distToSegment(cx,cy, x1,y2, x1,y1) <= r){ changed=true; return; }
+      if(distToSegment(cx,cy, x1,y1, x2,y1) <= r || distToSegment(cx,cy, x2,y1, x2,y2) <= r || distToSegment(cx,cy, x2,y2, x1,y2) <= r || distToSegment(cx,cy, x1,y2, x1,y1) <= r){ changed=true; return; }
       newStrokes.push(s);
     } else if(s.kind==='circle'){
       const ccx=(s.x1+s.x2)/2, ccy=(s.y1+s.y2)/2;
@@ -405,20 +551,16 @@ function erasePartial(pageNum, cx, cy, r){
       if(Math.abs(Math.sqrt(val)-1) < 0.35 || val < 1.1){ changed=true; return; }
       newStrokes.push(s);
     } else if(s.kind==='text'){
-      const approxH=(s.thickness||3)*4;
-      const approxW=(s.text||'').length*approxH*0.6;
+      const approxH=(s.thickness||3)*4; const approxW=(s.text||'').length*approxH*0.6;
       if(cx >= s.x1-10 && cx <= s.x1+approxW+10 && cy >= s.y1-approxH-6 && cy <= s.y1+10){ changed=true; return; }
       newStrokes.push(s);
     } else if(s.kind==='cartesian' || s.kind==='graph'){
       const x1=s.x1, y1=s.y1, x2=s.x1+s.w, y2=s.y1+s.h;
       if(cx>=x1-4 && cx<=x2+4 && cy>=y1-4 && cy<=y2+4){ changed=true; return; }
       newStrokes.push(s);
-    } else {
-      newStrokes.push(s);
-    }
+    } else newStrokes.push(s);
   });
   ann.strokes=newStrokes;
-
   const newImages=[];
   ann.images.forEach(img=>{
     if(cx>=img.x && cx<=img.x+img.w && cy>=img.y && cy<=img.y+img.h){ changed=true; return; }
@@ -428,11 +570,12 @@ function erasePartial(pageNum, cx, cy, r){
   return changed;
 }
 
-/* ---------- POINTER EVENTS (mouse + touch + pen) ---------- */
+/* Pointer events with smart scroll behaviour */
 function attachOverlayEvents(){
   pageCanvases.forEach(entry=>{
     const overlay=entry.overlay;
     let drawing=false, curShape=null, eraserPushed=false, activePointerId=null;
+    let activeTouchCount=0;
 
     function getPoint(e){
       const rect=overlay.getBoundingClientRect();
@@ -442,12 +585,26 @@ function attachOverlayEvents(){
     }
 
     overlay.addEventListener('pointerdown', e=>{
-      if(!activeTool) return; // allow normal scroll when no tool active
-      // Only primary button for mouse; any touch/pen allowed
+      if(!activeTool) return; // no tool → allow default scroll/click
       if(e.pointerType==='mouse' && e.button!==0) return;
+
+      // Two-finger touch: never draw — let the browser scroll
+      if(e.pointerType==='touch'){
+        activeTouchCount++;
+        if(activeTouchCount >= 2){
+          // cancel any drawing in progress
+          drawing=false; curShape=null;
+          try{ overlay.releasePointerCapture(activePointerId); }catch{}
+          activePointerId=null;
+          overlay.classList.remove('drawing');
+          return;
+        }
+      }
+
       e.preventDefault();
       try{ overlay.setPointerCapture(e.pointerId); }catch{}
       activePointerId = e.pointerId;
+      overlay.classList.add('drawing');
       const {x,y} = getPoint(e);
 
       if(activeTool==='eraser'){
@@ -469,13 +626,13 @@ function attachOverlayEvents(){
         const txt=prompt('Enter text:'); if(txt){ annotationsByPage[entry.pageNum].strokes.push({ kind:'text', color:document.getElementById('drawColor').value, thickness:parseInt(document.getElementById('drawThickness').value), text:txt, x1:x, y1:y }); drawOverlay(entry.pageNum); }
         drawing=false;
         try{ overlay.releasePointerCapture(e.pointerId); }catch{}
+        overlay.classList.remove('drawing');
         activePointerId=null;
       }
-    });
+    }, { passive:false });
 
     overlay.addEventListener('pointermove', e=>{
-      if(e.pointerId !== activePointerId) return;
-      if(!drawing) return;
+      if(e.pointerId !== activePointerId || !drawing) return;
       e.preventDefault();
       const {x,y} = getPoint(e);
       if(activeTool==='eraser'){
@@ -485,31 +642,28 @@ function attachOverlayEvents(){
       }
       if(activeTool==='pen'||activeTool==='highlight'){
         const arr=annotationsByPage[entry.pageNum].strokes; const last=arr[arr.length-1];
-        // Use coalesced events for smoother touch strokes where available
-        const events = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
-        events.forEach(ev=>{
-          const p=getPoint(ev);
-          last.points.push(p);
-        });
+        const evts = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+        evts.forEach(ev=>{ const p=getPoint(ev); last.points.push(p); });
         drawOverlay(entry.pageNum);
       } else if(curShape){
         curShape.x2=x; curShape.y2=y; drawOverlay(entry.pageNum);
       }
-    });
+    }, { passive:false });
 
     function endPointer(e){
+      if(e.pointerType==='touch' && activeTouchCount>0) activeTouchCount--;
       if(e.pointerId !== activePointerId) return;
       try{ overlay.releasePointerCapture(e.pointerId); }catch{}
       drawing=false; curShape=null; eraserPushed=false; activePointerId=null;
+      overlay.classList.remove('drawing');
     }
     overlay.addEventListener('pointerup', endPointer);
     overlay.addEventListener('pointercancel', endPointer);
-    overlay.addEventListener('lostpointercapture', ()=>{ drawing=false; curShape=null; eraserPushed=false; activePointerId=null; });
+    overlay.addEventListener('lostpointercapture', ()=>{ drawing=false; curShape=null; eraserPushed=false; activePointerId=null; overlay.classList.remove('drawing'); activeTouchCount=0; });
   });
 }
 
 /* Page tools */
-document.getElementById('addLinedPageBtn').onclick=addLinedPage;
 async function addLinedPage(){
   const { PDFDocument, rgb }=PDFLib;
   const doc=await PDFDocument.load(pdfBytesOriginal);
@@ -520,7 +674,6 @@ async function addLinedPage(){
   pdfDoc=await pdfjsLib.getDocument({ data: pdfBytesOriginal.slice() }).promise;
   await renderPdfAll();
 }
-document.getElementById('removeLinedPageBtn').onclick=removeLinedPage;
 async function removeLinedPage(){
   const { PDFDocument }=PDFLib;
   const doc=await PDFDocument.load(pdfBytesOriginal);
@@ -536,7 +689,6 @@ function clearPageAnnotations(){
   annotationsByPage[p]={ strokes:[], images:[] };
   drawOverlay(p);
 }
-document.getElementById('clearPageAnnBtn').onclick=clearPageAnnotations;
 
 function insertCartesian(){
   const p=currentPageNum; const entry=pageCanvases.find(x=>x.pageNum===p); if(!entry) return;
@@ -570,25 +722,6 @@ function insertImage(file){
   };
   reader.readAsDataURL(file);
 }
-document.getElementById('insertCartesianBtn').onclick=insertCartesian;
-document.getElementById('insertGraphBtn').onclick=insertGraph;
-document.getElementById('insertImageBtn').onclick=()=>document.getElementById('insertImageInput').click();
-document.getElementById('insertImageInput').onchange=e=>{ if(e.target.files[0]) insertImage(e.target.files[0]); };
-
-document.getElementById('undoBtn').onclick=()=>{
-  if(undoStack.length===0) return;
-  const last=undoStack.pop();
-  redoStack.push({ page:last.page, ann: snapshotPage(last.page) });
-  annotationsByPage[last.page]=last.ann;
-  drawOverlay(last.page);
-};
-document.getElementById('redoBtn').onclick=()=>{
-  if(redoStack.length===0) return;
-  const next=redoStack.pop();
-  undoStack.push({ page:next.page, ann: snapshotPage(next.page) });
-  annotationsByPage[next.page]=next.ann;
-  drawOverlay(next.page);
-};
 
 /* Save PDF */
 async function saveAnnotatedPDF(){
@@ -635,8 +768,6 @@ async function saveAnnotatedPDF(){
   a.download=(currentFile?.title||'annotated')+'-annotated.pdf';
   a.click(); URL.revokeObjectURL(a.href);
 }
-document.getElementById('savePdfBtn').onclick=saveAnnotatedPDF;
-
 function hexToRgb(hex){ const m=hex.replace('#',''); const b=parseInt(m,16); return {r:((b>>16)&255)/255,g:((b>>8)&255)/255,b:(b&255)/255,type:'RGB'}; }
 function drawCartesianToPdf(page,s,sx,sy,height,rgb){
   const cx=s.x1+s.w/2, cy=s.y1+s.h/2;
@@ -646,7 +777,7 @@ function drawCartesianToPdf(page,s,sx,sy,height,rgb){
   const gxStart=(s.x1*step)%step;
   for(let gx=s.x1+gxStart; gx<=s.x1+s.w; gx+=step){ page.drawLine({ start:{x:gx*sx,y:height-s.y1*sy}, end:{x:gx*sx,y:height-(s.y1+s.h)*sy}, thickness:0.5, color:rgb(0.85,0.85,0.85) }); }
   const gyStart=(s.y1*step)%step;
-  for(let gy=s.y1+gyStart; gy<=s.y1+s.h; gy+=step){ page.drawLine({ start:{x:s.x1*sx,y:height-gy*sy}, end:{x:(s.x1+s.w)*sx,y:height-gy*sy}, thickness:0.5, color:rgb(0.85,0.85,0.85) }); }
+  for(let gy=s.y1+gyStart; gy<=s.y1+s.h; gy+=step){ page.drawLine({ start:{x:s.x1*sx,y:height-gy*sy}, end:{x:(s.x1+s.w)*sx,y:height-gy*sy}, thickness:0.5, color:rgb(0.85,0.85,85) }); }
 }
 function drawGraphToPdf(page,s,sx,sy,height,rgb){
   for(let gx=s.x1; gx<=s.x1+s.w; gx+=s.cmPx){ page.drawLine({ start:{x:gx*sx,y:height-s.y1*sy}, end:{x:gx*sx,y:height-(s.y1+s.h)*sy}, thickness:0.5, color:rgb(0.7,0.7,0.7) }); }
@@ -655,7 +786,7 @@ function drawGraphToPdf(page,s,sx,sy,height,rgb){
 
 /* HTML */
 async function openHtml(f){
-  show(['htmlPreviewBtn','htmlCodeBtn','copyCodeBtn','reloadIframeBtn']);
+  showGroups(['grpHtml']);
   htmlViewMode='preview'; htmlSource='';
   document.getElementById('htmlPreviewBtn').classList.add('active');
   document.getElementById('htmlCodeBtn').classList.remove('active');
@@ -665,13 +796,10 @@ async function openHtml(f){
 }
 function showHtmlPreview(){ document.getElementById('viewerFrame').innerHTML=`<iframe id="htmlPreviewFrame" src="${currentFile.file_url}" allowfullscreen></iframe>`; }
 function showHtmlCode(){ document.getElementById('viewerFrame').innerHTML=`<pre class="code-reader" id="htmlCodeBlock"></pre>`; document.getElementById('htmlCodeBlock').textContent=htmlSource; }
-document.getElementById('htmlPreviewBtn').onclick=()=>{ htmlViewMode='preview'; document.getElementById('htmlPreviewBtn').classList.add('active'); document.getElementById('htmlCodeBtn').classList.remove('active'); showHtmlPreview(); };
-document.getElementById('htmlCodeBtn').onclick=()=>{ htmlViewMode='code'; document.getElementById('htmlCodeBtn').classList.add('active'); document.getElementById('htmlPreviewBtn').classList.remove('active'); showHtmlCode(); };
-document.getElementById('copyCodeBtn').onclick=()=>navigator.clipboard.writeText(htmlSource);
 
 /* TEXT */
 async function openText(f){
-  show(['fontSmallerBtn','fontBiggerBtn','copyTextBtn']);
+  showGroups(['grpText']);
   const frame=document.getElementById('viewerFrame'); frame.innerHTML=`<div class="spinner"></div>`;
   try{
     const res=await fetch(f.file_url); const buf=await res.arrayBuffer();
@@ -680,24 +808,19 @@ async function openText(f){
     const r=document.getElementById('textReader'); r.textContent=text; r.style.fontSize=textFontSize+'px';
   }catch(err){ frame.innerHTML=`<div class="empty-msg">Could not load text: ${err.message}</div>`; }
 }
-document.getElementById('fontSmallerBtn').onclick=()=>{ textFontSize=Math.max(12,textFontSize-2); const r=document.getElementById('textReader'); if(r) r.style.fontSize=textFontSize+'px'; };
-document.getElementById('fontBiggerBtn').onclick=()=>{ textFontSize=Math.min(30,textFontSize+2); const r=document.getElementById('textReader'); if(r) r.style.fontSize=textFontSize+'px'; };
-document.getElementById('copyTextBtn').onclick=()=>{ const r=document.getElementById('textReader'); if(r) navigator.clipboard.writeText(r.textContent); };
 
 /* Image / Video / Office / Iframe */
-function openImage(f){ show(['downloadImageBtn']); document.getElementById('viewerFrame').innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:auto;"><img class="preview" src="${f.file_url}" alt="${f.title}"></div>`; }
-document.getElementById('downloadImageBtn').onclick=()=>{ if(currentFile){ const a=document.createElement('a'); a.href=currentFile.file_url; a.download=currentFile.title; a.click(); } };
-function openVideo(f){ show(['videoSpeed']); document.getElementById('viewerFrame').innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><video id="mainVideo" controls style="width:100%;height:100%;object-fit:contain;"><source src="${f.file_url}"></video></div>`; const vid=document.getElementById('mainVideo'); document.getElementById('videoSpeed').onchange=e=>{ vid.playbackRate=parseFloat(e.target.value); }; }
-function openOffice(f){ const gview=`https://docs.google.com/gview?url=${encodeURIComponent(f.file_url)}&embedded=true`; document.getElementById('viewerFrame').innerHTML=`<iframe src="${gview}" allowfullscreen></iframe>`; }
-function openIframe(f){ show(['reloadIframeBtn']); document.getElementById('viewerFrame').innerHTML=`<iframe id="mainIframe" src="${f.file_url}" allowfullscreen></iframe>`; }
-document.getElementById('reloadIframeBtn').onclick=()=>{ const f=document.getElementById('mainIframe')||document.getElementById('htmlPreviewFrame'); if(f) f.src=f.src; };
+function openImage(f){ showGroups(['grpImage']); document.getElementById('viewerFrame').innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:auto;"><img class="preview" src="${f.file_url}" alt="${f.title}"></div>`; }
+function openVideo(f){ showGroups(['grpVideo']); document.getElementById('viewerFrame').innerHTML=`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;"><video id="mainVideo" controls style="width:100%;height:100%;object-fit:contain;"><source src="${f.file_url}"></video></div>`; const vid=document.getElementById('mainVideo'); document.getElementById('videoSpeed').onchange=e=>{ vid.playbackRate=parseFloat(e.target.value); }; }
+function openOffice(f){ document.getElementById('viewerFrame').innerHTML=`<iframe src="https://docs.google.com/gview?url=${encodeURIComponent(f.file_url)}&embedded=true" allowfullscreen></iframe>`; }
+function openIframe(f){ showGroups(['grpHtml']); document.getElementById('viewerFrame').innerHTML=`<iframe id="mainIframe" src="${f.file_url}" allowfullscreen></iframe>`; }
 
 /* Toolbar events */
-function show(ids){ ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='inline-block'; }); }
 function attachToolbarEvents(){
   document.getElementById('toggleSidebarBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('collapsed');
   document.getElementById('darkModeBtn').onclick=()=>{ document.body.classList.toggle('dark'); document.getElementById('darkModeBtn').textContent=document.body.classList.contains('dark')?'☀ Light':'🌙 Dark'; };
   document.getElementById('fullscreenBtn').onclick=()=>{ const el=document.getElementById('viewerMain'); if(!document.fullscreenElement) el.requestFullscreen?.(); else document.exitFullscreen?.(); };
+
   document.getElementById('prevPageBtn').onclick=()=>{ if(currentPdfPage>1){ currentPdfPage--; scrollToPage(currentPdfPage); updatePageInfo(); } };
   document.getElementById('nextPageBtn').onclick=()=>{ if(pdfDoc && currentPdfPage<pdfDoc.numPages){ currentPdfPage++; scrollToPage(currentPdfPage); updatePageInfo(); } };
   document.getElementById('jumpPageInput').onchange=e=>{ const v=parseInt(e.target.value,10); if(pdfDoc && v>=1 && v<=pdfDoc.numPages){ currentPdfPage=v; scrollToPage(v); updatePageInfo(); } };
@@ -706,6 +829,11 @@ function attachToolbarEvents(){
   document.getElementById('fitWidthBtn').onclick=async()=>{ if(!pdfDoc) return; const frameW=document.getElementById('viewerFrame').clientWidth-40; const page=await pdfDoc.getPage(currentPdfPage); const un=page.getViewport({scale:1}); currentPdfScale=frameW/un.width; await renderPdfAll(); };
   document.getElementById('fitPageBtn').onclick=async()=>{ if(!pdfDoc) return; const fw=document.getElementById('viewerFrame').clientWidth-40; const fh=document.getElementById('viewerFrame').clientHeight-40; const page=await pdfDoc.getPage(currentPdfPage); const un=page.getViewport({scale:1}); currentPdfScale=Math.min(fw/un.width, fh/un.height); await renderPdfAll(); };
   document.getElementById('rotateBtn').onclick=async()=>{ if(pdfRotation===0){ pdfRotation=90; alert('Rotation is for viewing only. Saved PDF will not keep rotation.'); } else { pdfRotation=0; } await renderPdfAll(); };
+
+  document.getElementById('addLinedPageBtn').onclick=addLinedPage;
+  document.getElementById('removeLinedPageBtn').onclick=removeLinedPage;
+  document.getElementById('clearPageAnnBtn').onclick=clearPageAnnotations;
+
   document.getElementById('toolPen').onclick=()=>activateTool('pen','toolPen');
   document.getElementById('toolHighlight').onclick=()=>activateTool('highlight','toolHighlight');
   document.getElementById('toolEraser').onclick=()=>activateTool('eraser','toolEraser');
@@ -714,26 +842,73 @@ function attachToolbarEvents(){
   document.getElementById('toolRect').onclick=()=>activateTool('rect','toolRect');
   document.getElementById('toolCircle').onclick=()=>activateTool('circle','toolCircle');
   document.getElementById('toolText').onclick=()=>activateTool('text','toolText');
+
+  document.getElementById('undoBtn').onclick=()=>{
+    if(undoStack.length===0) return;
+    const last=undoStack.pop();
+    redoStack.push({ page:last.page, ann: snapshotPage(last.page) });
+    annotationsByPage[last.page]=last.ann;
+    drawOverlay(last.page);
+  };
+  document.getElementById('redoBtn').onclick=()=>{
+    if(redoStack.length===0) return;
+    const next=redoStack.pop();
+    undoStack.push({ page:next.page, ann: snapshotPage(next.page) });
+    annotationsByPage[next.page]=next.ann;
+    drawOverlay(next.page);
+  };
+
+  document.getElementById('insertCartesianBtn').onclick=insertCartesian;
+  document.getElementById('insertGraphBtn').onclick=insertGraph;
+  document.getElementById('insertImageBtn').onclick=()=>document.getElementById('insertImageInput').click();
+  document.getElementById('insertImageInput').onchange=e=>{ if(e.target.files[0]) insertImage(e.target.files[0]); };
+  document.getElementById('savePdfBtn').onclick=saveAnnotatedPDF;
   document.getElementById('downloadOrigPdfBtn').onclick=()=>{ if(!currentFile) return; const a=document.createElement('a'); a.href=currentFile.file_url; a.download=currentFile.title+'.pdf'; a.click(); };
+
+  document.getElementById('htmlPreviewBtn').onclick=()=>{ htmlViewMode='preview'; document.getElementById('htmlPreviewBtn').classList.add('active'); document.getElementById('htmlCodeBtn').classList.remove('active'); showHtmlPreview(); };
+  document.getElementById('htmlCodeBtn').onclick=()=>{ htmlViewMode='code'; document.getElementById('htmlCodeBtn').classList.add('active'); document.getElementById('htmlPreviewBtn').classList.remove('active'); showHtmlCode(); };
+  document.getElementById('copyCodeBtn').onclick=()=>navigator.clipboard.writeText(htmlSource);
+  document.getElementById('reloadIframeBtn').onclick=()=>{ const f=document.getElementById('mainIframe')||document.getElementById('htmlPreviewFrame'); if(f) f.src=f.src; };
+
+  document.getElementById('fontSmallerBtn').onclick=()=>{ textFontSize=Math.max(12,textFontSize-2); const r=document.getElementById('textReader'); if(r) r.style.fontSize=textFontSize+'px'; };
+  document.getElementById('fontBiggerBtn').onclick=()=>{ textFontSize=Math.min(30,textFontSize+2); const r=document.getElementById('textReader'); if(r) r.style.fontSize=textFontSize+'px'; };
+  document.getElementById('copyTextBtn').onclick=()=>{ const r=document.getElementById('textReader'); if(r) navigator.clipboard.writeText(r.textContent); };
+
+  document.getElementById('downloadImageBtn').onclick=()=>{ if(currentFile){ const a=document.createElement('a'); a.href=currentFile.file_url; a.download=currentFile.title; a.click(); } };
 }
+
 function activateTool(tool, btnId){
-  if(activeTool===tool){ activeTool=null; document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active')); document.getElementById('eraserCursor').style.display='none'; document.getElementById('eraserSize').style.display='none'; setOverlayTouchAction('auto'); return; }
+  // If same tool toggled off → deactivate
+  if(activeTool===tool){
+    activeTool=null;
+    document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
+    document.getElementById('eraserCursor').style.display='none';
+    setDrawingMode(false);
+    return;
+  }
   activeTool=tool;
   document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
   const btn=document.getElementById(btnId); if(btn) btn.classList.add('active');
-  document.getElementById('eraserSize').style.display = tool==='eraser' ? 'inline-block' : 'none';
-  // Prevent page scroll while drawing/erasing on touch
-  setOverlayTouchAction(tool ? 'none' : 'auto');
+  setDrawingMode(true);
 }
-function setOverlayTouchAction(val){
-  pageCanvases.forEach(pc=>{ pc.overlay.style.touchAction = val; });
-  // also set on viewerFrame to avoid parent scroll when tool active
-  const frame=document.getElementById('viewerFrame');
-  frame.style.touchAction = val==='none' ? 'none' : 'auto';
+function setDrawingMode(on){
+  // When tool active, single-finger touch draws; two-finger still scrolls (handled in pointerdown)
+  pageCanvases.forEach(pc=>{
+    pc.overlay.style.touchAction = on ? 'none' : 'pan-x pan-y';
+    pc.overlay.classList.toggle('drawing', on);
+  });
+  // Also sync floating dock buttons
+  document.getElementById('fdPen').classList.toggle('active', activeTool==='pen');
+  document.getElementById('fdHighlight').classList.toggle('active', activeTool==='highlight');
+  document.getElementById('fdEraser').classList.toggle('active', activeTool==='eraser');
 }
-function updatePageInfo(){ document.getElementById('pageInfo').textContent=`Page ${currentPdfPage} / ${pdfDoc?pdfDoc.numPages:0}`; document.getElementById('jumpPageInput').value=currentPdfPage; }
-function scrollToPage(p){ const entry=pageCanvases.find(x=>x.pageNum===p); if(entry) entry.wrap.scrollIntoView({behavior:'smooth',block:'start'}); currentPageNum=p; }
-
+function updatePageInfo(){ const el=document.getElementById('pageInfo'); if(el) el.textContent=`Page ${currentPdfPage} / ${pdfDoc?pdfDoc.numPages:0}`; const inp=document.getElementById('jumpPageInput'); if(inp) inp.value=currentPdfPage; }
+function scrollToPage(p){
+  const entry=pageCanvases.find(x=>x.pageNum===p); if(!entry) return;
+  entry.wrap.scrollIntoView({behavior:'smooth', block:'start'});
+  currentPageNum=p; currentPdfPage=p;
+  updatePageInfo();
+}
 document.addEventListener('keydown', e=>{ if(!pdfDoc) return; if(e.key==='ArrowRight') document.getElementById('nextPageBtn').click(); if(e.key==='ArrowLeft') document.getElementById('prevPageBtn').click(); });
 
 init();
