@@ -28,33 +28,16 @@
 
   .viewer-main { flex: 1; display: flex; flex-direction: column; background: #fff; color: #222; min-width: 0; min-height: 0; position: relative; }
 
-  /* Toolbar: only group header buttons are shown; each opens a floating dropdown */
   .toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #f1f3f5; border-bottom: 1px solid #ccc; flex-wrap: wrap; flex-shrink: 0; position: relative; z-index: 80; }
   .toolbar-group { position: relative; display: inline-block; }
-  .toolbar-group > .lbl {
-    display: inline-flex; align-items: center; gap: 4px;
-    font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .5px;
-    cursor: pointer; user-select: none; padding: 6px 10px; border-radius: 6px;
-    border: 1px solid #cbd5df; background: #fff;
-  }
+  .toolbar-group > .lbl { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .5px; cursor: pointer; user-select: none; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5df; background: #fff; }
   .toolbar-group > .lbl:hover { background: #e2e8f0; }
   .toolbar-group.open > .lbl { background: #4a90e2; color: #fff; border-color: #4a90e2; }
 
-  .dropdown {
-    display: none;
-    position: absolute; top: calc(100% + 6px); left: 0;
-    min-width: 220px; max-width: 90vw;
-    background: #fff; border: 1px solid #cbd5df; border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-    padding: 8px; flex-wrap: wrap; gap: 5px; z-index: 200;
-  }
+  .dropdown { display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px; max-width: 90vw; background: #fff; border: 1px solid #cbd5df; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); padding: 8px; flex-wrap: wrap; gap: 5px; z-index: 200; }
   .toolbar-group.open .dropdown { display: flex; }
-  .toolbar-group > .grp-items { display: none; }
 
-  .toolbar button, .toolbar select, .toolbar input[type=color] {
-    padding: 5px 9px; border: 1px solid #bbb; background: #fff; color: #222;
-    border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500;
-  }
+  .toolbar button, .toolbar select, .toolbar input[type=color] { padding: 5px 9px; border: 1px solid #bbb; background: #fff; color: #222; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; }
   .toolbar button:hover { background: #e9ecef; }
   .toolbar button.active { background: #4a90e2; color: #fff; border-color: #4a90e2; }
   .toolbar .title { margin-left: auto; font-size: 12.5px; color: #444; font-weight: 600; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -89,13 +72,7 @@
 
   .eraser-cursor { position: fixed; border: 2px solid #333; background: rgba(255,255,255,0.25); border-radius: 50%; pointer-events: none; z-index: 9999; display: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.7); }
 
-  /* Fullscreen floating dock */
-  .float-dock {
-    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
-    display: none; flex-direction: column; gap: 8px; z-index: 60;
-    background: rgba(255,255,255,0.95); border: 1px solid #ccc; border-radius: 14px;
-    padding: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
-  }
+  .float-dock { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 8px; z-index: 60; background: rgba(255,255,255,0.95); border: 1px solid #ccc; border-radius: 14px; padding: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
   .float-dock button { width: 42px; height: 42px; border-radius: 10px; border: 1px solid #ccc; background: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .float-dock button.active { background: #4a90e2; color: #fff; border-color: #4a90e2; }
   .float-dock .fd-label { font-size: 9px; text-align: center; color: #555; }
@@ -103,13 +80,7 @@
   .viewer-main.fullscreen-mode .float-dock { display: flex; }
   .viewer-main.fullscreen-mode .toolbar { display: none; }
 
-  /* Fullscreen All-tools panel */
-  .fs-all-panel {
-    position: absolute; top: 8px; left: 64px; right: 8px; z-index: 70;
-    background: #fff; border: 1px solid #ccc; border-radius: 10px;
-    padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
-    display: none; max-height: 65vh; overflow-y: auto;
-  }
+  .fs-all-panel { position: absolute; top: 8px; left: 64px; right: 8px; z-index: 70; background: #fff; border: 1px solid #ccc; border-radius: 10px; padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.22); display: none; max-height: 65vh; overflow-y: auto; }
   .fs-all-panel.open { display: block; }
   .fs-all-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .fs-all-header b { font-size: 13px; }
@@ -140,7 +111,6 @@
   </aside>
 
   <section class="viewer-main" id="viewerMain">
-    <!-- FLOATING DOCK (fullscreen only) -->
     <div class="float-dock" id="floatDock">
       <div class="fd-item"><button id="fdPen" title="Pen">✏️</button><span class="fd-label">Pen</span></div>
       <div class="fd-item"><button id="fdHighlight" title="Highlighter">🖍️</button><span class="fd-label">Highlight</span></div>
@@ -148,19 +118,14 @@
       <div class="fd-item"><button id="fdToggle" title="All tools">☰</button><span class="fd-label">All</span></div>
     </div>
 
-    <!-- FULLSCREEN ALL-TOOLS PANEL -->
     <div class="fs-all-panel" id="fsAllPanel">
-      <div class="fs-all-header">
-        <b>All Tools</b>
-        <button class="fs-all-close" id="fsAllClose">✖ Close</button>
-      </div>
+      <div class="fs-all-header"><b>All Tools</b><button class="fs-all-close" id="fsAllClose">✖ Close</button></div>
       <div id="fsAllClone"></div>
     </div>
 
-    <!-- TOOLBAR: headers only; each opens a floating dropdown -->
     <div class="toolbar" id="toolbar">
       <div class="toolbar-group" data-group="tools">
-        <span class="lbl" data-toggle="tools">TOOLS ▾</span>
+        <span class="lbl">TOOLS ▾</span>
         <div class="dropdown" id="dd-tools">
           <button id="toggleSidebarBtn">☰ Files</button>
           <button id="darkModeBtn">🌙 Dark</button>
@@ -170,7 +135,7 @@
       </div>
 
       <div class="toolbar-group" data-group="pages">
-        <span class="lbl" data-toggle="pages">PAGES ▾</span>
+        <span class="lbl">PAGES ▾</span>
         <div class="dropdown" id="dd-pages">
           <button id="prevPageBtn">◀ Prev</button>
           <span id="pageInfo" style="font-size:12px;padding:0 4px;"></span>
@@ -185,7 +150,7 @@
       </div>
 
       <div class="toolbar-group" data-group="page">
-        <span class="lbl" data-toggle="page">PAGE ▾</span>
+        <span class="lbl">PAGE ▾</span>
         <div class="dropdown" id="dd-page">
           <button id="addLinedPageBtn">➕ Lined</button>
           <button id="removeLinedPageBtn">➖ Remove Lined</button>
@@ -194,7 +159,7 @@
       </div>
 
       <div class="toolbar-group" data-group="draw">
-        <span class="lbl" data-toggle="draw">DRAW ▾</span>
+        <span class="lbl">DRAW ▾</span>
         <div class="dropdown" id="dd-draw">
           <button id="toolPen" class="draw-tool">✏️ Pen</button>
           <button id="toolHighlight" class="draw-tool">🖍️ Highlighter</button>
@@ -208,7 +173,7 @@
       </div>
 
       <div class="toolbar-group" data-group="shapes">
-        <span class="lbl" data-toggle="shapes">SHAPES ▾</span>
+        <span class="lbl">SHAPES ▾</span>
         <div class="dropdown" id="dd-shapes">
           <button id="toolArrow" class="shape-tool">➔ Arrow</button>
           <button id="toolLine" class="shape-tool">— Line</button>
@@ -223,7 +188,7 @@
       </div>
 
       <div class="toolbar-group" data-group="save">
-        <span class="lbl" data-toggle="save">SAVE ▾</span>
+        <span class="lbl">SAVE ▾</span>
         <div class="dropdown" id="dd-save">
           <button id="savePdfBtn" style="background:#0a7d32;color:#fff;border-color:#0a7d32;">💾 Save Annotated PDF</button>
           <button id="downloadOrigPdfBtn">⬇ Original</button>
@@ -231,7 +196,7 @@
       </div>
 
       <div class="toolbar-group" data-group="html">
-        <span class="lbl" data-toggle="html">HTML ▾</span>
+        <span class="lbl">HTML ▾</span>
         <div class="dropdown" id="dd-html">
           <button id="htmlPreviewBtn">👁 Preview</button>
           <button id="htmlCodeBtn">&lt;/&gt; Code</button>
@@ -241,7 +206,7 @@
       </div>
 
       <div class="toolbar-group" data-group="text">
-        <span class="lbl" data-toggle="text">TEXT ▾</span>
+        <span class="lbl">TEXT ▾</span>
         <div class="dropdown" id="dd-text">
           <button id="fontSmallerBtn">A−</button>
           <button id="fontBiggerBtn">A+</button>
@@ -250,7 +215,7 @@
       </div>
 
       <div class="toolbar-group" data-group="video">
-        <span class="lbl" data-toggle="video">VIDEO ▾</span>
+        <span class="lbl">VIDEO ▾</span>
         <div class="dropdown" id="dd-video">
           <select id="videoSpeed">
             <option value="0.5">0.5×</option><option value="1" selected>1×</option>
@@ -260,7 +225,7 @@
       </div>
 
       <div class="toolbar-group" data-group="image">
-        <span class="lbl" data-toggle="image">IMAGE ▾</span>
+        <span class="lbl">IMAGE ▾</span>
         <div class="dropdown" id="dd-image">
           <button id="downloadImageBtn">⬇ Image</button>
         </div>
@@ -296,6 +261,9 @@ let undoStack=[]; let redoStack=[];
 let currentPageNum=1; let activeTool=null;
 let htmlSource=''; let htmlViewMode='preview'; let textFontSize=17;
 
+/* Zoom control */
+let pendingZoomDelta=0, zoomRaf=null, rendering=false;
+
 const FILE_ICONS={ phet:'🧪', game:'🎮', video:'🎬', html:'🌐', pdf:'📕', doc:'📄', ppt:'📊', xls:'📈', image:'🖼️', java:'☕', link:'🔗', txt:'📃', code:'💻' };
 function iconFor(t){ return FILE_ICONS[(t||'link').toLowerCase()]||'📎'; }
 
@@ -327,7 +295,6 @@ async function init(){
     });
   }, { passive:true });
 
-  // Eraser cursor on mouse
   const cursor=document.getElementById('eraserCursor');
   document.addEventListener('pointermove', e=>{
     if(activeTool==='eraser' && e.pointerType === 'mouse'){
@@ -336,26 +303,17 @@ async function init(){
       cursor.style.left=(e.clientX - size/2)+'px';
       cursor.style.top=(e.clientY - size/2)+'px';
       cursor.style.display='block';
-    } else {
-      cursor.style.display='none';
-    }
+    } else cursor.style.display='none';
   });
 
-  // close dropdowns when clicking outside
   document.addEventListener('pointerdown', e=>{
-    if(!e.target.closest('.toolbar-group')){
-      document.querySelectorAll('.toolbar-group.open').forEach(g=>g.classList.remove('open'));
-    }
+    if(!e.target.closest('.toolbar-group')) document.querySelectorAll('.toolbar-group.open').forEach(g=>g.classList.remove('open'));
   });
 
   document.addEventListener('fullscreenchange', ()=>{
     const main=document.getElementById('viewerMain');
-    if(document.fullscreenElement === main){
-      main.classList.add('fullscreen-mode');
-    } else {
-      main.classList.remove('fullscreen-mode');
-      document.getElementById('fsAllPanel').classList.remove('open');
-    }
+    if(document.fullscreenElement === main) main.classList.add('fullscreen-mode');
+    else { main.classList.remove('fullscreen-mode'); document.getElementById('fsAllPanel').classList.remove('open'); }
   });
 }
 
@@ -372,42 +330,30 @@ function setupDropdownHeaders(){
   });
 }
 
-/* ---------- FLOATING DOCK + FS ALL PANEL ---------- */
+/* ---------- FLOATING DOCK ---------- */
 function attachFloatingDock(){
   document.getElementById('fdPen').onclick=()=>{ activateTool('pen','toolPen'); closeFsAll(); };
   document.getElementById('fdHighlight').onclick=()=>{ activateTool('highlight','toolHighlight'); closeFsAll(); };
   document.getElementById('fdEraser').onclick=()=>{ activateTool('eraser','toolEraser'); closeFsAll(); };
-  document.getElementById('fdToggle').onclick=()=>{
-    const panel=document.getElementById('fsAllPanel');
-    if(panel.classList.contains('open')) closeFsAll();
-    else openFsAll();
-  };
+  document.getElementById('fdToggle').onclick=()=>{ const p=document.getElementById('fsAllPanel'); if(p.classList.contains('open')) closeFsAll(); else openFsAll(); };
   document.getElementById('fsAllClose').onclick=closeFsAll;
 }
 function openFsAll(){
-  const clone=document.getElementById('fsAllClone');
-  clone.innerHTML='';
-  // Build list of groups with headers that are currently available
-  const groups=document.querySelectorAll('#toolbar .toolbar-group');
-  groups.forEach(grp=>{
+  const clone=document.getElementById('fsAllClone'); clone.innerHTML='';
+  document.querySelectorAll('#toolbar .toolbar-group').forEach(grp=>{
     if(grp.style.display==='none') return;
     const header=document.createElement('div');
-    header.style.fontSize='11px'; header.style.fontWeight='700';
-    header.style.color='#475569'; header.style.margin='6px 0 3px'; header.style.textTransform='uppercase';
+    header.style.cssText='font-size:11px;font-weight:700;color:#475569;margin:6px 0 3px;text-transform:uppercase';
     header.textContent=grp.querySelector('.lbl').textContent.replace('▾','').trim();
     clone.appendChild(header);
     const row=document.createElement('div');
-    row.style.display='flex'; row.style.flexWrap='wrap'; row.style.gap='5px';
-    // Clone buttons from the group's dropdown
+    row.style.cssText='display:flex;flex-wrap:wrap;gap:5px';
     grp.querySelectorAll('.dropdown button, .dropdown select').forEach(el=>{
-      const btn=el.cloneNode(true);
-      btn.removeAttribute('id');
+      const btn=el.cloneNode(true); btn.removeAttribute('id');
       btn.addEventListener('click', ()=>{
-        const origId=el.id; const orig=origId?document.getElementById(origId):null;
-        if(orig){ orig.click(); }
-        if(btn.classList.contains('draw-tool') || btn.classList.contains('shape-tool')){
-          closeFsAll();
-        }
+        const id=el.id; const orig=id?document.getElementById(id):null;
+        if(orig) orig.click();
+        if(btn.classList.contains('draw-tool') || btn.classList.contains('shape-tool')) closeFsAll();
       });
       row.appendChild(btn);
     });
@@ -415,9 +361,7 @@ function openFsAll(){
   });
   document.getElementById('fsAllPanel').classList.add('open');
 }
-function closeFsAll(){
-  document.getElementById('fsAllPanel').classList.remove('open');
-}
+function closeFsAll(){ document.getElementById('fsAllPanel').classList.remove('open'); }
 
 /* ---------- FILES ---------- */
 async function loadFiles(){
@@ -486,9 +430,7 @@ function selectFile(fileId, updateUrl){
 }
 
 function hideAllGroups(){
-  document.querySelectorAll('#toolbar .toolbar-group').forEach(g=>{
-    g.style.display='none'; g.classList.remove('open');
-  });
+  document.querySelectorAll('#toolbar .toolbar-group').forEach(g=>{ g.style.display='none'; g.classList.remove('open'); });
   document.querySelectorAll('.draw-tool,.shape-tool').forEach(b=>b.classList.remove('active'));
   document.getElementById('eraserCursor').style.display='none';
 }
@@ -514,10 +456,89 @@ async function openPdf(f){
     pdfDoc=await pdfjsLib.getDocument({ data: pdfBytesOriginal.slice() }).promise;
     currentPdfPage=1; currentPdfScale=1.2; pdfRotation=0;
     await renderPdfAll(true);
+    attachPinchZoom();
   }catch(err){ frame.innerHTML=`<div class="empty-msg">PDF error: ${err.message}</div>`; }
 }
 
+/* Smooth zoom helper: coalesces repeated clicks into one re-render per frame */
+function scheduleZoom(delta){
+  pendingZoomDelta += delta;
+  if(zoomRaf) return;
+  zoomRaf = requestAnimationFrame(async ()=>{
+    zoomRaf=null;
+    if(rendering) { // retry next frame if currently rendering
+      zoomRaf = requestAnimationFrame(async ()=>{
+        zoomRaf=null; await applyPendingZoom();
+      });
+      return;
+    }
+    await applyPendingZoom();
+  });
+}
+async function applyPendingZoom(){
+  if(!pdfDoc || !pendingZoomDelta) return;
+  const newScale = Math.max(0.4, Math.min(4, currentPdfScale + pendingZoomDelta));
+  pendingZoomDelta = 0;
+  if(Math.abs(newScale-currentPdfScale) < 0.001) return;
+  currentPdfScale = newScale;
+  await renderPdfAll(false);
+}
+
+/* Two-finger pinch zoom */
+function attachPinchZoom(){
+  const frame=document.getElementById('viewerFrame');
+  if(frame._pinchAttached) return;
+  frame._pinchAttached=true;
+
+  let pinchStartDist=0, pinchStartScale=1, pinchActive=false;
+
+  frame.addEventListener('touchstart', e=>{
+    if(e.touches.length===2){
+      pinchActive=true;
+      const dx=e.touches[0].clientX-e.touches[1].clientX;
+      const dy=e.touches[0].clientY-e.touches[1].clientY;
+      pinchStartDist=Math.hypot(dx,dy);
+      pinchStartScale=currentPdfScale;
+      e.preventDefault();
+    }
+  }, { passive:false });
+
+  frame.addEventListener('touchmove', e=>{
+    if(!pinchActive || e.touches.length!==2) return;
+    const dx=e.touches[0].clientX-e.touches[1].clientX;
+    const dy=e.touches[0].clientY-e.touches[1].clientY;
+    const dist=Math.hypot(dx,dy);
+    if(pinchStartDist>0){
+      const ratio=dist/pinchStartDist;
+      const newScale=Math.max(0.4, Math.min(4, pinchStartScale*ratio));
+      // Only schedule render every other frame to avoid overload
+      if(!zoomRaf){
+        zoomRaf=requestAnimationFrame(async ()=>{
+          zoomRaf=null;
+          if(rendering) return;
+          if(Math.abs(newScale-currentPdfScale)>0.02){
+            currentPdfScale=newScale;
+            await renderPdfAll(false);
+          }
+        });
+      }
+    }
+    e.preventDefault();
+  }, { passive:false });
+
+  function endPinch(e){
+    if(e.touches.length<2){ pinchActive=false; pinchStartDist=0; }
+  }
+  frame.addEventListener('touchend', endPinch);
+  frame.addEventListener('touchcancel', endPinch);
+}
+
 async function renderPdfAll(resetToFirst=false){
+  if(rendering) { // queue next
+    setTimeout(()=>renderPdfAll(resetToFirst), 30);
+    return;
+  }
+  rendering=true;
   const frame=document.getElementById('viewerFrame');
   const prevPage = currentPageNum || 1;
   let prevOffsetRatio = 0;
@@ -534,6 +555,7 @@ async function renderPdfAll(resetToFirst=false){
   const cont=document.getElementById('pdfContainer');
   pageCanvases=[];
   const frag=document.createDocumentFragment();
+
   for(let p=1; p<=pdfDoc.numPages; p++){
     if(!annotationsByPage[p]) annotationsByPage[p]={ strokes:[], images:[] };
     const page=await pdfDoc.getPage(p);
@@ -554,6 +576,8 @@ async function renderPdfAll(resetToFirst=false){
   cont.appendChild(frag);
   document.getElementById('jumpPageInput').max=pdfDoc.numPages;
   attachOverlayEvents();
+  setDrawingMode(!!activeTool);   // ensure new overlays inherit tool state
+  rendering=false;
 
   if(resetToFirst){
     currentPageNum=1; currentPdfPage=1; updatePageInfo();
@@ -688,6 +712,8 @@ function erasePartial(pageNum, cx, cy, r){
 function attachOverlayEvents(){
   pageCanvases.forEach(entry=>{
     const overlay=entry.overlay;
+    if(overlay._attached) return; // avoid duplicate listeners
+    overlay._attached=true;
     let drawing=false, curShape=null, eraserPushed=false, activePointerId=null;
     let activeTouchCount=0;
 
@@ -934,8 +960,11 @@ function attachToolbarEvents(){
   document.getElementById('prevPageBtn').onclick=()=>{ if(currentPdfPage>1){ currentPdfPage--; scrollToPage(currentPdfPage); updatePageInfo(); } };
   document.getElementById('nextPageBtn').onclick=()=>{ if(pdfDoc && currentPdfPage<pdfDoc.numPages){ currentPdfPage++; scrollToPage(currentPdfPage); updatePageInfo(); } };
   document.getElementById('jumpPageInput').onchange=e=>{ const v=parseInt(e.target.value,10); if(pdfDoc && v>=1 && v<=pdfDoc.numPages){ currentPdfPage=v; scrollToPage(v); updatePageInfo(); } };
-  document.getElementById('zoomInBtn').onclick=async()=>{ currentPdfScale+=0.15; await renderPdfAll(false); };
-  document.getElementById('zoomOutBtn').onclick=async()=>{ if(currentPdfScale>0.4) currentPdfScale-=0.15; await renderPdfAll(false); };
+
+  /* Smooth, continuous zoom using scheduleZoom */
+  document.getElementById('zoomInBtn').onclick=()=>scheduleZoom(0.15);
+  document.getElementById('zoomOutBtn').onclick=()=>scheduleZoom(-0.15);
+
   document.getElementById('fitWidthBtn').onclick=async()=>{ if(!pdfDoc) return; const frameW=document.getElementById('viewerFrame').clientWidth-40; const page=await pdfDoc.getPage(currentPdfPage); const un=page.getViewport({scale:1}); currentPdfScale=frameW/un.width; await renderPdfAll(false); };
   document.getElementById('fitPageBtn').onclick=async()=>{ if(!pdfDoc) return; const fw=document.getElementById('viewerFrame').clientWidth-40; const fh=document.getElementById('viewerFrame').clientHeight-40; const page=await pdfDoc.getPage(currentPdfPage); const un=page.getViewport({scale:1}); currentPdfScale=Math.min(fw/un.width, fh/un.height); await renderPdfAll(false); };
   document.getElementById('rotateBtn').onclick=async()=>{ if(pdfRotation===0){ pdfRotation=90; alert('Rotation is for viewing only. Saved PDF will not keep rotation.'); } else { pdfRotation=0; } await renderPdfAll(false); };
